@@ -25,15 +25,15 @@ let salleVue='';
 function netSalle(){const L=salle(),k=L.map(x=>x.did+x.pf.name).join();if(k!=salleVue){salleVue=k;if(L.length)snd('cluck');publier({inv:L.map(x=>x.pf.name)})}}
 function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});const B=lesBots(cfg.nb,[a,...L.map(x=>P[x.pf.id])]);lancer('net',[a,...L.map(x=>P[x.pf.id]),...B],[cfg.did,...L.map(x=>x.did),...B.map(b=>b.id)])}
 /* Côté hôte : actions des invités, et retour de ceux qui avaient quitté */
-function netJeu(){let ch=false,vu=false;for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const i=(G.dids||[]).indexOf(v.did);if(i<1)continue;
-  if(G.p[i].out&&G.scr.t!='fin'){G.p[i].out=false;G.n++;ch=true}
+function netJeu(){let ch=false,vu=false,boite=true;for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const i=(G.dids||[]).indexOf(v.did);if(i<1)continue;
+  if(G.p[i].out&&G.scr.t!='fin'){G.p[i].out=false;G.n++;ch=true;boite=false}
   for(const x of Array.isArray(v.a)?v.a:[]){if(!(x&&x.n>(cfg.ak[v.did]||0)))continue;cfg.ak[v.did]=x.n;vu=true;const y=sain(x.v);
-   if(x.a=='again'){if(G.scr.t=='fin'){revanche();return}}else if(typeof x.a=='string'&&act(G,i,x.a,y))ch=true}
+   if(x.a=='again'){if(G.scr.t=='fin'){revanche();return}}else if(typeof x.a=='string'&&act(G,i,x.a,y)){ch=true;if(x.a!='boite')boite=false}}
   cri(v.em,i)}
- if(ch)change();else if(vu)publier({ak:cfg.ak})}
+ if(ch)change(boite);else if(vu)publier({ak:cfg.ak})}
 /* Côté invité : nouvel état de l'hôte */
 function netHote(v){cri(v.em,0);
- if(v.g&&v.g.v!==3){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
+ if(v.g&&v.g.v!==4){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
  if(v.g&&!(v.g.dids||[]).includes(cfg.did)){NET.refus='Cette partie a commencé sans toi. Tu pourras rejoindre la prochaine.';role=null;G=null;ecran='online';maj();return render()}
  const av=file.length,vu=(v.ak&&v.ak[cfg.did])||0;file=file.filter(x=>x.n>vu);if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||!g.scr||!Array.isArray(g.p)||g.p.length<2||g.p.length>JMAX)return;
  if(G&&G.gid==g.gid&&G.n==g.n&&JSON.stringify(G)==JSON.stringify(g))return;const nv=!G||G.gid!=g.gid;G=g;if(nv){sub=null;NET.refus=''}
