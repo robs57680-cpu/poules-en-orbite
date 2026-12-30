@@ -33,7 +33,7 @@ function netJeu(){let ch=false,vu=false,boite=true;for(const v of NET.voisins){i
  if(ch)change(boite);else if(vu)publier({ak:cfg.ak})}
 /* Côté invité : nouvel état de l'hôte */
 function netHote(v){cri(v.em,0);
- if(v.g&&v.g.v!==4){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
+ if(v.g&&v.g.v!==5){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
  if(v.g&&!(v.g.dids||[]).includes(cfg.did)){NET.refus='Cette partie a commencé sans toi. Tu pourras rejoindre la prochaine.';role=null;G=null;ecran='online';maj();return render()}
  const av=file.length,vu=(v.ak&&v.ak[cfg.did])||0;file=file.filter(x=>x.n>vu);if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||!g.scr||!Array.isArray(g.p)||g.p.length<2||g.p.length>JMAX)return;
  if(G&&G.gid==g.gid&&G.n==g.n&&JSON.stringify(G)==JSON.stringify(g))return;const nv=!G||G.gid!=g.gid;G=g;if(nv){sub=null;NET.refus=''}

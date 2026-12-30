@@ -222,7 +222,7 @@ const ECR={
   ov(`<h2 style="font-size:52px">${rapportFin.s}</h2><p>${M.u}</p><p><b>${rapportFin.t}</b></p>${B('Rejouer','jouer',k)}${B('Retour','va','stade','alt')}`,null,1,'trainfin')},
  regles(){ov(tete('Règles du poulailler','menu')+`<ol>
  <li>De 2 à 6 joueurs, et deux façons de gagner. <b>La fusée :</b> assembler ses 5 pièces puis réussir le décollage. <b>Le poulailler :</b> le remplir avec au moins une poule de chaque espèce, et le garder complet jusqu'au début de son tour suivant.</li>
- <li>Le poulailler compte 8, 10 ou 12 places selon la durée choisie, un peu moins à partir de 3 joueurs. Chaque poule renchérit la suivante, encore plus dans le même tour.</li>
+ <li>À deux, il faut 8, 11 ou 13 poules selon la durée choisie, et un peu moins à partir de 3 joueurs. Chaque poule renchérit la suivante, encore plus dans le même tour.</li>
  <li>Pendant le tour des autres, récolte tes œufs, si chacun a son téléphone ou si tu joues seul contre des bots. Quatre œufs font une boîte. Les boîtes rapportent 1, 2, 4, 8 puis 16 graines, cinq au plus entre deux de tes tours. Un œuf périmé dans une boîte, et toute la boîte est perdue.</li>
  <li>On joue toujours dans le même ordre. Plus tu joues tard dans la manche, plus tu démarres avec des graines.</li>
  <li>À chaque tour, tu as 2 questions, ou une seule à partir de 4 joueurs. Tu choisis le thème et la difficulté : 10, 22 ou 40 graines.</li>

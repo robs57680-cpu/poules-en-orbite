@@ -38,13 +38,13 @@ const BONUS={
  chien:{n:'Chien de garde',c:25,t:'À la prochaine crasse, tu joues un mini-jeu éclair. Réussi : la crasse est bloquée. Raté : elle passe.'},
  loto:{n:'Loto de la basse-cour',c:15,t:'Une fois par tour. Le règlement tient sur une plume.'}};
 /* Deuxième façon de gagner : un poulailler plein, avec au moins une poule de chaque espèce,
-   encore complet au début de son tour suivant. Places selon la durée ; une de moins à 3 joueurs, deux de moins au-delà. */
-const PLACES=[8,10,12];
-const HAUSSE={2:[.14,.19,.21],3:[.15,.17,.19],4:[.11,.1,.12],5:[.1,.1,.1],6:[.1,.09,.08]};
+   encore complet au début de son tour suivant. Places selon le nombre de joueurs et la durée. */
+const PLACES={2:[8,11,13],3:[7,10,12],4:[7,9,12],5:[7,9,11],6:[7,9,10]};
+const HAUSSE={2:[.12,.165,.2],3:[.15,.17,.19],4:[.11,.1,.12],5:[.1,.1,.1],6:[.1,.09,.08]};
 /* À plusieurs, chacun joue moins souvent : les poules coûtent moins cher */
 const COUT={2:[1,1,1],3:[.88,1,1.05],4:[.64,1,1.08],5:[.62,.84,1.1],6:[.6,.8,1.15]};
 const SURCOTE=.25; // dans un même tour, chaque poule déjà achetée renchérit la suivante d'un quart
-const places=G=>Math.max(7,PLACES[G.len]-(G.p.length>3?2:G.p.length>2?1:0));
+const places=G=>PLACES[G.p.length][G.len];
 const especes=p=>new Set(p.hens).size,complet=(G,p)=>p.hens.length>=places(G)&&especes(p)==Object.keys(POULES).length;
 const REPARE=40,JMAX=6;
 /* Récolte des œufs pendant le tour des autres : 1, 2, 4, 8 puis 16 graines, cinq boîtes au plus entre deux de ses tours */
@@ -150,7 +150,7 @@ const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 function newGame({mode,len,sec,pf,dids}){const N=pf.length,first=rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N],av:pos*RETARD[N],pos,hens:['rousse'],parts:0,dent:false,dog:false,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe),md:[],bo:'',mal:0}};
- const G={v:4,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,lun:[],vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
+ const G={v:5,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,lun:[],vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
  if(dids)G.dids=dids;
  G.p.forEach((p,i)=>{const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog=true;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
@@ -314,5 +314,5 @@ function convertir(S,ids){const st=S.stage;if(st=='end'||S.over)return null;
  G.p=N.p.map((n,i)=>{const o=S.p[i];return{...n,...Object.fromEntries(['g','hens','parts','dent','dog','flip','fast','write','coq','cafe','streak','bec','swap','ok','tot'].map(k=>[k,o[k]??n[k]])),c:{...n.c,cr:o.cr||0}}});
  if(st=='hub'&&G.themes)go(G,'hub');else if(st=='event'&&G.ev)go(G,'ev');else if(st=='duel')duelIntro(G);else if(st=='final'){G.lun=[0,1];final(G)}else if(st=='duelok')event(G);else go(G,'turn');return G}
 /* Partie commencée avec une version précédente du jeu */
-function monter(G,did,gt){if(G&&G.v===3){G.v=4;G.oe=G.mode=='net'||G.p.filter(p=>!p.bot).length<2;G.p.forEach(p=>{Object.assign(p,distribue(G.oe),{md:[],bt:0});p.c.bo=0})}if(!G||G.v!==2)return G;const t=G.scr.t;G.v=4;G.oe=G.mode=='net';G.p.forEach(p=>{Object.assign(p,distribue(G.oe),{md:[],bt:0});p.c.bo=0});G.lun=G.winner!=null&&t!='fin'?[G.winner]:[];if(t!='fin')G.winner=null;G.vol=0;G.p.forEach((p,i)=>{if(p.write)p.wby=1-i});if(G.mode=='net')G.dids=[did,gt];
+function monter(G,did,gt){if(G&&G.v===4)G.v=5;if(G&&G.v===3){G.v=5;G.oe=G.mode=='net'||G.p.filter(p=>!p.bot).length<2;G.p.forEach(p=>{Object.assign(p,distribue(G.oe),{md:[],bt:0});p.c.bo=0})}if(!G||G.v!==2)return G;const t=G.scr.t;G.v=5;G.oe=G.mode=='net';G.p.forEach(p=>{Object.assign(p,distribue(G.oe),{md:[],bt:0});p.c.bo=0});G.lun=G.winner!=null&&t!='fin'?[G.winner]:[];if(t!='fin')G.winner=null;G.vol=0;G.p.forEach((p,i)=>{if(p.write)p.wby=1-i});if(G.mode=='net')G.dids=[did,gt];
  if(G.fd){G.lun=[0,1];final(G)}else if(t=='duel')duelIntro(G);else if(t=='mini')miniIntro(G);else if(t=='dog'||t=='q'){G.q=null;themes(G);go(G,'hub')}return G}

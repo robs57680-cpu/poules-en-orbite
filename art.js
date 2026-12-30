@@ -62,7 +62,7 @@ const TOITS={
 const COS={d:{n:'Décor',m:DECORS,z:'crepuscule'},r:{n:'Toit du poulailler',m:TOITS,z:'t0'},h:{n:'Chapeau des poules',m:HATS,z:'h0'},f:{n:'Fusée',m:SKINS,z:'c0'}};
 const eqOf=(eq,k)=>eq&&Object.hasOwn(COS[k].m,eq[k])?eq[k]:COS[k].z;
 
-const SPOTS=[[142,318],[196,332],[92,340],[236,308],[170,350],[120,300],[222,346],[182,304],[66,350],[262,344],[146,362],[206,362]];
+const SPOTS=[[142,318],[196,332],[92,340],[236,308],[170,350],[120,300],[222,346],[182,304],[66,350],[262,344],[146,362],[206,362],[42,330],[100,364],[250,322]];
 const EQUIPES=[['#d8432a','#8d2411'],['#2f7fd6','#174b87'],['#3f9a4c','#22602c'],['#8a63c9','#553690'],['#e8892b','#9c5210'],['#d6458b','#8d1f58']];
 /* Décor complet. p : joueur (hens, parts, dent, dog, eq), i : couleur d'équipe */
 function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')].c||EQUIPES[i]||EQUIPES[0],team=(EQUIPES[i]||EQUIPES[0])[0],hat=eqOf(p.eq,'h'),id='g'+eqOf(p.eq,'d');
@@ -72,7 +72,7 @@ function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')
  <g transform="translate(92 292)"><path d="M-36 0V18M36 0V18" stroke="#5a3420" stroke-width="7"/><path d="M-46-46H46V4H-46Z" fill="#c98a4b"/><path d="M14-46H46V4H14Z" fill="#0002"/><path d="M-46-32H46M-46-18H46M-46-4H46" stroke="#9c6430" stroke-width="2"/><path d="M-58-44L0-88L58-44Z" fill="${T[0]}"/><path d="M0-88L58-44H18Z" fill="${T[1]}"/><path d="M-13 4V-20a13 13 0 0 1 26 0V4z" fill="#3a2016"/><path d="M-10 4L-24 24H4L12 4z" fill="#a56a35"/><circle cy="-60" r="7" fill="#ffdf8a"/></g>
  <ellipse cx="312" cy="318" rx="52" ry="11" fill="#6d6670"/><ellipse cx="312" cy="314" rx="52" ry="11" fill="#a49ba6"/>
  ${rocket({parts:p.parts,dent:p.dent,sk:eqOf(p.eq,'f')},team,312,310,1.15,fly?'fly':'')}
- ${p.hens.slice(0,12).map((h,k)=>({h,k,q:SPOTS[k]})).sort((a,b)=>a.q[1]-b.q[1]).map(({h,k,q})=>hen(h,q[0],q[1],1,k%2,k,hat)).join('')}
+ ${p.hens.slice(0,15).map((h,k)=>({h,k,q:SPOTS[k]})).sort((a,b)=>a.q[1]-b.q[1]).map(({h,k,q})=>hen(h,q[0],q[1],1,k%2,k,hat)).join('')}
  ${p.dog?DOG:''}`}
 const box=(s,v)=>`<svg viewBox="${v||'0 0 48 48'}" aria-hidden="true">${s}</svg>`;
 const henI=k=>box(hen(k,24,45,k=='poussin'?.8:.95),'-3 -5 54 54');
