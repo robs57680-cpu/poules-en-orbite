@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Poules en orbite</title>
+<meta name="description" content="Quiz de culture générale loufoque pour deux joueurs, chacun sur son téléphone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5560">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poules">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" type="image/png" href="icone.png">
+<meta property="og:title" content="Poules en orbite">
+<meta property="og:description" content="Rejoins mon poulailler !">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<div id="top"></div>
+<div id="scene"><svg id="sv" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Une basse-cour sous une lune en fromage, avec une fusée en construction"></svg><div id="tag"></div>
+<button id="pause" data-a="pause" aria-label="Mettre en pause et revenir au menu" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8H20V40H12ZM28 8H36V40H28Z" fill="#fff"/></svg></button>
+<button id="snd" data-a="son" aria-label="Couper ou remettre le son"></button></div>
+<div id="pan"><h1 style="font-size:36px;text-align:center">Poules en orbite</h1></div>
+<div id="ov" role="dialog" aria-live="polite"></div>
+<div id="duel"></div>
+<div id="toast" role="status"></div><div id="cri" role="status"></div><div id="lien" role="status"></div>
+</div>
+<script src="config.js"></script>
+<script src="firebase/firebase-app-compat.js"></script>
+<script src="firebase/firebase-database-compat.js"></script>
+<script src="pont.js"></script>
+<script src="questions.js"></script>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="progres.js"></script>
+<script src="mini.js"></script>
+<script src="reseau.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
