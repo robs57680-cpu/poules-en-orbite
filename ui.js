@@ -6,10 +6,11 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const alea=()=>Math.random().toString(36).slice(2,12);
 seen=load(KQ,{});onSeen=()=>store(KQ,seen);
 let G=null,role=null,ecran='menu',sub=null,sel=null,cible=null,onglet='d',rapportFin=null,tick=Date.now();
-const cfg={did:alea(),me:'',adv:'',len:1,sec:30,son:true,face:true,...load(KC,{})};
+const cfg={did:alea(),me:'',adv:'',len:1,sec:30,son:true,face:true,loc:[],ak:{},...load(KC,{})};
 const P={};{const x=load(KP,{});for(const k in x){const p=propre(x[k]);if(p&&p.id==k)P[k]=p}}
 const sauverP=()=>store(KP,P),sauverC=()=>store(KC,cfg);
 {const old=load(KEY+'-cfg',null);if(!Object.keys(P).length&&old&&Array.isArray(old.n)){cfg.len=old.len??1;cfg.sec=old.sec||30;cfg.son=old.son!==false;const ids=old.n.map(n=>{n=net(n).trim().slice(0,12);if(!n)return '';const p=profil(n);P[p.id]=p;return p.id});cfg.me=ids[0]||ids[1];cfg.adv=ids[0]?ids[1]:'';sauverP()}}
+if(!Array.isArray(cfg.loc)||!cfg.loc.length)cfg.loc=[cfg.me,cfg.adv].filter(Boolean);cfg.loc=cfg.loc.filter(k=>P[k]);
 sauverC();
 
 /* ---------- Sons ---------- */
@@ -19,17 +20,17 @@ function snd(k){if(!cfg.son)return;try{AC=AC||new (window.AudioContext||window.w
  for(const [f,t] of S){const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+t;o.type=k=='no'||k=='bad'?'sawtooth':'triangle';o.frequency.setValueAtTime(f,T);if(k=='cluck')o.frequency.exponentialRampToValueAtTime(f*.6,T+.07);g.gain.setValueAtTime(.12,T);g.gain.exponentialRampToValueAtTime(.001,T+.16);o.connect(g).connect(AC.destination);o.start(T);o.stop(T+.18)}}catch(e){}}
 
 /* ---------- Liaison avec le moteur ---------- */
-const moi=()=>role=='guest'?1:role=='host'&&G.mode=='net'?0:owner(G)<0?G.cur:owner(G);
+const moi=()=>role=='guest'?(G.dids||[]).indexOf(cfg.did):role=='host'&&G.mode=='net'?0:owner(G)<0?G.cur:owner(G);
 const loc=()=>G.mode=='local';
 const main=()=>loc()||owner(G)<0||owner(G)==moi();
 function jeu(a,v,i,force){if(!G)return;if(role=='guest'){if(file.length&&!force&&a!='mini'&&a!='da')return;return envoyer(a,v)}if(act(G,i??moi(),a,v))change()}
 function change(){const n=Date.now();G.ms+=Math.min(n-tick,120000);tick=n;
  if(G.scr.t=='fin'&&!G.rec){G.rec=G.p.map((p,i)=>bilan(G,i,P[p.id]||profil(p.name)));ranger()}
- store(KG,G.scr.t=='fin'?null:{G,role,gt:cfg.gt,an:cfg.an});sauverC();if(role=='host')publier({st:'host',g:pubG(),gt:cfg.gt,ak:cfg.an||0});render()}
+ store(KG,G.scr.t=='fin'?null:{G,role,ak:cfg.ak});sauverC();if(role=='host')publier({st:'host',g:pubG(),ak:cfg.ak});render()}
 /* Ajoute le résultat aux profils connus de ce téléphone */
 function ranger(){G.p.forEach((p,i)=>{const a=P[p.id];if(!a)return;const b=appliquer(a,G,i,G.rec[i]);if(b!==a){P[p.id]=b;DB.ecrire(p.id)}});sauverP()}
-function lancer(mode,pf){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.xp,lv:niveau(p.xp)}))});change()}
-function revanche(){const pf=G.p.map(p=>P[p.id]||{...profil(p.name),id:p.id});lancer(G.mode,pf)}
+function lancer(mode,pf,dids){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,dids,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.xp,lv:niveau(p.xp)}))});change()}
+function revanche(){const A=G.p.map((_,i)=>i).filter(i=>!G.p[i].out&&!separe().includes(i));if(A.length<2)return bulle('Personne d\'autre n\'est connecté pour la revanche.');lancer(G.mode,A.map(i=>P[G.p[i].id]||{...profil(G.p[i].name),id:G.p[i].id}),G.dids&&A.map(i=>G.dids[i]))}
 
 /* ---------- Peinture : on ne touche au document que si le contenu change ---------- */
 const VU={};
@@ -40,16 +41,17 @@ function ov(html,c,mid,k){const n=peint('ov',`<div class="in ${mid?'mid':''}">${
 const pan=html=>{const y=$('#pan').scrollTop;if(peint('pan',html))$('#pan').scrollTop=y};
 const B=(t,a,v,c,dis)=>`<button class="btn ${c||''}" data-a="${a}" ${v!=null?`data-v="${esc(v)}"`:''} ${dis?'disabled':''}>${t}</button>`;
 const GB=(t,a,v,c,dis)=>`<button class="btn ${c||''}" data-g="${a}" data-v="${esc(JSON.stringify(v??null))}" ${dis?'disabled':''}>${t}</button>`;
-const nm=i=>esc(G.p[i].name),coul=i=>i?'p1':'';
+const nm=i=>esc(G.p[i].name),coul=i=>'j'+i,noms=L=>liste(L.map(nm)),autres=i=>actifs(G).filter(k=>k!=i);
+const suivant=()=>{const N=G.p.length;for(let k=1;k<=N;k++){const pos=G.done+k,i=(G.first+(pos<N?pos:pos-N))%N;if(!G.p[i].out)return i}return G.cur};
 const tete=(t,ret,dr)=>`<div class="row sp hd"><h2 style="font-size:25px">${t}</h2><span class="row">${dr||''}${B('Retour',ret||'sub',ret?null:'','alt pt')}</span></div>`;
 const av=(p,s)=>`<svg viewBox="-30 -66 62 70" aria-hidden="true">${hen('rousse',0,0,1,0,0,eqOf(p.eq,'h'))}</svg>`;
 const barreXp=(xp,ap)=>{const l=niveau(ap??xp),a=seuil(l),b=xpNiv(l),f=x=>Math.max(0,Math.min(100,(x-a)/b*100));return `<div class="xp"><i style="width:${f(ap??xp)}%"></i>${ap!=null?`<i style="left:${f(xp)}%;width:${f(ap)-f(xp)}%"></i>`:''}</div>`};
 
 /* ---------- Écran principal d'une partie ---------- */
-let sonCle='',toastN='',criT=[0,0];
+let sonCle='',toastN='',criT={};
 function render(){$('#snd').innerHTML=SON(cfg.son);$('#pause').hidden=!G||G.scr.t=='fin';if(!G)return menus();
  const s=G.scr,m=moi(),v=loc()?G.cur:m;
- peint('top',G.p.map((p,i)=>`<div class="sc c${i} ${i==G.cur?'cur':''}"><b><span>Niv. ${esc(p.lv)}</span>${esc(p.name)}</b><div><span class="f">${box(IC.grain).replace('<svg','<svg width="20" height="20"')}${esc(p.g)}</span><span class="dots" role="img" aria-label="Fusée : ${esc(p.parts)} pièces sur 5">${PIECES.map((_,k)=>`<i class="${k<p.parts?'on':''}"></i>`).join('')}</span></div></div>`).join(''),'on');
+ peint('top',G.p.map((p,i)=>`<div class="sc c${i} ${i==G.cur?'cur':''} ${p.out?'parti':''}"><b><span>Niv. ${esc(p.lv)}</span>${esc(p.name)}</b><div><span class="f">${box(IC.grain).replace('<svg','<svg width="20" height="20"')}${esc(p.g)}</span><span class="dots" role="img" aria-label="Fusée : ${esc(p.parts)} pièces sur 5">${PIECES.map((_,k)=>`<i class="${k<p.parts?'on':''}"></i>`).join('')}</span></div></div>`).join(''),'on n'+G.p.length);
  peint('sv',sceneSVG(G.p[s.t=='fin'?G.winner:v],s.t=='fin'?G.winner:v,s.t=='fin'));
  peint('tag',s.t=='fin'?'':`Manche ${esc(G.round)}${G.ev?' · '+EVENTS[G.ev][0]:''}`);
  const k=G.gid+G.n+s.t+(s.ph||'');if(k!=sonCle){sonCle=k;if(s.t=='msg'&&s.snd)snd(s.snd);if(s.t=='q'&&G.q.ph=='done')snd(G.q.win?'ok':'no');if(s.t=='q'&&G.q.ph=='steal')snd('no');if(s.t=='duel'&&s.ph=='res')snd(G.d.w<0?'no':'ok');if(s.t=='fin')snd('win');if(s.t=='mini'&&s.ph=='res')snd('win');if(s.t!='hub')sub=null}
@@ -60,8 +62,8 @@ let bulleT;function bulle(t){const e=$('#toast');e.textContent=t;e.className='on
 
 const attend=t=>`<p class="grave">${t}</p>`;
 const VUES={
- vs(s){ov(`<h2 style="font-size:32px">Prêts au décollage ?</h2><div class="duo">${G.p.map((p,i)=>`<div class="carte c${i}">${av(p)}<b class="f" style="font-size:21px;display:block">${esc(p.name)}</b><span class="sm">Niveau ${esc(p.lv)}<br>${titre(p.lv)}</span></div>`).join('')}</div>
-  ${G.p.map((p,i)=>p.bo?`<p class="grave"><b>Coup de pouce pour ${esc(p.name)}</b>, qui a moins d'expérience : ${esc(p.bo)}.</p>`:'').join('')}${G.p.map(p=>p.mal?`<p class="grave"><b>Handicap pour ${esc(p.name)}</b>, plus expérimenté : ${esc(p.mal)} % de graines en moins sur les questions.</p>`:'').join('')}<p class="sm">Chacun reçoit trois missions secrètes à remplir pendant la partie.</p>${GB('Commencer','start')}`,null,1)},
+ vs(s){ov(`<h2 style="font-size:32px">Prêts au décollage ?</h2><div class="duo n${G.p.length}">${G.p.map((_,k)=>(G.first+k)%G.p.length).map((i,k)=>{const p=G.p[i];return `<div class="carte c${i}">${av(p)}<b class="f" style="font-size:21px;display:block">${esc(p.name)}</b><span class="sm">Niveau ${esc(p.lv)}${G.p.length<4?'<br>'+titre(p.lv):''}</span><br><span class="rang">Joue en ${k?k+1+'e':'1er'}${p.av?` : +${esc(p.av)} graines`:''}</span></div>`}).join('')}</div>
+  ${ecarts(G.p)}<p class="sm">Chacun reçoit trois missions secrètes à remplir pendant la partie.</p>${GB('Commencer','start')}`,null,1)},
  ev(s,m){const e=EVENTS[G.ev];ov(`<div class="pop" style="width:150px">${ic(G.ev=='theme'?G.evT:e[2])}</div><h2 style="font-size:32px">${e[0]}</h2><p>${evTxt(G)}</p>${main()?GB('D\'accord','ok'):attend(`${nm(G.cur)} lit la gazette…`)}`,null,1)},
  turn(s,m){const p=G.p[G.cur];if(!main())return spect('commence son tour');const i=income(G,p);
   const fx=[p.fast&&'Le dindon DJ est là : chrono divisé par deux.',p.coq&&'Le coq dictateur impose une question Coq.',p.write&&'Le blaireau a mangé les boutons : il faut écrire les réponses.',p.flip&&'Le poulailler est retourné : réponses à l\'envers.',p.dent&&'Ta fusée est cabossée.'].filter(Boolean).join(' ');
@@ -70,46 +72,46 @@ const VUES={
   const ro=p.dent?['Réparer la fusée',REPARE+' graines']:p.parts<5?['Fusée',`Pièce ${p.parts+1}/5 : ${partCost(G)} graines`]:['Décollage !','Tout est prêt'],T=(a,i,h,t,d)=>`<button class="tile" data-a="sub" data-v="${a}" ${d?'disabled':''}>${ic(i)}<span><b>${h}</b><small>${t}</small></span></button>`;
   pan(`<div class="row sp"><h2 style="font-size:23px">${loc()?'Au tour de '+esc(p.name):'À toi de jouer'}</h2><button class="btn alt pt" data-a="sub" data-v="missions">Missions ${p.md.length}/3</button></div>
   <div class="grid">${T('choix','quiz','Répondre',G.qLeft?`Encore ${G.qLeft} question${G.qLeft>1?'s':''}`:'Plus de question',!G.qLeft)}${T('fusee','fusee',...ro)}${T('shop','shop','Boutique','Poules et bonus')}${T('crasses','renard','Crasses',G.ev=='gentil'?'Interdites':G.nasty?'Déjà fait !':'Une par tour',G.nasty||G.ev=='gentil')}</div>
-  <div style="height:12px"></div>${GB(G.qLeft?'Finir sans répondre':loc()?'Passer le téléphone à '+nm(1-c):'Finir mon tour','fin',null,G.qLeft?'alt':coul(c))}${loc()?'':cris()}`)},
+  <div style="height:12px"></div>${GB(G.qLeft?'Finir sans répondre':loc()?'Passer le téléphone à '+nm(suivant()):'Finir mon tour','fin',null,G.qLeft?'alt':coul(c))}${loc()?'':cris()}`)},
  msg(s,m){const p=G.p[G.cur];ov(`<div class="pop" style="width:150px">${s.ic=='rocket'?fuseeI(p,G.cur):ic(s.ic)}</div><h2 style="font-size:32px">${esc(s.h)}</h2><p>${esc(s.x)}</p>${main()?GB(esc(s.b),'ok',null,coul(G.cur)):attend(`${nm(G.cur)} lit le message…`)}`,G.cur,1)},
  q:question,
- dog(s,m){const d=1-G.cur,M=MINI[s.g],k='dog'+G.gid+G.n;
-  if(!main())return ov(`<div style="width:150px">${ic('chien')}</div><h2 style="font-size:30px">Le chien de ${nm(d)} a flairé quelque chose</h2><p>${nm(d)} joue un mini-jeu éclair. Réussi, ta crasse est bloquée. Raté, elle passe.</p>`,G.cur,1);
-  if(pret!=k)return ov(`<div style="width:130px" class="pop">${ic('chien')}</div><h2 style="font-size:30px">${nm(d)}, ton chien aboie !</h2><p>Quelqu'un prépare une crasse. Réussis ce mini-jeu et ton chien la bloque.</p><div class="carte"><b class="f" style="font-size:21px">${M.n}</b><p class="sm">${M.t}</p><p style="margin-top:6px"><b>Objectif : ${s.g=='reflexe'?'moins de 0,42 seconde':s.g=='pile'?'36 points en 3 essais':CHIENS[s.g]+' '+M.u}</b></p></div>${B('Lâcher le chien','pret',k,coul(d))}`,d,1);
+ dog(s,m){const d=s.c,M=MINI[s.g],k='dog'+G.gid+G.n;
+  if(!main())return ov(`<div style="width:150px">${ic('chien')}</div><h2 style="font-size:30px">Le chien de ${nm(d)} a flairé quelque chose</h2><p>${nm(d)} joue un mini-jeu éclair. Réussi, la crasse de ${nm(G.cur)} est bloquée. Raté, elle passe.</p>`,G.cur,1);
+  if(pret!=k)return ov(`<div style="width:130px" class="pop">${ic('chien')}</div><h2 style="font-size:30px">${nm(d)}, ton chien aboie !</h2><p>${nm(G.cur)} prépare une crasse. Réussis ce mini-jeu et ton chien la bloque.</p><div class="carte"><b class="f" style="font-size:21px">${M.n}</b><p class="sm">${M.t}</p><p style="margin-top:6px"><b>Objectif : ${s.g=='reflexe'?'moins de 0,42 seconde':s.g=='pile'?'36 points en 3 essais':CHIENS[s.g]+' '+M.u}</b></p></div>${B('Lâcher le chien','pret',k,coul(d))}`,d,1);
   if(ov(`<div id="mini" data-k="${k}"></div>`,d,0,k))jouer($('#mini'),s.g,s.seed,true,x=>jeu('dog',x,d))},
  mini(s,m){const M=MINI[s.g],g=prix(G);
-  if(s.ph=='intro')return ov(`<h2 style="font-size:30px">Pause mini-jeu !</h2><div class="carte"><b class="f" style="font-size:24px">${M.n}</b><p style="margin:4px auto">${M.t}</p></div><p>Le gagnant empoche ${g} graines, l'autre ${Math.round(g*.35)}.</p>${loc()?GB(`${nm(s.who)} commence`,'pret',null,coul(s.who)):s.ok[m]?attend(`On attend ${nm(1-m)}…`):GB('Je suis prêt','pret',null,coul(m))}`,null,1);
-  if(s.ph=='passe')return ov(`<h2 style="font-size:32px">Au tour de ${nm(s.who)}</h2><p>${nm(1-s.who)} a terminé, son score reste secret. Même partie, mêmes chances.</p>${GB('C\'est parti','passe',null,coul(s.who))}`,s.who,1);
-  if(s.ph=='play'){const i=loc()?s.who:m;if(s.sc[i]!=null)return ov(`<h2 style="font-size:30px">Ton score : ${esc(s.sc[i])} ${M.u}</h2><p>${nm(1-i)} n'a pas fini…</p>`,m,1);const k='mini'+G.gid+G.round+s.g+i;if(ov(`<div id="mini" data-k="${k}"></div>`,i,0,k))jouer($('#mini'),s.g,s.seed,false,x=>jeu('mini',x,i));return}
-  ov(`<h2 style="font-size:32px">${s.w<0?'Égalité parfaite':G.p[s.w].name?nm(s.w)+' gagne !':''}</h2><div class="duo">${[0,1].map(i=>`<div class="carte c${i}">${av(G.p[i])}<b class="f" style="font-size:20px;display:block">${nm(i)}</b><b class="f" style="font-size:34px">${esc(s.sc[i])}</b> ${M.u}<br><b>+${esc(s.r[i])} graines</b></div>`).join('')}</div>${GB('Continuer','minis')}`,null,1)},
- duel(s,m){const f=G.fd;if(s.ph=='intro'){peint('duel','','');return ov(`<div style="width:140px" class="pop">${henI('coq')}</div><h2 style="font-size:32px">${f?'Duel pour la Lune !':'Duel au crépuscule'}</h2><p>${loc()?'Vous jouez en même temps, chacun sur sa moitié d\'écran.':'Vous jouez en même temps, chacun sur son téléphone. Chaque téléphone mesure ton temps, la connexion ne compte pas.'} La bonne réponse la plus rapide prend le point ; une erreur te bloque. ${f?'Deux points pour gagner la partie.':`Deux points pour empocher ${prix(G)} graines.`}</p>
-   ${loc()?`<div class="seg" style="width:100%;max-width:360px"><button data-a="face" data-v="1" class="${cfg.face?'on':''}">Face à face</button><button data-a="face" data-v="0" class="${cfg.face?'':'on'}">Côte à côte</button></div>${GB('Posez le téléphone entre vous','pret')}`:s.ok[m]?attend(`On attend ${nm(1-m)}…`):GB('Je suis prêt','pret',null,coul(m))}`,null,1)}
+  if(s.ph=='intro')return ov(`<h2 style="font-size:30px">Pause mini-jeu !</h2><div class="carte"><b class="f" style="font-size:24px">${M.n}</b><p style="margin:4px auto">${M.t}</p></div><p>${s.j.length>2?`Le premier empoche ${g} graines, les autres selon leur place.`:`Le gagnant empoche ${g} graines, l'autre ${Math.round(g*.35)}.`}</p>${loc()?GB(`${nm(s.who)} commence`,'pret',null,coul(s.who)):s.ok[m]?attend(`On attend ${noms(s.j.filter(i=>!s.ok[i]))}…`):GB('Je suis prêt','pret',null,coul(m))}`,null,1);
+  if(s.ph=='passe')return ov(`<h2 style="font-size:32px">Au tour de ${nm(s.who)}</h2><p>Les scores restent secrets jusqu'à la fin. Même partie, mêmes chances.</p>${GB('C\'est parti','passe',null,coul(s.who))}`,s.who,1);
+  if(s.ph=='play'){const i=loc()?s.who:m;if(s.sc[i]!=null)return ov(`<h2 style="font-size:30px">Ton score : ${esc(s.sc[i])} ${M.u}</h2><p>On attend encore ${noms(s.j.filter(x=>s.sc[x]==null))}…</p>`,m,1);const k='mini'+G.gid+G.round+s.g+i;if(ov(`<div id="mini" data-k="${k}"></div>`,i,0,k))jouer($('#mini'),s.g,s.seed,false,x=>jeu('mini',x,i));return}
+  ov(`<h2 style="font-size:32px">${s.w<0?'Égalité parfaite':G.p[s.w].name?nm(s.w)+' gagne !':''}</h2><div class="duo n${s.j.length}">${[...s.j].sort((a,b)=>s.sc[b]-s.sc[a]).map(i=>`<div class="carte c${i}">${av(G.p[i])}<b class="f" style="font-size:20px;display:block">${nm(i)}</b><b class="f" style="font-size:34px">${esc(s.sc[i])}</b> ${M.u}<br><b>+${esc(s.r[i])} graines</b></div>`).join('')}</div>${GB('Continuer','minis')}`,null,1)},
+ duel(s,m){const f=G.fd;if(s.ph=='intro'){peint('duel','','');return ov(`<div style="width:140px" class="pop">${henI('coq')}</div><h2 style="font-size:32px">${f?'Duel pour la Lune !':'Duel au crépuscule'}</h2><p>${loc()?`<b>${nm(G.d.j[0])} contre ${nm(G.d.j[1])}.</b> Vous jouez en même temps, chacun sur sa moitié d\'écran.`:'Vous jouez en même temps, chacun sur son téléphone. Chaque téléphone mesure ton temps, la connexion ne compte pas.'} La bonne réponse la plus rapide prend le point ; une erreur te bloque. ${f?'Deux points pour gagner la partie.':`Deux points pour empocher ${prix(G)} graines.`}</p>
+   ${loc()?`<div class="seg" style="width:100%;max-width:360px"><button data-a="face" data-v="1" class="${cfg.face?'on':''}">Face à face</button><button data-a="face" data-v="0" class="${cfg.face?'':'on'}">Côte à côte</button></div>${GB('Posez le téléphone entre vous','pret')}`:!G.d.j.includes(m)?attend(`${noms(G.d.j)} se préparent. Tu es aux premières loges.`):s.ok[m]?attend(`On attend ${noms(G.d.j.filter(i=>!s.ok[i]))}…`):GB('Je suis prêt','pret',null,coul(m))}`,null,1)}
   ferme();duelVue(s,m)},
- fin(s,m){ferme();const w=G.winner;pan(`<h1 style="font-size:30px;text-align:center">${nm(w)} est sur la Lune !</h1><p style="text-align:center;margin:4px 0 10px">Le fromage est à toi. ${nm(1-w)} garde les poussins.</p><div class="duo">${G.p.map((p,i)=>{const r=G.rec&&G.rec[i];if(!r)return'';const a=+p.xp0||0,b=a+(+r.xp||0),l=niveau(b);return `<div class="carte c${i}" style="text-align:left"><b class="f" style="font-size:19px">${esc(p.name)}</b><div class="row sp sm"><span>Niveau ${l}</span><b>+${esc(r.xp)} XP</b></div>${barreXp(a,b)}${l>niveau(a)?`<p class="sm"><b>Niveau supérieur !</b> ${gains(niveau(a),l)}</p>`:''}</div>`}).join('')}</div>
-  <p class="sm" style="text-align:center;margin:8px 0">${esc(G.round)} manches, ${Math.max(1,Math.round(G.ms/60000))} minutes. ${face(G.p[0].id,G.p[1].id)}</p><div class="row">${B('Menu','quitter',null,'alt')}${B('Revanche','revanche',null,coul(w))}</div>
+ fin(s,m){ferme();const w=G.winner;pan(`<h1 style="font-size:30px;text-align:center">${nm(w)} est sur la Lune !</h1><p style="text-align:center;margin:4px 0 10px">Le fromage est à toi. ${noms(G.p.map((_,i)=>i).filter(i=>i!=w))} ${G.p.length>2?'gardent':'garde'} les poussins.</p><div class="duo">${G.p.map((p,i)=>{const r=G.rec&&G.rec[i];if(!r)return'';const a=+p.xp0||0,b=a+(+r.xp||0),l=niveau(b);return `<div class="carte c${i}" style="text-align:left"><b class="f" style="font-size:19px">${esc(p.name)}</b><div class="row sp sm"><span>Niveau ${l}</span><b>+${esc(r.xp)} XP</b></div>${barreXp(a,b)}${l>niveau(a)?`<p class="sm"><b>Niveau supérieur !</b> ${gains(niveau(a),l)}</p>`:''}</div>`}).join('')}</div>
+  <p class="sm" style="text-align:center;margin:8px 0">${esc(G.round)} manches, ${Math.max(1,Math.round(G.ms/60000))} minutes. ${G.p.length==2?face(G.p[0].id,G.p[1].id):''}</p><div class="row">${B('Menu','quitter',null,'alt')}${B('Revanche','revanche',null,coul(w))}</div>
   <div class="grid det" style="align-items:start;gap:16px;margin-top:14px">${G.p.map((p,i)=>`<div class="sm">${((G.rec&&G.rec[i]&&G.rec[i].L)||[]).map(l=>`<div class="row sp"><span>${esc(l[0])}</span><b>+${esc(l[1])}</b></div>`).join('')}${((G.rec&&G.rec[i]&&G.rec[i].ac)||[]).filter(k=>Object.hasOwn(SUCCES,k)).map(k=>`<div><b>${SUCCES[k][0]}</b></div>`).join('')}</div>`).join('')}</div>`)}};
-let pret='';
+let pret='',vise=-1;
 const gains=(a,b)=>{const L=Object.values(COS).flatMap(c=>Object.values(c.m).filter(o=>o.l>a&&o.l<=b).map(o=>o.n));return L.length?'Débloqué : '+L.map(esc).join(', ')+'.':''};
 const face=(a,b)=>{const p=P[a],q=P[b];if(!p||!q||!p.vs[b])return'';return `Bilan : ${esc(p.name)} ${p.vs[b][0]} – ${p.vs[b][1]} ${esc(q.name)}.`};
 
 /* Vue de celui qui attend, sur deux téléphones */
-function spect(t){ferme();const m=moi(),p=G.p[G.cur],q=G.p[m];pan(`<h2 style="font-size:23px">Au tour de ${esc(p.name)}</h2><p class="sm">${esc(p.name)} ${t}…</p><div class="row sp" style="margin-top:8px"><span class="sm"><b>Sa basse-cour</b></span><span class="minih">${p.hens.map(h=>henI(h)).join('')}${p.dog?ic('chien'):''}</span></div>${missions(q)}${cris()}`)}
+function spect(t){ferme();const m=moi(),p=G.p[G.cur],q=G.p[m];if(!q)return;pan(`<h2 style="font-size:23px">Au tour de ${esc(p.name)}</h2><p class="sm">${esc(p.name)} ${t}…</p><div class="row sp" style="margin-top:8px"><span class="sm"><b>Sa basse-cour</b></span><span class="minih">${p.hens.map(h=>henI(h)).join('')}${p.dog?ic('chien'):''}</span></div>${missions(q)}${cris()}`)}
 const missions=p=>`<div class="carte" style="margin-top:10px">${p.ms.filter(k=>MISSIONS[k]).map(k=>{const M=MISSIONS[k],ok=p.md.includes(k);return `<div class="lig">${ok?ic('mission'):''}<span>${M.t}</span><b>${ok?'Fait':Math.min(M.o,M.v(p)||0)+'/'+M.o}</b></div>`}).join('')}</div>`;
 /* Petits cris envoyés à l'autre téléphone */
 const CRIS=[[1,'Cot cot ?'],[1,'Bien joué !'],[1,'Tu vas voir…'],[1,'Dépêche-toi !'],[4,'Poule mouillée !'],[8,'Même pas mal'],[12,'Tremble, mortel'],[17,'Je sens le fromage'],[23,'Houston, on a une poule']];
 const cris=()=>`<div class="cris">${CRIS.map((c,i)=>c[0]<=G.p[moi()].lv?`<button data-a="cri" data-v="${i}">${c[1]}</button>`:'').join('')}</div>`;
-function cri(e,i){if(!e||!CRIS[e.k]||!(e.t>criT[i]))return;const neuf=criT[i];criT[i]=e.t;if(!neuf&&Date.now()-e.t>15000)return;montre(e.k,i)}
-let criTo;function montre(k,i){const b=$('#cri');b.textContent=CRIS[k][1];b.className='on '+(i?'d':'g');snd('cluck');clearTimeout(criTo);criTo=setTimeout(()=>b.className=i?'d':'g',2600)}
+function cri(e,i){if(!e||!CRIS[e.k]||!(e.t>(criT[i]||0)))return;const neuf=criT[i];criT[i]=e.t;if(!neuf&&Date.now()-e.t>15000)return;montre(e.k,i)}
+let criTo;function montre(k,i){const b=$('#cri');b.textContent=(G&&G.p.length>2?G.p[i].name+' : ':'')+CRIS[k][1];b.className='on '+(i?'d':'g');snd('cluck');clearTimeout(criTo);criTo=setTimeout(()=>b.className=i?'d':'g',2600)}
 
 /* ---------- Sous-écrans du tour ---------- */
 const item=(g,v,icon,o,c,dis,note)=>`<button class="it" data-g="${g}" data-v="${esc(JSON.stringify(v))}" ${dis?'disabled':''}>${icon}<span><b>${o.n}</b><small>${o.t}${note?` <strong>${note}</strong>`:''}</small></span><span class="pr" style="flex:none">${c}</span></button>`;
 const SUB={
  choix(p,c){if(!G.qLeft){sub=null;return render()}if(!G.themes.includes(sel))sel=G.themes[0];ov(tete('Choisis ta question')+`<div class="th" style="grid-template-columns:repeat(${G.themes.length>3?2:3},1fr)">${G.themes.map(t=>`<button data-a="th" data-v="${esc(t)}" class="${sel==t?'on':''}" aria-pressed="${sel==t}">${ic(t)}${THEMES[t]}${G.ev=='theme'&&G.evT==t?' ×2':''}</button>`).join('')}</div>
   ${[0,1,2].map(l=>`<button class="lv" data-g="ask" data-v="${esc(JSON.stringify({t:sel,l}))}" ${p.coq&&l<2?'disabled':''}>${henI(['poussin','rousse','coq'][l])}<span><b>${NIV[l]}</b>${p.coq&&l<2?'Interdit par le coq dictateur':NIVT[l]}</span><span class="f" style="flex:none">+${gainFor(G,sel,l,p)}</span></button>`).join('')}
-  <p class="sm">${p.streak>=2?`Série de ${p.streak} bonnes réponses : +5 graines à chaque fois.`:'Après deux bonnes réponses de suite, chaque réussite rapporte 5 graines de plus.'} En cas d'erreur, ${nm(1-c)} peut chiper la moitié.${p.mal?` Tes gains comptent déjà ton handicap de ${p.mal} %.`:''}</p>`,c,0,'choix')},
+  <p class="sm">${p.streak>=2?`Série de ${p.streak} bonnes réponses : +5 graines à chaque fois.`:'Après deux bonnes réponses de suite, chaque réussite rapporte 5 graines de plus.'} En cas d'erreur, ${G.p.length>2?'un adversaire':noms(autres(c))} peut chiper la moitié.${p.mal?` Tes gains comptent déjà ton handicap de ${p.mal} %.`:''}</p>`,c,0,'choix')},
  shop(p,c){ov(tete('Boutique',null,`<span class="pr">${p.g} graines</span>`)+`<h3 style="font-size:19px">Poules (${p.hens.length}/${MAXP})</h3>`+Object.entries(POULES).map(([k,o])=>item('hen',k,henI(k),o,henCost(G,k),p.g<henCost(G,k)||p.hens.length>=MAXP)).join('')
   +'<h3 style="font-size:19px">Bonus</h3>'+Object.entries(BONUS).map(([k,o])=>item('bonus',k,ic(k),o,o.c,p.g<o.c||(k=='chien'&&p.dog)||(k=='cafe'&&(p.cafe||!G.qLeft))||(k=='loto'&&G.loto),k=='bec'||k=='swap'?`En stock : ${p[k]}.`:k=='chien'&&p.dog||k=='cafe'&&p.cafe?'Actif.':'')).join(''),c,0,'shop')},
- crasses(p,c){if(G.nasty){sub=null;return render()}ov(tete('Crasses',null,`<span class="pr">${p.g} graines</span>`)+`<p>Une seule par tour, contre ${nm(1-c)}.</p>`+Object.entries(CRASSES).map(([k,o])=>item('cr',k,ic(k),o,crCost(G,k),p.g<crCost(G,k)||crNon(G,k),crNon(G,k))).join(''),c,0,'crasses')},
+ crasses(p,c){if(G.nasty){sub=null;return render()}if(!autres(c).includes(vise))vise=autres(c)[0];ov(tete('Crasses',null,`<span class="pr">${p.g} graines</span>`)+(autres(c).length>1?`<p>Une seule par tour. Qui est la victime ?</p><div class="cibles">${autres(c).map(i=>`<button class="c${i} ${vise==i?'on':''}" data-a="viser" data-v="${i}" aria-pressed="${vise==i}">${nm(i)}</button>`).join('')}</div>`:`<p>Une seule par tour, contre ${nm(vise)}.</p>`)+Object.entries(CRASSES).map(([k,o])=>item('cr',{k,c:vise},ic(k),o,crCost(G,k),p.g<crCost(G,k)||crNon(G,k,vise),crNon(G,k,vise))).join(''),c,0,'crasses')},
  missions(p,c){ov(tete('Tes missions')+`<p>Chaque mission rapporte ${PRIMEMISSION} graines tout de suite et 15 XP en fin de partie.</p>`+missions(p),c,0,'missions')},
  fusee(p,c){const x=PIECES[p.parts],co=partCost(G);if(p.dent)return ov(`<h2 style="font-size:28px">Fusée cabossée</h2><p>Un boulon manque. Impossible de continuer sans réparer.</p>${GB(`Réparer pour ${REPARE} graines`,'repare',null,'',p.g<REPARE)}${B('Retour','sub','','alt')}`,c,0,'fusee');
   ov(`<div class="mid" style="display:flex;flex-direction:column">${fuseeI(p,c).replace('<svg','<svg style="background:#0f5560;border-radius:16px;width:100%;height:min(34vh,260px)"')}</div>
@@ -118,37 +120,40 @@ const SUB={
 
 /* ---------- Questions ---------- */
 let val='',valQ='',T={k:''};
-function question(s,m){const q=G.q,a=owner(G),st=q.steal,p=G.p[st?1-G.cur:G.cur],me=main(),qui=st?1-G.cur:G.cur;
+function question(s,m){const q=G.q,a=owner(G),st=q.steal,qui=st?q.by:G.cur,p=G.p[qui],me=main();
  if(valQ!=q.id){valQ=q.id;val=''}
- if(q.ph=='jury'){return ov(`<h2 style="font-size:28px">${me?`${nm(a)}, à toi de juger !`:`${nm(a)} examine ta réponse…`}</h2><p>${esc(q.q)}</p><div class="carte"><span class="sm">${nm(G.cur)} a écrit</span><b class="f" style="display:block;font-size:26px;overflow-wrap:anywhere">${esc(q.jury)}</b></div>
+ if(q.ph=='jury'){return ov(`<h2 style="font-size:28px">${me?`${nm(a)}, à toi de juger !`:`${nm(a)} examine la réponse…`}</h2><p>${esc(q.q)}</p><div class="carte"><span class="sm">${nm(G.cur)} a écrit</span><b class="f" style="display:block;font-size:26px;overflow-wrap:anywhere">${esc(q.jury)}</b></div>
   <div class="carte" style="background:var(--moon)"><span class="sm">La bonne réponse</span><b class="f" style="display:block;font-size:26px">${esc(q.good)}</b></div>${me?GB('Je valide','juge',true,coul(a))+GB('Je refuse','juge',false,'alt'):''}`,a,1,'jury'+q.id)}
  const done=q.ph=='done',ask=q.ph=='ask',wr=q.w&&ask&&me,two=q.ans.every(x=>x.length<=17),dis=!me||done;
  const titreQ=q.title||(st?(me&&!loc()&&!done?'Tu peux chiper !':G.p[qui].name+' peut chiper !'):THEMES[q.t]+' · '+NIV[q.l]);
  const neuf=ov(`<div class="row sp"><b class="f" style="font-size:19px">${esc(titreQ)}</b><span class="pr">${q.mode=='double'?'±'+esc(q.bet):q.gain?'+'+esc(q.gain):NIV[q.l]}</span></div><div id="bar" style="visibility:${done?'hidden':'visible'}"><i></i></div>${!me&&!done?attend(`${nm(a)} réfléchit…`):''}<div class="q" ${wr?'style="margin:0"':''}>${esc(q.q)}</div>
- ${wr?`<input type="text" id="ed" placeholder="Écris ta réponse" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">${q.hint?`<p><b>Indice : ${esc(q.hint)}</b></p>`:''}${B('Valider','ecrit',null,coul(G.cur))}<p class="sm">Accents facultatifs. En cas de faute, ${nm(1-G.cur)} décide si ça compte.</p>`
+ ${wr?`<input type="text" id="ed" placeholder="Écris ta réponse" aria-label="Ta réponse" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">${q.hint?`<p><b>Indice : ${esc(q.hint)}</b></p>`:''}${B('Valider','ecrit',null,coul(G.cur))}<p class="sm">Accents facultatifs. En cas de faute, ${G.p[p.wby]?nm(p.wby):'un adversaire'} décide si ça compte.</p>`
   :`<div class="an ${two?'two':''} ${G.p[G.cur].flip&&ask&&me?'flip':''}">${q.ans.map((x,i)=>`<button data-g="rep" data-v="${i}" ${dis||q.out.includes(i)?'disabled':''} class="${done&&x==q.good?'good':q.bad==i?'bad':q.out.includes(i)?'out':''}"><span>${esc(x)}</span></button>`).join('')}</div>`}
  ${ask&&me?`<div class="jk"><button data-g="bec" data-v="null" ${p.bec&&!q.out.length&&!q.hint?'':'disabled'}>Coup de bec (${esc(p.bec)})</button><button data-g="swap" data-v="null" ${p.swap?'':'disabled'}>Tata Gisèle (${esc(p.swap)})</button></div>`:st&&!done&&me?GB('Je passe','rep',-1,'alt'):''}
  ${done?`<div class="pop" style="text-align:center"><b class="f" style="font-size:20px">${esc(q.m)}</b></div>${me?`${q.win&&!st&&q.mode=='turn'&&!G.dbl?GB(`Quitte ou double (±${esc(q.gain)})`,'double',null,'vert'):''}${GB('Continuer','suite',null,coul(G.cur))}`:attend(`${nm(G.cur)} continue…`)}`:''}`,qui,0,q.id);
  if(neuf&&wr){const e=$('#ed');e.value=val;e.focus()}if(neuf&&done)$('#ov').scrollTop=9999;
- const k=G.gid+q.id+q.ph;if(!done&&T.k!=k)T={k,t0:Date.now(),d:temps(G)*1000,moi:me}}
+ const k=G.gid+q.id+q.ph+(st?q.by:'');if(!done&&T.k!=k)T={k,t0:Date.now(),d:temps(G)*1000,moi:me}}
 function ecrit(){if(val.trim())jeu('txt',val)}
 /* Une seule horloge pour les questions et les duels */
 function horloge(){if(!G)return;const s=G.scr;
  if(s.t=='q'&&G.q.ph!='done'&&G.q.ph!='jury'){const r=1-(Date.now()-T.t0)/T.d,b=$('#bar i');if(b){b.style.width=Math.max(0,r*100)+'%';b.style.background=r<.3?'var(--red)':''}if(r<=0&&main()&&T.fini!=T.k&&!T.f){T.f=1;G.q.w&&G.q.ph=='ask'?jeu('txt',val,null,1):jeu('rep',-1,null,1)}}
  if(s.t=='duel')duelTic()}
-setInterval(()=>{horloge();const l=G&&G.scr.t!='fin'&&separe(),e=$('#lien');if(l){absent=absent||Date.now();if(Date.now()-absent>3500)e.className='on',e.textContent=`Connexion perdue avec ${G.p[1-moi()].name}. La partie attend son retour.`}else{absent=0;e.className=''}},100);
-let absent=0;
+setInterval(()=>{horloge();const L=G&&G.scr.t!='fin'?separe():[],e=$('#lien');if(!L.length){absent=0;if(lienVu){lienVu='';e.className='';e.textContent=''}return}
+ absent=absent||Date.now();if(Date.now()-absent<3500)return;const k=L.join();if(k==lienVu)return;lienVu=k;e.className='on';
+ e.innerHTML=`Connexion perdue avec ${noms(L)}. La partie attend.${role=='host'&&actifs(G).length>2?B2(L[0]):''}`},100);
+const B2=i=>`<button data-a="retirer" data-v="${i}">Continuer sans ${nm(i)}</button>`;
+let absent=0,lienVu='';
 
 /* ---------- Duels ---------- */
 let D={k:''};
-function duelVue(s,m){const d=G.d,k=G.gid+d.s+'-'+d.k;if(D.k!=k)D={k,t0:performance.now()+1500,ouvert:false,dit:[0,0]};
- const verrou=s.ph=='play'&&!D.ouvert,fini=s.ph=='res',H=loc()?[0,1]:[m];
- peint('duel',H.map(i=>{const a=d.a[i];return `<div class="half c${i} ${loc()&&i==0&&cfg.face?'turn':''} ${a&&!fini?'block':''}"><p>${loc()?`${nm(i)} : ${esc(d.pts[i])} point${d.pts[i]>1?'s':''}`:`${nm(0)} ${esc(d.pts[0])} – ${esc(d.pts[1])} ${nm(1)}`}</p><div class="q">${verrou?'Prêts ? '+THEMES[d.q.t]:esc(d.q.q)}</div>
-  ${verrou?'':`<div class="an">${d.q.ans.map((x,j)=>`<button data-d="${i}${j}" ${a||fini||D.dit[i]?'disabled':''} class="${fini&&x==d.q.good?'good':fini&&a&&a.r==j?'bad':''}">${esc(x)}</button>`).join('')}</div>`}
-  <p>${fini?(d.w<0?'Personne ! Les poules sont consternées.':d.w==i?'Point pour toi !':'Trop lent, mon poulet.')+(!loc()&&d.a.every(x=>x&&x.ok)?` ${(d.a[0].ms/1000).toFixed(2)} s contre ${(d.a[1].ms/1000).toFixed(2)} s`:''):a?(a.ok?'Bonne réponse ! On compare les temps…':'Bloqué ! L\'autre réfléchit.'):'&nbsp;'}</p></div>`}).join(''),'on'+(loc()?'':' seul'));
- if(fini&&role!='guest'&&D.suite!=D.k){D.suite=D.k;const g=G;setTimeout(()=>{if(G==g&&G.scr.t=='duel'&&G.scr.ph=='res')jeu('dnext',null,0)},2800)}}
+function duelVue(s,m){const d=G.d,k=G.gid+d.s+'-'+d.k;if(D.k!=k)D={k,t0:performance.now()+1500,ouvert:false,dit:{}};
+ const verrou=s.ph=='play'&&!D.ouvert,fini=s.ph=='res',H=loc()?d.j:[d.j.includes(m)?m:d.j[0]],vois=!loc()&&!d.j.includes(m),score=d.j.map(i=>`${nm(i)} ${esc(d.pts[i])}`).join(' · ');
+ peint('duel',H.map((i,rg)=>{const a=d.a[i];return `<div class="half c${i} ${loc()&&rg==0&&cfg.face?'turn':''} ${a&&!fini?'block':''}"><p>${loc()?`${nm(i)} : ${esc(d.pts[i])} point${d.pts[i]>1?'s':''}`:score}</p><div class="q">${verrou?'Prêts ? '+THEMES[d.q.t]:esc(d.q.q)}</div>
+  ${verrou?'':`<div class="an">${d.q.ans.map((x,j)=>`<button data-d="${i}${j}" ${a||fini||vois||D.dit[i]?'disabled':''} class="${fini&&x==d.q.good?'good':fini&&a&&a.r==j?'bad':''}">${esc(x)}</button>`).join('')}</div>`}
+  <p>${fini?(d.w<0?'Personne ! Les poules sont consternées.':vois?`Point pour ${nm(d.w)} !`:d.w==i?'Point pour toi !':(d.j.length>2?`${nm(d.w)} a été plus rapide.`:'Trop lent, mon poulet.'))+(loc()?'':d.j.filter(x=>d.a[x]&&d.a[x].ok).length>1?`<br>${d.j.filter(x=>d.a[x]&&d.a[x].ok).sort((x,y)=>d.a[x].ms-d.a[y].ms).map(x=>`${nm(x)} ${(d.a[x].ms/1000).toFixed(2)} s`).join(' · ')}`:''):a?(a.ok?'Bonne réponse ! On compare les temps…':'Bloqué ! Les autres réfléchissent.'):'&nbsp;'}</p></div>`}).join(''),'on'+(loc()?'':' seul'));
+ if(fini&&role!='guest'&&D.suite!=D.k){D.suite=D.k;const g=G;setTimeout(()=>{if(G==g&&G.scr.t=='duel'&&G.scr.ph=='res')jeu('dnext',null,actifs(G)[0])},2800)}}
 function duelTic(){const s=G.scr;if(s.ph!='play'||!G.d||D.k!=G.gid+G.d.s+'-'+G.d.k)return;const el=performance.now()-D.t0;if(!D.ouvert&&el>=0){D.ouvert=true;return render()}if(el<0)return;
- for(const i of loc()?[0,1]:[moi()]){if(G.d.a[i]||D.dit[i])continue;const o=G.d.a[1-i];if(el>20000||(!loc()&&o&&o.ok&&el>=o.ms))dire(i,-1,el)}}
+ for(const i of loc()?G.d.j:G.d.j.filter(x=>x==moi())){if(G.d.a[i]||D.dit[i])continue;const mieux=Math.min(...G.d.j.map(x=>G.d.a[x]&&G.d.a[x].ok?G.d.a[x].ms:1/0));if(el>20000||(!loc()&&el>=mieux))dire(i,-1,el)}}
 function dire(i,r,ms){if(D.dit[i])return;D.dit[i]=1;jeu('da',{k:G.d.k,r,ms:Math.round(ms)},i);if(role=='guest')render()}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!D.ouvert)return;const i=+b.dataset.d[0],r=+b.dataset.d[1];snd(G.d.q.ans[r]==G.d.q.good?'ok':'no');dire(i,r,performance.now()-D.t0)});
 
@@ -156,25 +161,26 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]')
 const sommes=p=>Object.values(p.th).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);
 const tri=()=>Object.values(P).sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name));
 function menus(){peint('top','','');peint('duel','','');peint('tag','');const p=P[ecran=='perso'||ecran=='profil'?cible:cfg.me];
- peint('sv',sceneSVG({hens:['disco','savante','rousse','ninja'],parts:5,eq:p?p.eq:{}},p&&p.id!=cfg.me&&p.id==cfg.adv?1:0));(ECR[ecran]||ECR.menu)(p)}
+ peint('sv',sceneSVG({hens:['disco','savante','rousse','ninja'],parts:5,eq:p?p.eq:{}},0));(ECR[ecran]||ECR.menu)(p)}
 const carteP=(p,txt)=>`<div class="row"><span style="width:64px;flex:none">${av(p)}</span><span style="flex:1"><b class="f" style="font-size:21px;display:block">${esc(p.name)}</b><span class="sm">Niveau ${niveau(p.xp)} · ${titre(niveau(p.xp))}</span>${barreXp(p.xp)}${txt||''}</span></div>`;
 const ECR={
- menu(p){ferme();const sv=load(KG,null),v=NET.voisins.find(x=>x.st=='host'&&(!x.gt||x.gt===cfg.did));
+ menu(p){ferme();const sv=load(KG,null),v=NET.voisins.find(ouvert);
   pan(`<h1 style="font-size:34px;text-align:center;margin-bottom:8px">Poules en orbite</h1>${p?carteP(p):''}
-  <div style="display:grid;gap:10px;margin-top:12px">${v?B(`${esc(net(v.nm))} t'attend : rejoindre`,'online',null,'vert'):''}${sv?B(`Reprendre ${esc(sv.G.p[0].name)} contre ${esc(sv.G.p[1].name)}`,'reprendre'):''}<div class="gros"><button class="btn ${sv?'alt':''}" data-a="online">${ic('tel')}Chacun son téléphone</button><button class="btn alt" data-a="va" data-v="local">${ic('un')}Un seul téléphone</button></div></div>
+  <div style="display:grid;gap:10px;margin-top:12px">${v?B(`${esc(net(v.nm))} ${v.g?'joue avec toi : reprendre':'t\'attend : rejoindre'}`,'online',null,'vert'):''}${sv?B(`Reprendre la partie de ${esc(liste(sv.G.p.map(p=>p.name)))}`,'reprendre'):''}<div class="gros"><button class="btn ${sv?'alt':''}" data-a="online">${ic('tel')}Chacun son téléphone</button><button class="btn alt" data-a="va" data-v="local">${ic('un')}Un seul téléphone</button></div></div>
   <div class="trois"><button data-a="${p?'profil':'profils'}" data-v="${p?p.id:''}">${ic('style')}Profil et style</button><button data-a="va" data-v="stade">${ic('stade')}Entraînement</button><button data-a="va" data-v="regles">${ic('mission')}Règles</button></div>
   <p class="sm" style="text-align:center;margin-top:10px">Questions encore jamais posées : ${total(left)} sur ${total((t,l)=>lines(t,l).length)}</p>`)},
- local(){const c=k=>{const p=P[cfg[k]];return `<button class="carte c${k=='me'?0:1}" data-a="choisir" data-v="${k}">${p?av(p):ic('swap')}<b class="f" style="font-size:20px;display:block">${p?esc(p.name):'Choisir'}</b><span class="sm">${p?'Niveau '+niveau(p.xp):'Toucher ici'}</span></button>`},a=P[cfg.me],b=P[cfg.adv],d=a&&b?niveau(a.xp)-niveau(b.xp):0,h=handicap(Math.abs(d));
-  ov(tete('Sur un seul téléphone','menu')+`<div class="duo">${c('me')}${c('adv')}</div>${h?`<p class="grave"><b>Coup de pouce pour ${esc((d>0?b:a).name)}</b> : ${h.t}.${malus(Math.abs(d))?`<br><b>Handicap pour ${esc((d>0?a:b).name)}</b> : ${malus(Math.abs(d))} % de graines en moins sur les questions.`:''}</p>`:''}${a&&b&&a!=b?`<p class="sm" style="text-align:center">${face(a.id,b.id)}</p>`:''}${reglages()}${B('Décoller !','golocal',null,'',!a||!b||a==b)}`,null,0,'local')},
+ local(){cfg.loc=cfg.loc.filter(k=>P[k]);const L=cfg.loc.map(k=>P[k]),n=L.length;
+  ov(tete('Sur un seul téléphone','menu')+`<div class="duo n${n}">${L.map((p,i)=>`<div class="boite"><button class="carte c${i}" data-a="choisir" data-v="l${i}">${av(p)}<b class="f" style="font-size:20px;display:block">${esc(p.name)}</b><span class="sm">Niveau ${niveau(p.xp)}</span></button>${n>2?`<button class="x" data-a="enlever" data-v="${i}" aria-label="Enlever ${esc(p.name)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" stroke="#2a1a18" stroke-width="3"/></svg></button>`:''}</div>`).join('')}${n<JMAX?`<button class="carte plus" data-a="choisir" data-v="l${n}"><b class="f" style="font-size:20px;display:block">${n<2?'Choisir un joueur':'Ajouter un joueur'}</b><span class="sm">De 2 à ${JMAX} joueurs</span></button>`:''}</div>
+  ${n>1?ecarts(L.map(p=>({name:p.name,lv:niveau(p.xp)}))):''}${n==2?`<p class="sm" style="text-align:center">${face(L[0].id,L[1].id)}</p>`:''}${reglages(Math.max(2,n))}${B(n>2?`Décoller à ${n} !`:'Décoller !','golocal',null,'',n<2)}`,null,0,'local')},
  online(p){if(window.PONT){const X=window.PONT;if(!X.pret)return ov(tete('Chacun son téléphone','menu')+attend('L\'adresse Firebase manque encore dans le fichier config.js. En attendant, vous pouvez jouer sur un seul téléphone.')+B('Jouer sur un seul téléphone','va','local'),null,0,'pont0');
-   if(!X.code())return ov(tete('Chacun son téléphone','menu')+`<h2 style="font-size:26px">Crée votre poulailler</h2><p>C'est un espace privé pour vous deux. Tu obtiens un lien à envoyer à l'autre joueur : en l'ouvrant, il arrive directement chez vous. À faire une seule fois.</p>${B('Créer notre poulailler','poulailler')}<p class="sm">L'autre l'a déjà créé ? Demande-lui son lien et ouvre-le.</p>`,null,0,'pont1')}
-  const e=NET.etat,H=NET.voisins.filter(v=>v.st=='host'&&(!v.gt||v.gt===cfg.did));
+   if(!X.code())return ov(tete('Chacun son téléphone','menu')+`<h2 style="font-size:26px">Crée votre poulailler</h2><p>C'est un espace privé pour toi et tes adversaires. Tu obtiens un lien à leur envoyer : en l'ouvrant, ils arrivent directement chez vous. À faire une seule fois.</p>${B('Créer notre poulailler','poulailler')}<p class="sm">Quelqu'un l'a déjà créé ? Demande-lui son lien et ouvre-le.</p>`,null,0,'pont1')}
+  const e=NET.etat,H=NET.voisins.filter(ouvert),S=role=='host'?salle():[],hote=role=='guest'&&NET.voisins.find(v=>v.did===cfg.to);
   ov(tete('Chacun son téléphone','quitnet')+(p?`<button class="carte" data-a="choisir" data-v="me" style="text-align:left">${carteP(p,'<span class="sm">Toucher pour changer de profil</span>')}</button>`:B('Choisir mon profil','choisir','me'))
   +(NET.refus?attend(esc(NET.refus)):'')
-  +(role=='guest'?attend('Connexion à la partie…'):role=='host'?`${reglages()}<div class="carte" style="text-align:center"><b class="f" style="font-size:22px">La partie est ouverte</b><p>Sur l'autre téléphone, ouvre ${window.PONT?'le lien de votre poulailler':'cette même page'}, touche « Chacun son téléphone », puis « Rejoindre ${p?esc(p.name):''} ».</p></div>${B('Annuler','fermer',null,'alt')}`
-  :e=='ok'?`${H.map(v=>B(`${v.gt?'Reprendre avec':'Rejoindre'} ${esc(net(v.nm))}`,'rejoindre',v.did,'vert',!p)).join('')}${B('Créer une partie','creer',null,H.length?'alt':'',!p)}<p class="sm">L'un crée la partie, l'autre la rejoint. ${window.PONT?'Première fois ? Envoie le lien de votre poulailler à l\'autre joueur.':'Il faut que cette page soit ouverte sur les deux téléphones, avec un compte Claude qui y a accès.'}</p>${window.PONT?B('Envoyer le lien','lien',null,'alt'):'<claude-share></claude-share>'}`
-  :e=='connexion'?attend('Connexion en cours…'):`<p class="grave"><b>Le jeu à distance n'est pas disponible ici.</b> ${window.PONT?'La base Firebase ne répond pas : vérifie ta connexion et le réglage du jeu.':'Il fonctionne quand la page est ouverte depuis Claude, avec un compte connecté qui y a accès.'} Vous pouvez toujours jouer à deux sur ce téléphone.</p>${B('Jouer sur un seul téléphone','va','local')}`),null,0,'online')},
- profils(){ov(tete('Choisis un profil',cible=='me'||cible=='adv'?'retourchoix':'menu')+tri().map(p=>`<button class="carte" style="text-align:left" data-a="prendre" data-v="${p.id}">${carteP(p)}</button>`).join('')+`<div class="carte"><b class="f" style="font-size:20px">Nouveau profil</b><div class="row" style="margin-top:6px"><input type="text" id="nv" maxlength="12" placeholder="Prénom" aria-label="Prénom du nouveau profil" style="--c:var(--ink);flex:1">${B('Créer','creerp',null,'pt')}</div></div>`,null,0,'profils')},
+  +(role=='guest'?(hote?`<div class="carte" style="text-align:center"><b class="f" style="font-size:22px">Tu es chez ${esc(net(hote.nm))}</b><p>${Array.isArray(hote.inv)&&hote.inv.length?'Déjà là : '+esc(liste(hote.inv.slice(0,5).map(net)))+'.<br>':''}La partie démarre quand ${esc(net(hote.nm))} la lance.</p></div>`:attend('On cherche la partie…'))+B('Annuler','fermer',null,'alt'):role=='host'?`<div class="carte"><b class="f" style="font-size:22px">Joueurs (${S.length+1} sur ${JNET()} max)</b><div class="lig"><span>${p?esc(p.name):''}</span><b>hôte</b></div>${S.map(x=>`<div class="lig"><span>${esc(x.pf.name)}</span><b>niveau ${niveau(x.pf.xp)}</b></div>`).join('')}</div>${NET.double?attend(`${esc(NET.double)} est déjà pris : deux joueurs ont choisi le même profil.`):''}${B(S.length?`Lancer à ${S.length+1} joueurs`:'En attente de joueurs…','lancernet',null,'vert',!S.length)}${reglages(S.length+1)}<div class="carte" style="text-align:center"><p class="sm">Sur chaque autre téléphone, ouvre ${window.PONT?'le lien de votre poulailler':'cette même page'}, touche « Chacun son téléphone », puis « Rejoindre ${p?esc(p.name):''} ».</p></div>${window.PONT?B('Envoyer le lien','lien',null,'alt'):''}${B('Annuler','fermer',null,'alt')}`
+  :e=='ok'?`${H.map(v=>B(`${v.g?'Reprendre avec':'Rejoindre'} ${esc(net(v.nm))}`,'rejoindre',v.did,'vert',!p)).join('')}${B('Créer une partie','creer',null,H.length?'alt':'',!p)}<p class="sm">De 2 à ${JNET()} joueurs : l'un crée la partie, les autres la rejoignent. ${window.PONT?'Première fois ? Envoie-leur le lien de votre poulailler.':'Il faut que cette page soit ouverte sur chaque téléphone, avec un compte Claude qui y a accès.'}</p>${window.PONT?B('Envoyer le lien','lien',null,'alt'):'<claude-share></claude-share>'}`
+  :e=='connexion'?attend('Connexion en cours…'):`<p class="grave"><b>Le jeu à distance n'est pas disponible ici.</b> ${window.PONT?'La base Firebase ne répond pas : vérifie ta connexion et le réglage du jeu.':'Il fonctionne quand la page est ouverte depuis Claude, avec un compte connecté qui y a accès.'} Vous pouvez toujours jouer ensemble sur ce téléphone.</p>${B('Jouer sur un seul téléphone','va','local')}`),null,0,'online')},
+ profils(){ov(tete('Choisis un profil',choix()?'retourchoix':'menu')+tri().map(p=>`<button class="carte" style="text-align:left" data-a="prendre" data-v="${p.id}">${carteP(p)}</button>`).join('')+`<div class="carte"><b class="f" style="font-size:20px">Nouveau profil</b><div class="row" style="margin-top:6px"><input type="text" id="nv" maxlength="12" placeholder="Prénom" aria-label="Prénom du nouveau profil" style="--c:var(--ink);flex:1">${B('Créer','creerp',null,'pt')}</div></div>`,null,0,'profils')},
  profil(p){if(!p){ecran='menu';return menus()}const [ok,tot]=sommes(p);ov(tete('Profil','menu')+`<div class="carte">${carteP(p,`<span class="sm">${p.xp-seuil(niveau(p.xp))} / ${xpNiv(niveau(p.xp))} XP</span>`)}</div>${B('Personnaliser mon écran','va','perso')}<div class="carte"><div class="lig"><span>Parties gagnées</span><b>${p.w} sur ${p.n}</b></div><div class="lig"><span>Bonnes réponses</span><b>${tot?Math.round(ok/tot*100)+' %':'–'}</b></div>${Object.keys(p.vs).filter(k=>P[k]).map(k=>`<div class="lig"><span>Contre ${esc(P[k].name)}</span><b>${p.vs[k][0]} – ${p.vs[k][1]}</b></div>`).join('')}</div>
   <div class="carte"><b class="f" style="font-size:20px">Ce que tu sais</b>${Object.keys(THEMES).map(t=>{const x=p.th[t]||[0,0],r=x[1]?Math.round(x[0]/x[1]*100):0;return `<div class="barre"><span>${THEMES[t]}</span><div class="xp"><i style="width:${r}%"></i></div><b>${x[1]?r+' %':'–'}</b></div>`}).join('')}</div>
   <div class="carte"><b class="f" style="font-size:20px">Succès (${p.ac.length}/${Object.keys(SUCCES).length})</b>${Object.keys(SUCCES).map(k=>`<div class="lig" ${p.ac.includes(k)?'':'style="opacity:.5"'}>${ic(p.ac.includes(k)?'coupe':'cadenas')}<span><b>${SUCCES[k][0]}</b><br>${SUCCES[k][1]}</span></div>`).join('')}</div>${B('Changer de profil','profils',null,'alt')}`,null,0,'profil')},
@@ -186,42 +192,48 @@ const ECR={
   if(rapportFin.s==null){const id='tr'+rapportFin.id;if(ov(`<div id="mini" data-k="${id}"></div>`,null,0,id))jouer($('#mini'),k,rnd(1e9),false,finTrain);return}
   ov(`<h2 style="font-size:52px">${rapportFin.s}</h2><p>${M.u}</p><p><b>${rapportFin.t}</b></p>${B('Rejouer','jouer',k)}${B('Retour','va','stade','alt')}`,null,1,'trainfin')},
  regles(){ov(tete('Règles du poulailler','menu')+`<ol>
- <li>Le but : assembler les 5 pièces de sa fusée, puis réussir le décollage avant l'autre.</li>
- <li>À chaque tour, tu as 2 questions. Tu choisis le thème et la difficulté : 10, 22 ou 40 graines.</li>
+ <li>De 2 à 6 joueurs. Le but : assembler les 5 pièces de sa fusée, puis réussir le décollage avant les autres.</li>
+ <li>On joue toujours dans le même ordre. Plus tu joues tard dans la manche, plus tu démarres avec des graines.</li>
+ <li>À chaque tour, tu as 2 questions, ou une seule à partir de 4 joueurs. Tu choisis le thème et la difficulté : 10, 22 ou 40 graines.</li>
  <li>Bonne réponse ? Une fois par tour, tu peux tenter le quitte ou double sur une question de même niveau.</li>
- <li>Si tu te trompes, l'autre peut chiper la moitié des graines en trouvant la réponse.</li>
+ <li>Si tu te trompes, un adversaire peut chiper la moitié des graines en trouvant la réponse. À plusieurs, chacun a sa chance à tour de rôle ; s'il passe, le suivant peut tenter.</li>
  <li>Tes graines achètent des poules, des bonus, des crasses et des pièces de fusée.</li>
  <li>Le chien de garde ne protège que si tu réussis son mini-jeu éclair. Une poule ninja a 15 % de chances d'esquiver la crasse avant même qu'il aboie.</li>
  <li>Une pièce se monte en réussissant une question. Un seul montage et une seule crasse par tour.</li>
  <li>Un événement change les règles à chaque manche. Un mini-jeu ou un duel de rapidité s'invite deux manches sur trois.</li>
  <li>Trois missions personnelles rapportent des graines et de l'XP.</li>
- <li>Fusée complète : deux bonnes réponses sur trois et tu décolles.</li>
- <li>L'XP fait monter de niveau et débloque décors, toits, chapeaux et fusées. Si vous n'avez pas le même niveau, le moins expérimenté démarre avec un coup de pouce, et l'autre gagne un peu moins de graines sur les questions.</li></ol>`,null,0,'regles')}};
-const reglages=()=>`<div><div class="lab" style="margin-top:0">Durée de la partie</div><div class="seg">${LONG.map((l,i)=>`<button data-a="len" data-v="${i}" class="${cfg.len==i?'on':''}" aria-pressed="${cfg.len==i}">${l.n}<br>≈ ${l.m}</button>`).join('')}</div><div class="lab">Temps par question</div><div class="seg">${[20,30,60].map(s=>`<button data-a="sec" data-v="${s}" class="${cfg.sec==s?'on':''}" aria-pressed="${cfg.sec==s}">${s} s</button>`).join('')}</div></div>`;
+ <li>Fusée complète : deux bonnes réponses sur trois et tu décolles. Ceux qui jouent après toi dans la manche ont une dernière chance si leur fusée est prête aussi.</li>
+ <li>L'XP fait monter de niveau et débloque décors, toits, chapeaux et fusées. Si vous n'avez pas le même niveau, les moins expérimentés démarrent avec un coup de pouce, et les plus forts gagnent un peu moins de graines sur les questions.</li></ol>`,null,0,'regles')}};
+const reglages=(n=2)=>`<div><div class="lab" style="margin-top:0">Durée de la partie</div><div class="seg">${LONG.map((l,i)=>`<button data-a="len" data-v="${i}" class="${cfg.len==i?'on':''}" aria-pressed="${cfg.len==i}">${l.n}<br>≈ ${(DUREE[n]||DUREE[2])[i]} min</button>`).join('')}</div><div class="lab">Temps par question</div><div class="seg">${[20,30,60].map(s=>`<button data-a="sec" data-v="${s}" class="${cfg.sec==s?'on':''}" aria-pressed="${cfg.sec==s}">${s} s</button>`).join('')}</div></div>`;
 const jour=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function finTrain(s){const p=P[cfg.me],k=cible;let t='Bien essayé !';if(p){const r=p.rec[k]||0;if(s>r){const j=p.ent[0]==jour()?p.ent[1]:0,x=Math.min(5,20-j);P[p.id]={...p,rec:{...p.rec,[k]:s},xp:p.xp+x,ent:[jour(),j+x]};t='Nouveau record !'+(x?` +${x} XP`:'');snd('win');sauverP();DB.ecrire(p.id)}else t=`Ton record reste ${r}.`}rapportFin={...rapportFin,s,t};render()}
+/* Une partie que ce téléphone peut rejoindre : pas commencée, ou la sienne */
+const ouvert=v=>v.st=='host'&&(!v.g||(v.g.dids||[]).includes(cfg.did));
+const choix=()=>/^(me|l\d)$/.test(cible||'');
+const ecarts=L=>L.map((p,i)=>{const e=ecart(L,i),b=handicap(-e),m=malus(e);return b?`<p class="grave"><b>Coup de pouce pour ${esc(p.name)}</b>, moins d'expérience : ${b.t}.</p>`:m?`<p class="grave"><b>Handicap pour ${esc(p.name)}</b>, plus d'expérience : ${m} % de graines en moins sur les questions.</p>`:''}).join('');
 const maj=()=>{const p=P[cfg.me];publier({nm:p?p.name:'',st:role=='host'?'host':role=='guest'?'join':'la'})};
 
 const A={son(){cfg.son=!cfg.son;sauverC();render();snd('tap')},
  va(v){ecran=v;rapportFin=null;render()},menu(){ecran='menu';cible=null;render()},online(){ecran='online';NET.refus='';maj();render()},
  poulailler(){window.PONT.creer()},async lien(){const url=window.PONT.lien();try{if(navigator.share)return await navigator.share({title:'Poules en orbite',text:'Rejoins mon poulailler !',url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);bulle('Lien copié : colle-le dans un message.')}catch(e){bulle(url)}},
- quitnet(){A.fermer();A.menu()},fermer(){role=null;G=null;cfg.gt=null;file=[];publier({st:'la',g:null,gt:null,to:null,pf:null,sn:null,a:null});render()},
- creer(){role='host';G=null;cfg.gt=null;cfg.an=0;NET.refus='';sauverC();maj();publier({g:null,gt:null,ak:0,pf:P[cfg.me]});render()},
- rejoindre(v){role='guest';G=null;cfg.to=v;file=[];NET.refus='';sauverC();maj();publier({to:v,pf:P[cfg.me],sn:seenHex(),a:[]});const h=NET.voisins.find(p=>p.did===v);const hp=h&&propre(h.pf);if(hp&&hp.id!=cfg.me)P[hp.id]=fusion(P[hp.id],hp),sauverP();if(h&&h.gt===cfg.did)netHote(h);render()},
+ quitnet(){A.fermer();A.menu()},fermer(){role=null;G=null;cfg.ak={};file=[];salleVue='';publier({st:'la',g:null,ak:null,inv:null,to:null,pf:null,sn:null,a:null});render()},
+ creer(){role='host';G=null;cfg.ak={};salleVue='';NET.refus='';sauverC();maj();publier({g:null,ak:null,inv:null,pf:P[cfg.me]});render()},lancernet(){netLancer()},viser(v){vise=+v;render()},
+ retirer(v){if(role=='host'&&G&&retirer(G,+v))change()},
+ rejoindre(v){role='guest';G=null;cfg.to=v;file=[];NET.refus='';sauverC();maj();publier({to:v,pf:P[cfg.me],sn:seenHex(),a:[]});const h=NET.voisins.find(p=>p.did===v);const hp=h&&propre(h.pf);if(hp&&hp.id!=cfg.me)P[hp.id]=fusion(P[hp.id],hp),sauverP();if(h&&h.g)netHote(h);render()},
  len(v){cfg.len=+v;sauverC();render()},sec(v){cfg.sec=+v;sauverC();render()},face(v){cfg.face=v=='1';sauverC();render()},
  choisir(k){cible=k;retour=ecran;ecran='profils';render()},retourchoix(){ecran=retour;cible=null;render()},profils(){cible=null;ecran='profils';render()},
- prendre(id){if(cible=='me'||cible=='adv'){const o=cible=='me'?'adv':'me';if(cfg[o]==id)cfg[o]=cfg[cible];cfg[cible]=id;ecran=retour;cible=null}else{cfg.me=id;ecran='menu'}sauverC();maj();render()},
+ prendre(id){if(cible=='me'){cfg.me=id;ecran=retour;cible=null}else if(choix()){const n=+cible.slice(1),d=cfg.loc.indexOf(id);if(d>=0&&d!=n){if(n<cfg.loc.length)cfg.loc[d]=cfg.loc[n];else{bulle(P[id].name+' joue déjà.');return}}cfg.loc[n]=id;ecran=retour;cible=null}else{cfg.me=id;ecran='menu'}sauverC();maj();render()},
  creerp(){const n=net($('#nv').value).trim().slice(0,12);if(!n)return $('#nv').focus();const p=profil(n);P[p.id]=p;sauverP();DB.ecrire(p.id);A.prendre(p.id)},
  profil(id){cible=id;ecran='profil';render()},onglet(k){onglet=k;render()},
  equiper(k){const p=P[cible],o=COS[onglet].m[k];if(!p||!o||o.l>niveau(p.xp))return;P[cible]={...p,eq:{...p.eq,[onglet]:k},te:Date.now()};snd('tap');sauverP();DB.ecrire(cible);render()},
  train(k){cible=k;rapportFin=null;ecran='train';render()},jouer(){rapportFin={id:alea(),s:null};render()},
- golocal(){const a=P[cfg.me],b=P[cfg.adv];if(a&&b&&a!=b)lancer('local',[a,b])},
+ golocal(){const L=cfg.loc.map(k=>P[k]).filter(Boolean);if(L.length>1)lancer('local',L)},enlever(v){cfg.loc.splice(+v,1);sauverC();render()},
  reprendre(){const s=load(KG,null);if(!s)return;reprise(s)},
  sub(v){sub=v||null;render()},th(v){sel=v;render()},pret(v){pret=v;render()},ecrit,
  cri(k){const em={k:+k,t:Date.now()};publier({em});montre(+k,moi())},
  revanche(){if(role=='guest')return envoyer('again');revanche()},pause(){if(!G)return;if(G.scr.t=='fin')return A.quitter();G=null;role=null;if(miniStop)miniStop();publier({st:'la',g:null});ecran='menu';render()},quitter(){G=null;store(KG,null);if(role=='local')role=null;else A.fermer();ecran='menu';render()}};
 let retour='local';
-function reprise(s){G=s.G;role=s.role;cfg.gt=s.gt;cfg.an=s.an||0;tick=Date.now();sub=null;if(role=='host'){maj();publier({st:'host',g:pubG(),gt:cfg.gt,ak:cfg.an})}render()}
+function reprise(s){G=monter(s.G,cfg.did,s.gt);role=s.role;cfg.ak=s.ak||(s.gt?{[s.gt]:s.an||0}:{});tick=Date.now();sub=null;if(role=='host'){maj();publier({st:'host',g:pubG(),ak:cfg.ak})}render()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g&&!g.disabled){if(g.classList.contains('btn')||g.classList.contains('it'))snd('tap');return jeu(g.dataset.g,JSON.parse(g.dataset.v||'null'))}const b=e.target.closest('[data-a]');if(b&&!b.disabled&&Object.hasOwn(A,b.dataset.a))A[b.dataset.a](b.dataset.v)});
 document.addEventListener('input',e=>{if(e.target.id=='ed')val=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key!='Enter')return;if(e.target.id=='ed')ecrit();if(e.target.id=='nv')A.creerp()});

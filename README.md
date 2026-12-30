@@ -1,6 +1,6 @@
 # Poules en orbite
 
-Quiz de culture générale pour deux joueurs, sur un seul téléphone ou chacun sur le sien.
+Quiz de culture générale de 2 à 6 joueurs, sur un seul téléphone ou chacun sur le sien.
 
 ## 1. Base Firebase : déjà faite
 

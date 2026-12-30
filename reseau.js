@@ -1,7 +1,7 @@
-/* Liaison entre deux téléphones et mémoire partagée des profils.
+/* Liaison entre les téléphones et mémoire partagée des profils.
    L'hôte fait tourner la partie et publie son état entier. L'invité publie ses actions numérotées
    jusqu'à ce que l'hôte les ait reçues : une coupure ne fait donc rien perdre.
-   Tout ce qui arrive de l'autre téléphone est nettoyé avant usage. */
+   Tout ce qui arrive des autres téléphones est nettoyé avant usage. */
 const NET={room:null,etat:'connexion',voisins:[],dernier:0,moi:{}};
 const sain=(x,p=0)=>typeof x=='string'?x.replace(/[<>"&]/g,'').slice(0,400):typeof x=='number'||typeof x=='boolean'||x==null?x:p>8?null:Array.isArray(x)?x.slice(0,60).map(y=>sain(y,p+1)):Object.fromEntries(Object.entries(x).slice(0,80).filter(([k])=>/^[\w-]{1,24}$/.test(k)).map(([k,y])=>[k,sain(y,p+1)]));
 const publier=x=>{Object.assign(NET.moi,x);if(NET.room)NET.room.presence(x).catch(()=>{})};
@@ -15,25 +15,34 @@ function netVoisins(peers){const der={};
  // Un téléphone qui se reconnecte peut laisser un double périmé : on garde le plus récent
  for(const p of peers)if(!p.sameTab&&p.presence&&p.presence.app=='poe'&&typeof p.presence.did=='string'){const d=p.presence.did;if(!der[d]||(p.updatedAt||0)>=(der[d].updatedAt||0))der[d]=p}
  NET.voisins=Object.values(der).map(p=>p.presence);
- if(role=='host'){const v=NET.voisins.find(p=>p.st=='join'&&p.to===cfg.did&&(!cfg.gt||p.did===cfg.gt));if(v)netInvite(v)}
+ if(role=='host'){if(G)netJeu();else netSalle()}
  if(role=='guest'){const v=NET.voisins.find(p=>p.st=='host'&&p.did===cfg.to);if(v)netHote(v)}
  if(!G)render()}
-/* Côté hôte : arrivée de l'invité, puis ses actions */
-function netInvite(v){NET.dernier=Date.now();
- if(!G){const pf=propre(v.pf);if(!pf)return;const a=P[cfg.me];if(pf.id==a.id){NET.refus='Vous avez choisi le même profil sur les deux téléphones. Changez-en un.';return render()}
-  NET.refus='';cfg.gt=v.did;hexSeen(v.sn);P[pf.id]=fusion(P[pf.id],pf);cfg.an=0;publier({pf:null});return lancer('net',[a,P[pf.id]])}
- let ch=false,vu=cfg.an||0;for(const x of Array.isArray(v.a)?v.a:[]){if(!(x&&x.n>(cfg.an||0)))continue;cfg.an=x.n;const y=sain(x.v);
-  if(x.a=='again'){if(G.scr.t=='fin'){revanche();return}}else if(typeof x.a=='string'&&act(G,1,x.a,y))ch=true}
- if(ch)change();else if(cfg.an!=vu)publier({ak:cfg.an});cri(v.em,1)}
+/* Joueurs qui ont rejoint et attendent le départ. Deux téléphones ne peuvent pas prendre le même profil. */
+const JNET=()=>window.PONT?JMAX:3; // l'espace partagé de Claude limite la taille de l'état
+function salle(){const L=[],pris=new Set([cfg.me]);NET.double='';for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const pf=propre(v.pf);if(!pf)continue;if(pris.has(pf.id)){NET.double=pf.name;continue}if(L.length+1>=JNET())break;pris.add(pf.id);L.push({did:v.did,sn:v.sn,pf})}return L}
+let salleVue='';
+function netSalle(){const L=salle(),k=L.map(x=>x.did+x.pf.name).join();if(k!=salleVue){salleVue=k;if(L.length)snd('cluck');publier({inv:L.map(x=>x.pf.name)})}}
+function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});lancer('net',[a,...L.map(x=>P[x.pf.id])],[cfg.did,...L.map(x=>x.did)])}
+/* Côté hôte : actions des invités, et retour de ceux qui avaient quitté */
+function netJeu(){let ch=false,vu=false;for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const i=(G.dids||[]).indexOf(v.did);if(i<1)continue;
+  if(G.p[i].out&&G.scr.t!='fin'){G.p[i].out=false;G.n++;ch=true}
+  for(const x of Array.isArray(v.a)?v.a:[]){if(!(x&&x.n>(cfg.ak[v.did]||0)))continue;cfg.ak[v.did]=x.n;vu=true;const y=sain(x.v);
+   if(x.a=='again'){if(G.scr.t=='fin'){revanche();return}}else if(typeof x.a=='string'&&act(G,i,x.a,y))ch=true}
+  cri(v.em,i)}
+ if(ch)change();else if(vu)publier({ak:cfg.ak})}
 /* Côté invité : nouvel état de l'hôte */
-function netHote(v){NET.dernier=Date.now();cri(v.em,0);if(v.gt&&v.gt!==cfg.did){NET.refus='Cette partie est déjà complète.';role=null;G=null;ecran='online';return render()}
- const av=file.length;file=file.filter(x=>x.n>(v.ak||0));if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||g.v!==2||!g.scr||!Array.isArray(g.p)||g.p.length!=2)return;
+function netHote(v){cri(v.em,0);
+ if(v.g&&v.g.v!==3){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
+ if(v.g&&!(v.g.dids||[]).includes(cfg.did)){NET.refus='Cette partie a commencé sans toi. Tu pourras rejoindre la prochaine.';role=null;G=null;ecran='online';maj();return render()}
+ const av=file.length,vu=(v.ak&&v.ak[cfg.did])||0;file=file.filter(x=>x.n>vu);if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||!g.scr||!Array.isArray(g.p)||g.p.length<2||g.p.length>JMAX)return;
  if(G&&G.gid==g.gid&&G.n==g.n&&JSON.stringify(G)==JSON.stringify(g))return;const nv=!G||G.gid!=g.gid;G=g;if(nv){sub=null;NET.refus=''}
  for(const q of[G.q,G.d&&G.d.q])if(q&&q.id&&!seen[q.id]){seen[q.id]=1;onSeen()}
- if(G.scr.t=='fin'&&G.rec)ranger();try{render()}catch(e){console.error(e)}}
+ if(G.scr.t=='fin'&&G.rec)ranger();for(const x of NET.voisins){const i=(G.dids||[]).indexOf(x.did);if(i>0&&x.did!==cfg.did)cri(x.em,i)}try{render()}catch(e){console.error(e)}}
 let file=[];
 function envoyer(a,v){const n=Math.max(Date.now(),(file.at(-1)?.n||0)+1);file=[...file,{n,a,v:v??null}].slice(-6);publier({a:file})}
-const separe=()=>(role=='host'?!!G&&G.mode=='net':role=='guest'&&!!G)&&!NET.voisins.some(p=>p.did===(role=='host'?cfg.gt:cfg.to));
+/* Places des joueurs dont on a perdu la connexion */
+const separe=()=>{if(!G||G.mode!='net'||!role)return[];const la=new Set(NET.voisins.map(p=>p.did));return role=='guest'?(la.has(cfg.to)?[]:[0]):(G.dids||[]).map((d,i)=>i).filter(i=>i>0&&!G.p[i].out&&!la.has(G.dids[i]))};
 
 function netDemarrer(){const c=window.claude;if(!c||!c.use){NET.etat='absent';return}
  c.use('room').then(r=>{if(!r){NET.etat='absent';return render()}NET.room=r;const err=()=>{NET.etat='absent';NET.voisins=[];if(!G)render()};

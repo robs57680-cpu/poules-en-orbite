@@ -30,16 +30,17 @@ const XPS=25;
 const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0]});
 
 /* Bilan de fin de partie pour le joueur i ; pr = son profil avant */
-function bilan(G,i,pr){const p=G.p[i],o=G.p[1-i],w=G.winner==i,L=[['Partie terminée',40]];
- if(w)L.push(['Victoire',40]);if(p.ok)L.push([`${p.ok} bonnes réponses`,p.ok*3]);if(p.c.coq)L.push([`${p.c.coq} questions Coq réussies`,p.c.coq*4]);if(p.c.vol)L.push([`${p.c.vol} questions chipées`,p.c.vol*3]);
+function bilan(G,i,pr){const p=G.p[i],o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,L=p.out?[]:[['Partie terminée',40]];
+ if(w)L.push(['Victoire',20+10*G.p.length]);if(p.ok)L.push([`${p.ok} bonnes réponses`,p.ok*3]);if(p.c.coq)L.push([`${p.c.coq} questions Coq réussies`,p.c.coq*4]);if(p.c.vol)L.push([`${p.c.vol} questions chipées`,p.c.vol*3]);
  if(p.c.mini)L.push([`${p.c.mini} mini-jeux gagnés`,p.c.mini*8]);if(p.c.duel)L.push([`${p.c.duel} duels gagnés`,p.c.duel*8]);if(p.md.length)L.push([`${p.md.length} missions`,p.md.length*15]);
  const apres={...pr,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,p.th)};
  const ac=Object.keys(SUCCES).filter(k=>!pr.ac.includes(k)&&SUCCES[k][2]({p,o,w,pr:apres,G}));
  if(ac.length)L.push([`${ac.length} succès`,ac.length*XPS]);return{L,ac,xp:L.reduce((s,l)=>s+l[1],0)}}
 const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x[0]+b[t][0],x[1]+b[t][1]]}return r};
 /* Range le résultat dans le profil, une seule fois par partie */
-function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const o=G.p[1-i],w=G.winner==i,v=pr.vs[o.id]||[0,0];
- return{...pr,xp:pr.xp+b.xp,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,G.p[i].th),ac:[...new Set([...pr.ac,...b.ac])],vs:{...pr.vs,[o.id]:[v[0]+(w?1:0),v[1]+(w?0:1)]},dg:[...pr.dg,G.gid].slice(-12)}}
+function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner==i,vs={...pr.vs};
+ G.p.forEach((o,k)=>{if(k==i||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
+ return{...pr,xp:pr.xp+b.xp,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,G.p[i].th),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
 /* Réunit deux copies d'un même profil (téléphone et mémoire partagée) */
 function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.xp>=b.xp)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
  const j=(a.ent[0]||'')>(b.ent[0]||'')?a.ent:(b.ent[0]||'')>(a.ent[0]||'')?b.ent:[a.ent[0],Math.max(a.ent[1],b.ent[1])];

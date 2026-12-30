@@ -63,8 +63,9 @@ const COS={d:{n:'Décor',m:DECORS,z:'crepuscule'},r:{n:'Toit du poulailler',m:TO
 const eqOf=(eq,k)=>eq&&Object.hasOwn(COS[k].m,eq[k])?eq[k]:COS[k].z;
 
 const SPOTS=[[142,318],[196,332],[92,340],[236,308],[170,350],[120,300],[222,346],[182,304]];
+const EQUIPES=[['#d8432a','#8d2411'],['#2f7fd6','#174b87'],['#3f9a4c','#22602c'],['#8a63c9','#553690'],['#e8892b','#9c5210'],['#d6458b','#8d1f58']];
 /* Décor complet. p : joueur (hens, parts, dent, dog, eq), i : couleur d'équipe */
-function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')].c||(i?['#2f7fd6','#174b87']:['#d8432a','#8d2411']),team=i?'#2f7fd6':'#d8432a',hat=eqOf(p.eq,'h'),id='g'+eqOf(p.eq,'d');
+function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')].c||EQUIPES[i]||EQUIPES[0],team=(EQUIPES[i]||EQUIPES[0])[0],hat=eqOf(p.eq,'h'),id='g'+eqOf(p.eq,'d');
  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${D.s[0]}"/><stop offset=".55" stop-color="${D.s[1]}"/><stop offset="1" stop-color="${D.s[2]}"/></linearGradient></defs>
  <rect x="-300" y="-500" width="1000" height="501" fill="${D.s[0]}"/><rect x="-300" width="1000" height="270" fill="url(#${id})"/><g fill="#fff6d8">${STARS}</g>${MOON}
  <path d="M-300 262Q-60 205 70 236T300 214T700 250V400H-300Z" fill="${D.g[0]}"/>${D.x||''}<path d="M-300 290Q20 236 180 268T700 262V400H-300Z" fill="${D.g[1]}"/><path d="M-300 330Q90 288 240 322T700 310V400H-300Z" fill="${D.g[2]}"/>
@@ -109,4 +110,4 @@ const IC={
  mia:'<path d="M6 26H42Q40 42 24 42T6 26Z" fill="#c93a1e"/><path d="M10 26Q12 12 24 14T38 26Z" fill="#ffdf8a"/><path d="M18 9q-3-4 1-7M28 9q-3-4 1-7" stroke="#a5633b" stroke-width="2.4" fill="none"/>'};
 const ic=k=>typeof k=='string'&&k.startsWith('h:')?henI(k.slice(2)):box(Object.hasOwn(IC,k)?IC[k]:'');
 const SON=on=>box(`<path d="M6 18H16L28 7V41L16 30H6Z" fill="#fff"/>${on?'<path d="M34 16q7 8 0 16M39 10q13 14 0 28" stroke="#fff" stroke-width="3.5" fill="none"/>':'<path d="M34 18L45 30M45 18L34 30" stroke="#fff" stroke-width="4"/>'}`);
-const fuseeI=(p,i,h)=>box(rocket({parts:p.parts,dent:p.dent,sk:eqOf(p.eq,'f')},i?'#2f7fd6':'#d8432a',50,166,1),'0 0 100 180');
+const fuseeI=(p,i,h)=>box(rocket({parts:p.parts,dent:p.dent,sk:eqOf(p.eq,'f')},(EQUIPES[i]||EQUIPES[0])[0],50,166,1),'0 0 100 180');
