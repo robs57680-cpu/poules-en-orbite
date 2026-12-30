@@ -56,7 +56,7 @@ const EVENTS={
  foire:['Foire à la volaille','Les poules à vendre sont à −30 % cette manche.','shop'],
  carnaval:['Carnaval des renards','Toutes les crasses sont à moitié prix.','renard'],
  calme:['Rien à signaler','Une poule a regardé un mur pendant six heures.','cafe']};
-const THEMES={geo:'Géographie',hist:'Histoire',sci:'Sciences',nat:'Nature',spo:'Sport',art:'Arts et lettres',pop:'Écrans et musique',mia:'Cuisine'};
+const THEMES={geo:'Géographie',hist:'Histoire',sci:'Sciences',nat:'Nature',spo:'Sport',art:'Arts et lettres',pop:'Écrans et jeux',mia:'Cuisine',fra:'France',mon:'Monde et cultures',esp:'Espace',cor:'Corps humain',lan:'Langue française',myt:'Mythes et légendes',inv:'Inventions et techno',mus:'Musique'};
 const NIV=['Poussin','Poule','Coq'],NIVT=['Facile','Moyen','Difficile'];
 const BRAVO=['Cocorico !','Quel jabot !','Les poules applaudissent. Enfin, elles battent des ailes.','Cervelle d\'autruche, version flatteuse.','La NASA prend des notes.','Ponte parfaite !'];
 const RATE=['Même le ver le savait.','Une poule vient de soupirer.','Aïe. Plume en moins.','Le coq fait semblant de n\'avoir rien vu.','C\'était courageux.','On dira que c\'était le vent.'];
@@ -113,7 +113,7 @@ function handicap(d){if(d<=0)return null;const b={g:Math.min(60,d*8),bec:d>=3?1:
 const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 function newGame({mode,len,sec,pf,dids}){const N=pf.length,first=rnd(N);
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N],av:pos*RETARD[N],pos,hens:['rousse'],parts:0,dent:false,dog:false,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
-  c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0},th:{},ms:shuf(Object.keys(MISSIONS)).slice(0,3),md:[],bo:'',mal:0}};
+  c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),ms:shuf(Object.keys(MISSIONS)).slice(0,3),md:[],bo:'',mal:0}};
  const G={v:3,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,lun:[],vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
  if(dids)G.dids=dids;
  G.p.forEach((p,i)=>{const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog=true;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
@@ -145,7 +145,7 @@ function fin(G,w){G.winner=G.cur=w;G.q=G.d=null;go(G,'fin')}
 function ask(G,t,l,mode,x){const p=me_(G);G.q={...getQ(t,l,p.write),mode,ph:'ask',out:[],bad:-1,w:p.write,gain:mode=='turn'?gainFor(G,t,l,p):0,...x};go(G,'q')}
 function solve(G,win,m){const q=G.q;q.ph='done';q.win=win;q.m=m;G.n++}
 function good(G,i,note){const q=G.q,p=G.p[i],st=q.steal;
- if(!st){p.ok++;p.streak++;p.c.serie=Math.max(p.c.serie,p.streak);if(q.l==2)p.c.coq++;(p.th[q.t]=p.th[q.t]||[0,0])[0]++;p.th[q.t][1]++;p.tot++}else p.c.vol++;
+ if(!st){p.ok++;p.streak++;p.c.serie=Math.max(p.c.serie,p.streak);if(q.l==2)p.c.coq++;p.c.n=p.c.n||[0,0,0];p.c.n[q.l]++;(p.th[q.t]=p.th[q.t]||[0,0])[0]++;p.th[q.t][1]++;p.tot++}else p.c.vol++;
  if(q.mode=='turn'){p.g+=q.gain;if(!st)p.cafe=false}
  if(q.mode=='double'){p.g+=q.bet;p.c.dbl++}
  solve(G,true,(note||pick(BRAVO))+(q.mode=='double'?` +${q.bet} graines de plus`:q.gain?` +${q.gain} graines${st?' pour '+p.name:''}`:''))}
@@ -187,14 +187,14 @@ function frappe(G,k,c,pre){const p=me_(G),o=G.p[c],n=o.name;let t;
 
 /* ---------- Mini-jeux et duels ---------- */
 /* s.j : joueurs qui participent */
-function miniIntro(G){const g=G.mb&&G.mb.length?G.mb:shuf(MINIS);G.mb=g;const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j[0]})}
+function miniIntro(G){const g=G.mb&&G.mb.length?G.mb:shuf(MINIS);G.mb=g;const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j.find(i=>!G.p[i].bot)??j[0]})}
 const ordreJeu=G=>G.p.map((_,k)=>(G.first+k)%G.p.length).filter(i=>!G.p[i].out);
 const PRIMES=[1,.65,.5,.4,.35,.35];
 function miniFin(G){const s=G.scr,g=prix(G),rang=i=>s.j.filter(k=>s.sc[k]>s.sc[i]).length,top=s.j.filter(i=>!rang(i));
  s.r=G.p.map((_,i)=>!s.j.includes(i)?0:Math.round(g*(rang(i)?(s.j.length==2?.35:PRIMES[rang(i)]):top.length>1?.7:1)));
  s.r.forEach((x,i)=>G.p[i].g+=x);s.w=top.length==1?top[0]:-1;if(s.w>=0)G.p[s.w].c.mini++;s.ph='res';G.n++}
 /* Duel : tout le monde à la fois à distance, deux joueurs à tour de rôle sur un seul téléphone */
-function duelIntro(G,j){if(!j){j=ordreJeu(G);if(G.mode=='local'&&j.length>2){if(!G.dp||!G.dp.length){G.dp=[];for(let a=0;a<j.length;a++)for(let b=a+1;b<j.length;b++)G.dp.push([j[a],j[b]]);G.dp=shuf(G.dp)}
+function duelIntro(G,j){if(!j){j=ordreJeu(G);if(G.mode=='local'&&j.length>2){if(!G.dp||!G.dp.length){G.dp=[];for(let a=0;a<j.length;a++)for(let b=a+1;b<j.length;b++)if(!G.p[j[a]].bot||!G.p[j[b]].bot)G.dp.push([j[a],j[b]]);G.dp=shuf(G.dp)}
    const n=i=>(G.du&&G.du[i])||0;G.dp.sort((x,y)=>n(x[0])+n(x[1])-n(y[0])-n(y[1]));j=G.dp.shift();G.du=G.du||{};j.forEach(i=>G.du[i]=n(i)+1)}}
  G.d={j:[...j],pts:G.p.map(()=>0),k:0,s:rnd(1e6)};go(G,'duel',{ph:'intro',ok:G.p.map(()=>false)})}
 function duelQ(G){const d=G.d,l=d.k%2;d.k++;d.q=getQ(freshT(l),l);d.a=G.p.map(()=>null);d.w=null;G.scr={t:'duel',ph:'play'};G.n++}
@@ -252,7 +252,7 @@ const ACT={
  launch(G){const p=me_(G);if(G.scr.t!='hub'||p.dent||G.built||p.parts<5)return;G.built=true;G.cd={n:0,ok:0};cdNext(G);return 1},
  fin:G=>G.scr.t=='hub'&&(endTurn(G),1),
  pret(G,i){const s=G.scr,j=s.t=='duel'?G.d.j:s.j;if(s.ph!='intro'||s.ok[i])return;s.ok[i]=true;if(G.mode=='local'||j.every(x=>s.ok[x])){s.t=='duel'?duelQ(G):(s.ph='play',G.n++)}else G.n++;return 1},
- mini(G,i,v){const s=G.scr;if(s.t!='mini'||s.ph!='play'||s.sc[i]!=null||!s.j.includes(i))return;s.sc[i]=Math.round(+v)||0;const r=s.j.find(x=>s.sc[x]==null);if(r==null)miniFin(G);else{s.who=r;if(G.mode=='local')s.ph='passe';G.n++}return 1},
+ mini(G,i,v){const s=G.scr;if(s.t!='mini'||(s.ph!='play'&&!(G.p[i].bot&&s.ph=='passe'))||s.sc[i]!=null||!s.j.includes(i))return;s.sc[i]=Math.round(+v)||0;const r=s.j.find(x=>s.sc[x]==null&&!G.p[x].bot);if(s.j.every(x=>s.sc[x]!=null))miniFin(G);else if(r==null||G.p[i].bot)G.n++;else{s.who=r;if(G.mode=='local')s.ph='passe';G.n++}return 1},
  passe:G=>G.scr.t=='mini'&&G.scr.ph=='passe'&&(G.scr.ph='play',G.n++,1),
  minis:G=>G.scr.t=='mini'&&G.scr.ph=='res'&&(event(G),1),
  da:(G,i,v)=>G.scr.t=='duel'&&!!v&&duelRep(G,i,v),

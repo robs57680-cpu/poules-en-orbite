@@ -3,12 +3,12 @@
    jusqu'à ce que l'hôte les ait reçues : une coupure ne fait donc rien perdre.
    Tout ce qui arrive des autres téléphones est nettoyé avant usage. */
 const NET={room:null,etat:'connexion',voisins:[],dernier:0,moi:{}};
-const sain=(x,p=0)=>typeof x=='string'?x.replace(/[<>"&]/g,'').slice(0,400):typeof x=='number'||typeof x=='boolean'||x==null?x:p>8?null:Array.isArray(x)?x.slice(0,60).map(y=>sain(y,p+1)):Object.fromEntries(Object.entries(x).slice(0,80).filter(([k])=>/^[\w-]{1,24}$/.test(k)).map(([k,y])=>[k,sain(y,p+1)]));
+const sain=(x,p=0)=>typeof x=='string'?x.replace(/[<>"&]/g,'').slice(0,500):typeof x=='number'||typeof x=='boolean'||x==null?x:p>8?null:Array.isArray(x)?x.slice(0,60).map(y=>sain(y,p+1)):Object.fromEntries(Object.entries(x).slice(0,80).filter(([k])=>/^[\w-]{1,24}$/.test(k)).map(([k,y])=>[k,sain(y,p+1)]));
 const publier=x=>{Object.assign(NET.moi,x);if(NET.room)NET.room.presence(x).catch(()=>{})};
 /* Questions déjà vues, compactées en hexadécimal, pour ne pas reposer celles de l'invité */
 const ordre=()=>Object.keys(THEMES).flatMap(t=>[0,1,2].flatMap(l=>lines(t,l).map((_,i)=>t+l+'-'+i)));
 const seenHex=()=>{const o=ordre();let s='';for(let i=0;i<o.length;i+=4){let n=0;for(let j=0;j<4;j++)if(seen[o[i+j]])n|=1<<j;s+=n.toString(16)}return s};
-const hexSeen=h=>{if(!/^[0-9a-f]{1,400}$/.test(h||''))return;ordre().forEach((k,i)=>{if(parseInt(h[i>>2]||'0',16)>>(i&3)&1)seen[k]=1})};
+const hexSeen=h=>{if(!/^[0-9a-f]{1,1200}$/.test(h||''))return;ordre().forEach((k,i)=>{if(parseInt(h[i>>2]||'0',16)>>(i&3)&1)seen[k]=1})};
 const pubG=()=>{const {deck,mb,...g}=G;return g};
 
 function netVoisins(peers){const der={};
@@ -20,10 +20,10 @@ function netVoisins(peers){const der={};
  if(!G)render()}
 /* Joueurs qui ont rejoint et attendent le départ. Deux téléphones ne peuvent pas prendre le même profil. */
 const JNET=()=>window.PONT?JMAX:3; // l'espace partagé de Claude limite la taille de l'état
-function salle(){const L=[],pris=new Set([cfg.me]);NET.double='';for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const pf=propre(v.pf);if(!pf)continue;if(pris.has(pf.id)){NET.double=pf.name;continue}if(L.length+1>=JNET())break;pris.add(pf.id);L.push({did:v.did,sn:v.sn,pf})}return L}
+function salle(){const L=[],pris=new Set([cfg.me]);NET.double='';for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const pf=propre(v.pf);if(!pf)continue;if(pris.has(pf.id)){NET.double=pf.name;continue}if(L.length+1+(cfg.nb||[]).length>=JNET())break;pris.add(pf.id);L.push({did:v.did,sn:v.sn,pf})}return L}
 let salleVue='';
 function netSalle(){const L=salle(),k=L.map(x=>x.did+x.pf.name).join();if(k!=salleVue){salleVue=k;if(L.length)snd('cluck');publier({inv:L.map(x=>x.pf.name)})}}
-function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});lancer('net',[a,...L.map(x=>P[x.pf.id])],[cfg.did,...L.map(x=>x.did)])}
+function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});const B=lesBots(cfg.nb,[a,...L.map(x=>P[x.pf.id])]);lancer('net',[a,...L.map(x=>P[x.pf.id]),...B],[cfg.did,...L.map(x=>x.did),...B.map(b=>b.id)])}
 /* Côté hôte : actions des invités, et retour de ceux qui avaient quitté */
 function netJeu(){let ch=false,vu=false;for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const i=(G.dids||[]).indexOf(v.did);if(i<1)continue;
   if(G.p[i].out&&G.scr.t!='fin'){G.p[i].out=false;G.n++;ch=true}
@@ -42,7 +42,7 @@ function netHote(v){cri(v.em,0);
 let file=[];
 function envoyer(a,v){const n=Math.max(Date.now(),(file.at(-1)?.n||0)+1);file=[...file,{n,a,v:v??null}].slice(-6);publier({a:file})}
 /* Places des joueurs dont on a perdu la connexion */
-const separe=()=>{if(!G||G.mode!='net'||!role)return[];const la=new Set(NET.voisins.map(p=>p.did));return role=='guest'?(la.has(cfg.to)?[]:[0]):(G.dids||[]).map((d,i)=>i).filter(i=>i>0&&!G.p[i].out&&!la.has(G.dids[i]))};
+const separe=()=>{if(!G||G.mode!='net'||!role)return[];const la=new Set(NET.voisins.map(p=>p.did));return role=='guest'?(la.has(cfg.to)?[]:[0]):(G.dids||[]).map((d,i)=>i).filter(i=>i>0&&!G.p[i].out&&!G.p[i].bot&&!la.has(G.dids[i]))};
 
 function netDemarrer(){const c=window.claude;if(!c||!c.use){NET.etat='absent';return}
  c.use('room').then(r=>{if(!r){NET.etat='absent';return render()}NET.room=r;const err=()=>{NET.etat='absent';NET.voisins=[];if(!G)render()};

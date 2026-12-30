@@ -22,6 +22,7 @@ Le lien contient le code secret de votre poulailler : ne le mets pas dans le dé
 
 - `questions.js` : les questions
 - `engine.js` : règles, prix et équilibrage
+- `bots.js` : force et stratégie des trois bots
 - `mini.js` : mini-jeux
-- `progres.js` : niveaux et succès
+- `progres.js` : XP, niveaux et succès
 - `art.js` : dessins et objets à débloquer

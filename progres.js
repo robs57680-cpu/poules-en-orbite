@@ -24,22 +24,32 @@ const SUCCES={
  magot:['Bas de laine','Posséder 250 graines d\'un coup',x=>x.p.c.maxg>=250],
  missions:['Agent très secret','Réussir ses 3 missions',x=>x.p.md.length>=3],
  joueur:['Tête brûlée','Réussir 3 quittes ou doubles dans une partie',x=>x.p.c.dbl>=3],
- savoir:['Encyclopédie à plumes','20 bonnes réponses dans chacun des 8 thèmes',x=>Object.keys(THEMES).every(t=>(x.pr.th[t]||[0])[0]>=20)],
+ savoir:['Encyclopédie à plumes','20 bonnes réponses dans 8 thèmes différents',x=>Object.keys(THEMES).filter(t=>(x.pr.th[t]||[0])[0]>=20).length>=8],
  david:['David et Goliath','Battre un adversaire de niveau supérieur',x=>x.w&&x.o.lv>x.p.lv]};
 const XPS=25;
 const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0]});
 
+/* Ce que rapporte chaque action, en XP */
+const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,vol:4,dbl:5,mini:8,duel:8,chien:5,mission:15};
+const victoire=n=>20+10*n;
+/* Contre des bots seulement, l'XP est multipliée selon leur difficulté */
+const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?1:A.reduce((s,p)=>s+BOTS[p.bot-1].x,0)/A.length};
 /* Bilan de fin de partie pour le joueur i ; pr = son profil avant */
-function bilan(G,i,pr){const p=G.p[i],o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,L=p.out?[]:[['Partie terminée',40]];
- if(w)L.push(['Victoire',20+10*G.p.length]);if(p.ok)L.push([`${p.ok} bonnes réponses`,p.ok*3]);if(p.c.coq)L.push([`${p.c.coq} questions Coq réussies`,p.c.coq*4]);if(p.c.vol)L.push([`${p.c.vol} questions chipées`,p.c.vol*3]);
- if(p.c.mini)L.push([`${p.c.mini} mini-jeux gagnés`,p.c.mini*8]);if(p.c.duel)L.push([`${p.c.duel} duels gagnés`,p.c.duel*8]);if(p.md.length)L.push([`${p.md.length} missions`,p.md.length*15]);
+function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
+ const o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,n=p.c.n||[0,0,0],co=coefBots(G,i),L=[],A=(k,un,pl,x)=>{if(k)L.push([`${k} ${k>1?pl:un}`,k*x])};
+ A(n[0],'bonne réponse Poussin','bonnes réponses Poussin',XPA.poussin);A(n[1],'bonne réponse Poule','bonnes réponses Poule',XPA.poule);A(n[2],'bonne réponse Coq','bonnes réponses Coq',XPA.coq);
+ A(p.parts,'pièce de fusée posée','pièces de fusée posées',XPA.piece);if(w)L.push(['Décollage réussi',victoire(G.p.length)]);
+ A(p.c.vol,'question chipée','questions chipées',XPA.vol);A(p.c.dbl,'quitte ou double réussi','quittes ou doubles réussis',XPA.dbl);A(p.c.mini,'mini-jeu gagné','mini-jeux gagnés',XPA.mini);A(p.c.duel,'duel gagné','duels gagnés',XPA.duel);
+ A(p.c.chien,'crasse bloquée','crasses bloquées',XPA.chien);A(p.md.length,'mission réussie','missions réussies',XPA.mission);if(!p.out)L.push(['Partie terminée',XPA.fin]);
+ let xp=L.reduce((s,l)=>s+l[1],0);const c=Math.round(co*100);if(c<100){const m=Math.round(xp*co);L.push([`Contre des bots : × ${(c/100).toString().replace('.',',')}`,m-xp]);xp=m}
  const apres={...pr,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,p.th)};
- const ac=Object.keys(SUCCES).filter(k=>!pr.ac.includes(k)&&SUCCES[k][2]({p,o,w,pr:apres,G}));
- if(ac.length)L.push([`${ac.length} succès`,ac.length*XPS]);return{L,ac,xp:L.reduce((s,l)=>s+l[1],0)}}
+ // Pas de succès faciles : ils ne se débloquent pas contre des bots faciles seulement
+ const ac=co<.7?[]:Object.keys(SUCCES).filter(k=>!pr.ac.includes(k)&&SUCCES[k][2]({p,o,w,pr:apres,G}));
+ if(ac.length){L.push([`${ac.length} succès`,ac.length*XPS]);xp+=ac.length*XPS}return{L,ac,xp}}
 const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x[0]+b[t][0],x[1]+b[t][1]]}return r};
 /* Range le résultat dans le profil, une seule fois par partie */
 function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner==i,vs={...pr.vs};
- G.p.forEach((o,k)=>{if(k==i||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
+ G.p.forEach((o,k)=>{if(k==i||o.bot||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
  return{...pr,xp:pr.xp+b.xp,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,G.p[i].th),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
 /* Réunit deux copies d'un même profil (téléphone et mémoire partagée) */
 function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.xp>=b.xp)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
