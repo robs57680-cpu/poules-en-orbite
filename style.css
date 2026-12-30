@@ -171,6 +171,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #lien button{display:block;margin:8px auto 0;background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 14px;font-weight:800}
 .half .rep1{font-size:14px}
 .cibles .c0{background:#a83018}.cibles .c1{background:#1c63b0}.cibles .c2{background:#2c7a3a}.cibles .c3{background:#6a45a8}.cibles .c4{background:#96560a}.cibles .c5{background:#a12a6b}
+.lienb{border:0;background:none;font:inherit;font-weight:800;color:var(--blue);text-decoration:underline;padding:10px 4px;cursor:pointer}
 #oeufs{background:#fff;border-radius:16px;padding:8px 10px;margin:8px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .oh .f{font-size:18px}.bts{display:flex;gap:3px}.bts i{font-style:normal;font-weight:800;font-size:13px;min-width:25px;text-align:center;border-radius:7px;padding:2px 0;background:#0001}.bts i.on{background:var(--ok);color:#fff}.bts i.cur{outline:2px solid var(--ink)}
 .nids{display:grid;gap:6px;margin:8px 0;grid-template-columns:repeat(4,1fr)}.nids.n3{grid-template-columns:repeat(3,1fr)}.nids.n6{grid-template-columns:repeat(6,1fr)}

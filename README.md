@@ -27,3 +27,7 @@ Le lien contient le code secret de votre poulailler : ne le mets pas dans le dé
 - `oeufs.js` : récolte des œufs pendant le tour des autres
 - `progres.js` : XP, niveaux et succès
 - `art.js` : dessins et objets à débloquer
+
+## Sortir une nouvelle version
+
+Augmente le même numéro à trois endroits : `VERSION` dans `version.js`, `version.txt`, et tous les `?v=` d'`index.html`. Les téléphones proposeront alors un bouton « Mettre à jour » dans le menu.
