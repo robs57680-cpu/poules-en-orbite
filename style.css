@@ -186,3 +186,12 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .pal{display:flex;gap:4px}.pal i{width:13px;height:13px;border-radius:50%;background:#0002}.pal i.p0{background:#b9713a}.pal i.p1{background:#9aa5ad}.pal i.p2{background:#eab308}
 .suc{display:block!important}.suc .xp{height:7px;margin-top:4px}
 .dots em{font-style:normal;font-weight:800;font-size:15px;line-height:14px;min-width:9px}
+
+/* ---------- Version 9 ---------- */
+.nids .grr{background:#f2b8a6}.nids .grr .po{opacity:1}.nids .grr b{position:absolute;left:0;right:0;bottom:6px;font-size:12px;line-height:15px;background:#a83018;color:#fff}
+.chorale{max-width:340px;width:100%;margin:0 auto}.chorale button{border:5px solid #0000}.grille.chorale .on{background:var(--moon);border-color:var(--ink)}
+.trieur{flex:1;display:grid;place-items:center;min-height:200px;border-radius:18px;background:var(--paper2)}.trieur svg{height:190px}.trieur.rate{background:var(--no)}
+.pieds.tri button{height:110px;opacity:1;background:var(--ok)}.pieds.tri button+button{background:#7a5a1c}
+.cour{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;border-radius:18px;background:#8cc06f;overflow:hidden}.cour span{position:absolute;width:21%}.cour svg{display:block;width:100%}.cour .hen{animation:none}
+.choix4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.choix4 button{background:#fff;border-radius:14px;min-height:64px;font:400 28px "Lilita One","Arial Black",sans-serif;touch-action:none}
+.file button{position:relative}.file b{position:absolute;right:4px;bottom:0;font:400 24px "Lilita One","Arial Black",sans-serif;color:var(--ink);background:var(--moon);border-radius:9px;padding:0 6px}.file .fait{opacity:.2}

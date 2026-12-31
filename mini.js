@@ -3,7 +3,7 @@
 const graine=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hs=(k,s)=>`<svg viewBox="-24 -62 52 64" aria-hidden="true">${hen(k,0,0,s||1)}</svg>`;
 const tap=(el,sel,f)=>el.addEventListener('pointerdown',e=>{const b=e.target.closest(sel);if(b&&el.contains(b)){e.preventDefault();f(b,e)}});
-/* court : 0 en partie normale ; 1, 2 ou 3 pour le chien de garde en facile, moyen, difficile. Plus c'est haut, plus ça va vite. */
+/* court : 0 en partie normale ; 1, 2 ou 3 pour le défi du chien en facile, moyen, difficile. Plus c'est haut, plus ça va vite. */
 const allure=c=>[1,1,.85,.7][c||0];
 const MINI={
  taupe:{n:'Tape-renard',t:'Tape les renards qui sortent des trous. Touche une poule et tu perds un point.',u:'pts',dur:15,cd:8,
@@ -53,9 +53,31 @@ const MINI={
    const go=()=>{t0=0;c.className='dodo';m.textContent='Il dort… attends.';T=setTimeout(()=>{c.className='dodo chante';m.textContent='COCORICO !';t0=performance.now()},1300+r()*2600)};
    const suite=()=>{k++;api.pts(s);t0=-1;setTimeout(()=>k>=N?api.fin(s):go(),1000)};go();
    c.addEventListener('pointerdown',e=>{e.preventDefault();if(t0<0)return;if(!t0){clearTimeout(T);c.className='dodo rate';m.textContent='Trop tôt !';snd('no');return suite()}
-    const d=Math.round(performance.now()-t0),g=Math.max(0,1000-d);s+=g;m.textContent=d+' ms';snd('ok');suite()})}}};
+    const d=Math.round(performance.now()-t0),g=Math.max(0,1000-d);s+=g;m.textContent=d+' ms';snd('ok');suite()})}},
+ memoire:{n:'La chorale',t:'Écoute les poules chanter, puis touche-les dans le même ordre. Chaque poule juste vaut 1 point, et la chanson s\'allonge.',u:'pts',dur:24,cd:14,
+  run(el,r,dur,api,court){const v=allure(court),K=['rousse','ninja','disco','doree'];let s=0,n=2,S=[],k=0,joue=false,on=true;el.innerHTML=`<p class="f jn" style="font-size:24px;text-align:center"></p><div class="grille chorale" style="--n:2">${K.map((h,i)=>`<button data-h="${i}" aria-label="Poule ${i+1}">${hs(h)}</button>`).join('')}</div>`;
+   const m=el.firstChild,H=[...el.querySelectorAll('[data-h]')],eclat=(i,d,c)=>{H[i].classList.add(c);setTimeout(()=>H[i].classList.remove(c),d)};
+   const go=()=>{if(!on)return;joue=false;k=0;S=Array.from({length:n},()=>Math.floor(r()*4));m.textContent='Écoute…';S.forEach((x,i)=>setTimeout(()=>{if(on){eclat(x,300*v,'on');snd('tap')}},(350+i*480)*v));setTimeout(()=>{if(on){joue=true;m.textContent='À toi !'}},(350+n*480)*v)};go();
+   tap(el,'[data-h]',b=>{if(!on||!joue)return;const i=+b.dataset.h;if(i==S[k]){s++;k++;eclat(i,140,'on');snd('tap');api.pts(s);if(k>=n){joue=false;n++;m.textContent='Bravo !';setTimeout(go,350)}}else{joue=false;n=Math.max(2,n-1);eclat(i,250,'aie');snd('no');m.textContent='Fausse note…';setTimeout(go,500)}});
+   api.apres(dur,()=>{on=false;api.fin(s)})}},
+ tri:{n:'Tri des œufs',t:'Frais ou périmé ? Taches verdâtres ou fêlure : périmé. Un œuf bien trié vaut 1 point, une erreur en retire 1.',u:'œufs',dur:15,cd:9,
+  run(el,r,dur,api){let s=0,o,on=true;el.innerHTML='<div class="trieur"></div><div class="pieds tri"><button data-h="f">Frais</button><button data-h="p">Périmé</button></div>';const z=el.firstChild,
+   go=()=>{o={p:r()<.5,f:r()<.6,t:r()<.6,c:Math.floor(r()*4),s:Math.floor(r()*1e9)};z.innerHTML=coquille(o,1)};go();
+   tap(el,'[data-h]',b=>{if(!on)return;const j=(b.dataset.h=='p')==o.p;s=Math.max(0,s+(j?1:-1));snd(j?'tap':'no');z.classList.toggle('rate',!j);api.pts(s);go()});
+   api.apres(dur,()=>{on=false;api.fin(s)})}},
+ compte:{n:'L\'appel du soir',t:'Combien de poules dans la cour ? Ne compte pas les renards. Bonne réponse : 1 point. Erreur : 1 point de moins.',u:'pts',dur:18,cd:10,
+  run(el,r,dur,api,court){let s=0,k=court?2:0,n=0,on=true;const go=()=>{const mx=Math.min(9,5+k);n=2+Math.floor(r()*(mx-1));const f=Math.floor(r()*Math.min(4,1+k)),C=Array.from({length:16},(_,i)=>i);for(let i=15;i>0;i--){const j=Math.floor(r()*(i+1));[C[i],C[j]]=[C[j],C[i]]}
+    const P=C.slice(0,n).map(c=>[c,hs(['rousse','savante','ninja','disco'][Math.floor(r()*4)])]).concat(C.slice(n,n+f).map(c=>[c,ic('renard')])),b=Math.max(1,n-Math.floor(r()*4));k++;
+    el.innerHTML=`<div class="cour">${P.map(([c,h])=>`<span style="left:${c%4*24+2+r()*4}%;top:${Math.floor(c/4)*24+2+r()*3}%">${h}</span>`).join('')}</div><div class="choix4">${[0,1,2,3].map(i=>`<button data-h="${b+i}">${b+i}</button>`).join('')}</div>`};go();
+   tap(el,'[data-h]',b=>{if(!on)return;const j=+b.dataset.h==n;s=Math.max(0,s+(j?1:-1));snd(j?'tap':'no');api.pts(s);go()});
+   api.apres(dur,()=>{on=false;api.fin(s)})}},
+ file:{n:'En file indienne',t:'Touche les poussins dans l\'ordre des numéros, le plus vite possible. Une erreur retire 1 point.',u:'poussins',dur:15,cd:9,
+  run(el,r,dur,api,court){const c=court==1?3:4,N=court==1?9:court==2?12:16;let s=0,k=1,on=true;const go=()=>{k=1;const L=Array.from({length:N},(_,i)=>i+1);for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+    el.innerHTML=`<div class="grille file" style="--n:${c}">${L.map(x=>`<button data-h="${x}">${hs('poussin')}<b>${x}</b></button>`).join('')}</div>`};go();
+   tap(el,'[data-h]',b=>{if(!on||b.classList.contains('fait'))return;if(+b.dataset.h==k){s++;k++;snd('tap');b.classList.add('fait');if(k>N)go()}else{s=Math.max(0,s-1);snd('no');b.classList.add('aie');setTimeout(()=>b.classList.remove('aie'),180)}api.pts(s)});
+   api.apres(dur,()=>{on=false;api.fin(s)})}}};
 
-/* Lance un mini-jeu dans el. court : version éclair pour le chien de garde */
+/* Lance un mini-jeu dans el. court : version éclair pour le défi du chien */
 let miniStop=null;
 function jouer(el,k,seed,court,cb){miniStop&&miniStop();const M=MINI[k],dur=court?M.cd:M.dur;let vivant=true,raf=0,t0=0;const L=[];
  el.innerHTML=`<div class="mh"><b class="f">${M.n}</b><span class="pr" id="mpts">0</span></div><div class="mbar"><i></i></div><div class="mz"><div class="decompte f"></div></div>`;
