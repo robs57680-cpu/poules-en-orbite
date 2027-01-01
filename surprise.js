@@ -2,6 +2,11 @@
    Les chances et les prix sont dans progres.js (OEUF), les objets dans objets.js, les mini-jeux dans legendes.js.
    La pub vient de l'appli : APPLI.cadeau() rend 'ok' (vue jusqu'au bout), 'non' (fermée trop tôt) ou 'rien' (pas de pub). Sans elle, comme sur le site, l'œuf n'apparaît pas. */
 const oeufActif=()=>!!(window.APPLI&&APPLI.cadeau);
+/* Entraînement : neuf = mini-jeu tout juste ouvert, n = tentatives depuis la dernière pub courte, t = son heure, pub = une pub est en cours,
+   msg = pourquoi l'essai n'a pas eu lieu. APPLI.pause() montre une pub courte et se termine quand le jeu peut reprendre ; elle rend 'rien' si aucune
+   pub n'est passée, et on réessaie alors à la tentative suivante. Absente du site. */
+const PAUSE_TOUS=5,PAUSE_MIN=180000,ENT={neuf:1,n:0,t:0,pub:0,msg:''};
+const reessai=(k,c)=>oeufActif()?`${ENT.msg?`<p role="status"><b>${ENT.msg}</b></p>`:''}${B(ENT.pub?'La pub arrive…':'Rejouer avec une pub','essai',k,c,ENT.pub)}`:'';
 const pc=x=>Math.round(x*100)+' %',plur=(n,t)=>`${n} ${t}${n>1?'s':''}`;
 const prixO=q=>`<span class="prix">${ic(q==2?'fragl':'frag')}${OEUF.prix}</span>`;
 const JETON=(n,q)=>`<span class="jeton j${q}">${ic(q==2?'fragl':'frag')}<b>${n}</b></span>`;
@@ -29,8 +34,8 @@ const legCarte=(p,k)=>{const a=aLeg(p,k),q=solde(p).l,M=MINI[k],r=p&&p.rec[k];re
 const legCartes=p=>`<div class="legs"><div class="row sp"><h3>Mini-jeux légendaires</h3><span class="sm">${LEGS.filter(k=>aLeg(p,k)).length} sur 3</span></div><div class="leg3">${LEGS.map(k=>legCarte(p,k)).join('')}</div></div>`;
 window.legStade=p=>p&&(oeufActif()||LEGS.some(k=>aLeg(p,k)))?legCartes(p):'';
 /* Fin d'un essai ou d'une partie en solo d'un mini-jeu légendaire */
-window.legFin=(p,k)=>aLeg(p,k)?B('Rejouer','jouer',k)+B('Retour','legende',k,'alt'):`<p>C'était ton essai offert. Débloque-le pour y rejouer quand tu veux, et pour l'ajouter à toutes tes parties.</p>${solde(p).l>=OEUF.prix?B('Débloquer maintenant','legende',k,'or'):B('Ouvrir un œuf surprise','va','surprise','or')}${B('Retour','legende',k,'alt')}`;
-const oeufRegles=()=>[`Chaque jour, une boîte de ${OEUF.boite} œufs. Touche un œuf : une pub passe, et il s'ouvre si tu la regardes jusqu'au bout.`,`Dans un œuf : ${pc(OEUF.frag)} de chances d'avoir un fragment normal, ${pc(1-OEUF.frag-OEUF.leg)} d'avoir ${OEUF.xp} XP, ${pc(OEUF.leg)} d'avoir un fragment légendaire.`,`Après ${OEUF.garanti-1} œufs sans fragment légendaire, le suivant en contient un à coup sûr.`,`${OEUF.prix} fragments normaux = un objet au choix. ${OEUF.prix} fragments légendaires = un objet qui ouvre un mini-jeu.`,'Un mini-jeu débloqué rejoint toutes tes parties, et tout le monde y joue. Il sort en premier dans ta partie suivante, puis au hasard comme les autres.','Les objets décorent seulement : ils ne donnent aucun avantage.'];
+window.legFin=(p,k)=>aLeg(p,k)?B('Rejouer','jouer',k)+B('Retour','legende',k,'alt'):`<p>Débloque-le pour y rejouer quand tu veux, et pour l'ajouter à toutes tes parties.</p>${solde(p).l>=OEUF.prix?B('Débloquer maintenant','legende',k,'or'):B('Ouvrir un œuf surprise','va','surprise','or')}${reessai(k,'vert')}${B('Retour','legende',k,'alt')}`;
+const oeufRegles=()=>[`Chaque jour, une boîte de ${OEUF.boite} œufs. Touche un œuf : une pub passe, et il s'ouvre si tu la regardes jusqu'au bout.`,`Dans un œuf : ${pc(OEUF.frag)} de chances d'avoir un fragment normal, ${pc(1-OEUF.frag-OEUF.leg)} d'avoir ${OEUF.xp} XP, ${pc(OEUF.leg)} d'avoir un fragment légendaire.`,`Après ${OEUF.garanti-1} œufs sans fragment légendaire, le suivant en contient un à coup sûr.`,`${OEUF.prix} fragments normaux = un objet au choix. ${OEUF.prix} fragments légendaires = un objet qui ouvre un mini-jeu.`,'Un mini-jeu débloqué rejoint toutes tes parties, et tout le monde y joue. Il sort en premier dans ta partie suivante, puis au hasard comme les autres.','Un mini-jeu légendaire s\'essaie une fois gratuitement, puis une pub par essai tant qu\'il n\'est pas débloqué.','Les objets décorent seulement : ils ne donnent aucun avantage.',...(APPLI.pause?[`À l'entraînement, une pub courte passe à l'ouverture d'un mini-jeu, puis toutes les ${PAUSE_TOUS} tentatives, avec ${PAUSE_MIN/60000} minutes au moins entre deux.`]:[])];
 /* Œuf fendu en trois coups */
 const FENTES=['<path d="M22 20L27 27L21 31L26 38" />','<path d="M9 27L16 30L21 26M39 26L33 30L27 27"/>','<path d="M14 15L20 21L26 15L32 21M12 38L20 34L30 39L37 35"/>'];
 const rayons=q=>`<span class="rayons r${q}"></span>`,confettis=(n,L)=>E_SOBRE()?'':`<span class="confs">${Array.from({length:n},(_,i)=>`<i style="--a:${Math.round(i*360/n+i*13%20)}deg;--d:${90+i*37%90}px;--c:${L[i%L.length]}"></i>`).join('')}</span>`,E_SOBRE=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -51,13 +56,13 @@ const ECRO={
   ov(tete(o.n,'boutique')+`<div class="essai"><svg viewBox="${{h:'60 262 200 110',g:'60 262 200 110',f:'236 96 152 236',r:'10 150 172 176',m:'110 10 190 140',d:'0 0 400 360'}[o.t]}" preserveAspectRatio="xMidYMid slice">${sceneSVG({hens:['disco','savante','rousse','ninja'],parts:5,eq:{...p.eq,[o.t]:o.k}},0)}</svg></div><p style="text-align:center">${COS[o.t].n} · ${a?'à toi':`tu as ${plur(q,'fragment')}`}</p>${a?B(porte?'Enlever':'Porter','porter',cible,porte?'alt':'vert'):q>=OEUF.prix?B(`Débloquer pour ${OEUF.prix} fragments`,'acheter',cible,'or'):`${B(`Il te manque ${plur(OEUF.prix-q,'fragment')}`,'',null,'alt',true)}${oeufActif()?B('Ouvrir un œuf surprise','va','surprise','vert'):''}`}`,null,0,'objet'+cible)},
  legende(p){const k=cible;if(!p||!LEGS.includes(k)){ecran='menu';return menus()}const M=MINI[k],o=OBJETS[LEGO[k]],a=aLeg(p,k),q=solde(p).l,essai=!p.su.e.includes(k),porte=eqOf(p.eq,o.t)==o.k;
   ovA(tete(M.n,OE_.de||'surprise')+`<div class="apg" data-ap="${k}"></div><p>${M.t}</p><div class="carte row legob"><span class="vit">${vitrine(o.t,o.k)}</span><span style="flex:1"><b class="f" style="font-size:19px">${o.n}</b><br><span class="sm">${COS[o.t].n} légendaire. ${a?'À toi pour toujours.':'Il ouvre ce mini-jeu, pour toi et pour ceux qui jouent avec toi.'}</span></span></div>
-  ${a?B('Jouer','jouer',k,'vert')+B(porte?'Enlever l\'objet':'Porter l\'objet','porter',LEGO[k],'alt')+(p.rec[k]?`<p style="text-align:center">Ton record : <b>${p.rec[k]} ${M.u}</b></p>`:''):`${q>=OEUF.prix?B(`Débloquer pour ${OEUF.prix} fragments légendaires`,'acheter',LEGO[k],'or'):`<div class="trois3 g">${[0,1,2].map(i=>`<i class="${i<q?'':'non'}">${ic('fragl')}</i>`).join('')}</div>${B('Gagner des fragments','va','surprise',essai?'alt':'or')}`}${essai?B('Essayer une fois, c\'est offert','essai',k,'vert'):''}`}`,null,0,'legende'+k)},
+  ${a?B('Jouer','jouer',k,'vert')+B(porte?'Enlever l\'objet':'Porter l\'objet','porter',LEGO[k],'alt')+(p.rec[k]?`<p style="text-align:center">Ton record : <b>${p.rec[k]} ${M.u}</b></p>`:''):`${q>=OEUF.prix?B(`Débloquer pour ${OEUF.prix} fragments légendaires`,'acheter',LEGO[k],'or'):`<div class="trois3 g">${[0,1,2].map(i=>`<i class="${i<q?'':'non'}">${ic('fragl')}</i>`).join('')}</div>${B('Gagner des fragments','va','surprise',essai?'alt':'or')}`}${essai?B('Essayer une fois, c\'est offert','essai',k,'vert'):reessai(k,'vert')}`}`,null,0,'legende'+k)},
  obtenu(p){const o=OBJETS[cible];if(!p||!o){ecran='menu';return menus()}ov(`<div class="coque">${rayons(o.r)}${confettis(o.r==2?36:20,['#ffe27a','#62d0de','#fff','#e84f8a'])}<div class="lot gr pop">${vitrine(o.t,o.k)}</div><h2 style="font-size:31px">${o.n}</h2><p>${o.leg?`<b>${MINI[o.leg].n}</b> rejoint tous tes mini-jeux et toutes tes prochaines parties.`:'C\'est à toi, et tu le portes déjà.'}</p></div>${o.leg?B(`Jouer à ${MINI[o.leg].n}`,'jouerleg',o.leg,'or'):''}${B('Continuer',o.leg?'legende':'va',o.leg||'boutique',o.leg?'alt':'vert')}`,null,1,'obtenu')}};
 
 /* Branchement sur ui.js, une fois tous les scripts lus */
 addEventListener('DOMContentLoaded',()=>{Object.assign(ECR,ECRO);
  const stade0=ECR.stade;ECR.stade=p=>{stade0(p);apercus()};
- const garde=p=>{P[p.id]=p;sauverP();DB.ecrire(p.id)},va0=A.va,menu0=A.menu,net_=()=>{if(OE_.ph!='pub')OE_.ph='';OE_.msg=''};
+ const garde=p=>{P[p.id]=p;sauverP();DB.ecrire(p.id)},va0=A.va,menu0=A.menu,net_=()=>{if(OE_.ph!='pub')OE_.ph='';OE_.msg=ENT.msg='';ENT.neuf=1};
  Object.assign(A,{
   va(v){if(v=='surprise'||v=='stade')OE_.de=v;net_();va0(v)},menu(){net_();menu0()},
   async oeuf(v){const p=P[cfg.me],i=+v;if(!p||!oeufActif()||OE_.ph||!oeufLa(p,i))return;OE_.ph='pub';OE_.i=i;OE_.msg='';render();let r='rien';try{r=await APPLI.cadeau()}catch(e){}
@@ -70,6 +75,15 @@ addEventListener('DOMContentLoaded',()=>{Object.assign(ECR,ECRO);
   acheter(k){const p=P[cfg.me],o=Object.hasOwn(OBJETS,k)&&OBJETS[k];if(!p||!o||possede(p,o.t,o.k)||solde(p)[o.r==2?'l':'f']<OEUF.prix)return;garde({...p,su:{...p.su,o:[...p.su.o,k]},eq:{...p.eq,[o.t]:o.k},te:Date.now()});snd('win');cible=k;ecran='obtenu';render()},
   porter(k){const p=P[cfg.me],o=Object.hasOwn(OBJETS,k)&&OBJETS[k];if(!p||!o||!possede(p,o.t,o.k))return;const eq={...p.eq};if(eqOf(eq,o.t)==o.k)delete eq[o.t];else eq[o.t]=o.k;garde({...p,eq,te:Date.now()});snd('tap');render()},
   jouerleg(k){cible=k;ecran='train';rapportFin=null;A.jouer()},
-  essai(k){const p=P[cfg.me];if(!p||!LEGS.includes(k)||p.su.e.includes(k))return;garde({...p,su:{...p.su,e:[...p.su.e,k]}});cible=k;ecran='train';rapportFin={id:alea(),s:null,essai:1};render()}});
- const jouer0=A.jouer;A.jouer=()=>{if(ecran=='legende')ecran='train';if(MINI[cible]&&MINI[cible].leg&&!aLeg(P[cfg.me],cible))return;jouer0()};
+  /* Le premier essai d'un mini-jeu pas encore débloqué est offert, les suivants demandent une pub vue jusqu'au bout */
+  async essai(k){const p=P[cfg.me];if(!p||!LEGS.includes(k)||aLeg(p,k)||ENT.pub)return;
+   if(p.su.e.includes(k)){if(!oeufActif())return;ENT.pub=1;ENT.msg='';render();let r='rien';try{r=await APPLI.cadeau()}catch(e){}ENT.pub=0;if(G)return;
+    if(r!='ok'){ENT.msg=r=='non'?'Il faut regarder la pub jusqu\'au bout pour rejouer.':'Pas de pub disponible pour l\'instant. Réessaie dans un moment.';return render()}}
+   else garde({...p,su:{...p.su,e:[...p.su.e,k]}});
+   cible=k;ecran='train';rapportFin={id:alea(),s:null,essai:1};render()}});
+ const jouer0=A.jouer,train0=A.train;A.train=k=>{ENT.neuf=1;train0(k)};
+ /* Une pub courte à l'ouverture d'un mini-jeu, puis toutes les 5 tentatives, avec 3 minutes au moins entre deux. Jamais pendant une partie. */
+ A.jouer=async()=>{const k=cible;if(ENT.pub||G||MINI[k]&&MINI[k].leg&&!aLeg(P[cfg.me],k))return;
+  if(window.APPLI&&APPLI.pause&&(ENT.neuf||ENT.n>=PAUSE_TOUS)&&Math.abs(Date.now()-ENT.t)>=PAUSE_MIN){const e=ecran;let x='rien';ENT.pub=1;try{x=await APPLI.pause()}catch(_){}ENT.pub=0;if(x!='rien'){ENT.n=0;ENT.t=Date.now()}if(G||cible!=k||ecran!=e)return}
+  ENT.neuf=0;ENT.n++;if(ecran=='legende')ecran='train';jouer0()};
  if(!G)render()});
