@@ -13,7 +13,7 @@ const PLAFOND={saut:[16,7],pile:[97,58],reflexe:[2330,775]};
 const scoreBot=(G,s,i)=>{const B=BOTS[G.p[i].bot-1],x=s.t=='dog';return Math.round(Math.min((PLAFOND[s.g]||[1e9,1e9])[+x],x?FORTX[s.g][s.d||0]*B.chien*entre(.82,1.15):FORT[s.g]*B.mini*entre(.78,1.08)))};
 const profilBot=(k,rang,lv)=>({id:'bot'+k+'x'+rang,name:BOTS[k].noms[rang%5],eq:BOTS[k].eq,xp:0,lv,bot:k+1});
 const entre=(a,b)=>a+Math.random()*(b-a);
-const reussite=(G,i)=>{const p=G.p[i],B=BOTS[p.bot-1],q=G.q;let x=B.p[q.l];if(q.ph=='steal')x=x*.8+.05;if(q.out.length||q.hint)x+=(1-x)*.45;if(p.fast)x*=.85;if(q.ph=='ask'&&q.w)x*=.85;return Math.random()<x};
+const reussite=(G,i)=>{const p=G.p[i],B=BOTS[p.bot-1],q=G.q;let x=B.p[q.l];if(q.ph=='steal')x=x*.8+.05;if(q.out.length||q.hint)x+=(1-x)*.45;if(p.fast)x*=.85;if(p.hd=='sablier')x*=.85;if(q.ph=='ask'&&q.w)x*=.85;return Math.random()<x};
 /* Distance entre deux mots, pour que le bot juge une faute d'orthographe */
 function fautes(a,b){a=mots(a).join('');b=mots(b).join('');let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!=b[j-1]));r=n}return r[b.length]}
 

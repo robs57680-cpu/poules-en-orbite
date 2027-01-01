@@ -33,7 +33,7 @@ function netJeu(){let ch=false,vu=false,boite=true;for(const v of NET.voisins){i
  if(ch)change(boite);else if(vu)publier({ak:cfg.ak})}
 /* Côté invité : nouvel état de l'hôte */
 function netHote(v){cri(v.em,0);
- if(v.g&&v.g.v!==15){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
+ if(v.g&&v.g.v!==16){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
  if(v.g&&!(v.g.dids||[]).includes(cfg.did)){NET.refus='Cette partie a commencé sans toi. Tu pourras rejoindre la prochaine.';role=null;G=null;ecran='online';maj();return render()}
  const av=file.length,vu=(v.ak&&v.ak[cfg.did])||0;file=file.filter(x=>x.n>vu);if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||!g.scr||!Array.isArray(g.p)||g.p.length<2||g.p.length>JMAX)return;
  if(G&&G.gid==g.gid&&G.n==g.n&&JSON.stringify(G)==JSON.stringify(g))return;const nv=!G||G.gid!=g.gid;G=g;if(nv){sub=null;NET.refus=''}
@@ -41,7 +41,7 @@ function netHote(v){cri(v.em,0);
  if(G.scr.t=='fin'&&G.rec)ranger();for(const x of NET.voisins){const i=(G.dids||[]).indexOf(x.did);if(i>0&&x.did!==cfg.did)cri(x.em,i)}try{render()}catch(e){console.error(e)}}
 let file=[];
 /* Ces actions peuvent attendre l'hôte sans bloquer les boutons : une boîte d'œufs en route ne doit pas faire perdre le clic suivant */
-const LIBRES=['mini','da','boite'],attente=()=>file.some(x=>!LIBRES.includes(x.a));
+const LIBRES=['mini','da','boite','hard'],attente=()=>file.some(x=>!LIBRES.includes(x.a));
 function envoyer(a,v){const n=Math.max(Date.now(),(file.at(-1)?.n||0)+1);file=[...file,{n,a,v:v??null}].slice(-6);publier({a:file})}
 /* Places des joueurs dont on a perdu la connexion */
 const separe=()=>{if(!G||G.mode!='net'||!role)return[];const la=new Set(NET.voisins.map(p=>p.did));return role=='guest'?(la.has(cfg.to)?[]:[0]):(G.dids||[]).map((d,i)=>i).filter(i=>i>0&&!G.p[i].out&&!G.p[i].bot&&!la.has(G.dids[i]))};

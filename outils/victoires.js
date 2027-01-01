@@ -1,7 +1,7 @@
 /* Vérifie les règles cas par cas : plumes, chien, prix, achat de la victoire, classement, avatars, départs, anciennes parties. */
 const fs=require('fs'),A=require('assert');globalThis.window=globalThis;eval(fs.readFileSync('questions.js','utf8'));
-const R=new Function(fs.readFileSync('engine.js','utf8')+fs.readFileSync('progres.js','utf8')+';return{newGame,act,crCost,henCost,partCost,repCost,decCost,RELANCE,oeufsBoite,REPARE,plumes,casse,retirer,monter,places,CRASSES,POULES,prixV,classement,complet,especes,gagnable,FORMATS,cleTour,distribue,colis,AVATARS,PLACES,temps,income}')();
-const neuf=(N=2,mode='net',at={},len=1)=>{const G=R.newGame({mode,len,sec:30,pf:Array.from({length:N},(_,i)=>({id:'a'+i,name:'J'+i,lv:30,xp:0,eq:{a:at[i]}}))});R.act(G,0,'start');while(G.scr.t!='hub')R.act(G,G.cur,'ok');G.ev=null;G.p.forEach(p=>{p.g=999;p.ms=[];p.hens=['rousse','disco']});return G};
+const R=new Function(fs.readFileSync('engine.js','utf8')+fs.readFileSync('progres.js','utf8')+';return{newGame,act,crCost,henCost,partCost,repCost,decCost,RELANCE,oeufsBoite,REPARE,plumes,casse,retirer,monter,places,CRASSES,POULES,prixV,classement,complet,especes,gagnable,FORMATS,cleTour,distribue,colis,AVATARS,PLACES,temps,income,MALUS,HARD,bonCost,gainFor,bilan,profil}')();
+const neuf=(N=2,mode='net',at={},len=1)=>{const G=R.newGame({mode,len,sec:30,pf:Array.from({length:N},(_,i)=>({id:'a'+i,name:'J'+i,lv:30,xp:0,eq:{a:at[i]}}))});for(let i=0;i<N;i++)R.act(G,i,'start');while(G.scr.t!='hub')R.act(G,G.cur,'ok');G.ev=null;G.p.forEach(p=>{p.g=999;p.ms=[];p.hens=['rousse','disco']});return G};
 const plein=(G,i)=>{G.p[i].hens=[...Object.keys(R.POULES),...Array(Math.max(0,R.places(G)-7)).fill('rousse')]};
 const sans=f=>{const r=Math.random;Math.random=()=>.99;try{f()}finally{Math.random=r}};
 const T={
@@ -27,12 +27,12 @@ const T={
    p.dent=true;G.built=0;g=p.g;A(R.act(G,i,'repare'));rep(0);A.equal(p.g,g-R.REPARE/2);A(p.dent);A.equal(R.repCost(G),2*R.REPARE);A(R.act(G,i,'repare'));rep(1);A(!p.dent);
    R.act(G,i,'fin');while(G.cur==i&&G.scr.t!='turn')R.act(G,i,'ok');R.act(G,G.cur,'ok');A(!G.built&&!G.lt)}},
  boites(){A.deepEqual([2,3,4,5,6].map(N=>R.oeufsBoite(neuf(N))),[4,8,9,12,15]);A.equal(R.oeufsBoite(neuf(4,'net',{},3)),12);const G=neuf(),i=1-G.cur,p=G.p[i],g=p.g;let n=0;while(R.act(G,i,'boite'))n++;A.equal(n,6);A.equal(p.g,g+63)},
- v11(){for(const b of[1,99]){const G=neuf();G.v=11;G.built=b;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,15);A.equal(H.lt,+(b>9));A.equal(H.built,b>9?0:1)}},
+ v11(){for(const b of[1,99]){const G=neuf();G.v=11;G.built=b;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,16);A.equal(H.lt,+(b>9));A.equal(H.built,b>9?0:1)}},
  avatars(){const ref=neuf(2,'net',{0:'hibou',1:'hibou'}),t=(k,f)=>{const G=neuf(2,'net',{0:k,1:k});A.equal(G.p[0].at,k);f(G,G.p[G.cur])};t('castor',G=>A(R.partCost(G)<R.partCost(ref)));t('canard',G=>A(R.henCost(G,'doree')<R.henCost(ref,'doree')));t('renardeau',G=>A(R.crCost(G,'goupil')<R.crCost(ref,'goupil')));t('medor',(G,p)=>A.equal(p.dog,1));t('perroquet',(G,p)=>A.equal(p.bec,3));t('maman',(G,p)=>A.equal(R.income(G,p),R.income(ref,ref.p[0])+3));
   const G=R.newGame({mode:'net',len:1,sec:30,pf:[{id:'a',name:'A',lv:5,xp:0,eq:{a:'licorne'}},{id:'b',name:'B',lv:5,xp:0,eq:{a:'__proto__'}}]});A.deepEqual(G.p.map(p=>p.at),['cocotte','cocotte'])},
  chiper(){const G=neuf();G.q={ph:'steal'};A.equal(R.temps(G),22)},
  depart(){const G=neuf(3),i=G.cur;G.p[(i+1)%3].parts=4;R.retirer(G,(i+1)%3);A.equal(R.classement({...G,winner:i}).at(-1),(i+1)%3);R.retirer(G,(i+2)%3);A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'')},
- ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,15);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
+ ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,16);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
   let H=m(()=>{});A.equal(H.scr.t,'hub');A.equal(H.built,1);H=m(G=>{G.q={mode:'concours',ph:'ask'};G.scr={t:'q'}});A.equal(H.scr.t,'turn');H=m(G=>{G.lun=[0];G.scr={t:'msg',next:'fin'}});A.equal(H.scr.t,'turn');H=m(G=>{G.fd=true;G.d={j:[0,1]};G.scr={t:'duel',ph:'intro'}});A.equal(H.scr.t,'turn');A(R.act(H,H.cur,'ok'))}};
 Object.assign(T,{
  formats(){for(const len of[0,1,2,3])for(const N of[2,3,4]){const G=neuf(N,'net',{},len),F=R.FORMATS[len],i=G.cur,c=(i+1)%N,p=G.p[i];p.g=99999;
@@ -57,7 +57,23 @@ Object.assign(T,{
    for(const [a,v] of[['fin'],['build'],['hen','rousse'],['bonus','cafe'],['suite'],['ask',{t:'zzz',l:0}]])A(!R.act(G,i,a,v));G.p[i].coq=true;const t=G.themes[1];A(!R.act(G,1-i,'ask',{t,l:0}));A(R.act(G,i,'ask',{t,l:0}));A.equal(G.q.t,t);A.equal(G.q.l,2);A.equal(G.qLeft,0);ok();R.act(G,i,'suite');A.equal(G.scr.t,'hub')}
   const H=neuf(4);R.act(H,H.cur,'ask',{t:H.themes[0],l:0});R.act(H,H.cur,'rep',H.q.ans.indexOf(H.q.good));R.act(H,H.cur,'suite');A.equal(H.scr.t,'hub')},
  // Une partie Express commencée en version 11 garde ses trois victoires et ses sept espèces
- v8(){const G=neuf(2,'net',{},0);G.v=8;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,15);A(R.gagnable(H,'filou'));H.p[H.cur].hens=['rousse'];H.p[H.cur].g=999;A(R.act(H,H.cur,'hen','voyante'))}});
+ v8(){const G=neuf(2,'net',{},0);G.v=8;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,16);A(R.gagnable(H,'filou'));H.p[H.cur].hens=['rousse'];H.p[H.cur].g=999;A(R.act(H,H.cur,'hen','voyante'))}});
 // Un seul numéro de version partout, sinon le bouton « Mettre à jour » n'apparaît pas
 T.version=()=>{const v=fs.readFileSync('version.js','utf8').match(/VERSION=(\d+)/)[1];A.equal(fs.readFileSync('version.txt','utf8').trim(),v);const L=fs.readFileSync('index.html','utf8').match(/\?v=\d+/g);A(L.length>5&&L.every(x=>x=='?v='+v))};
+// Mode « poule hard » : choix avant le départ, tirage, puis effet de chaque malus sur celui qui l'a choisi seulement
+T.hard=()=>{const N=(n,mode,len=1)=>R.newGame({mode,len,sec:30,pf:Array.from({length:n},(_,i)=>({id:'a'+i,name:'J'+i,lv:5,xp:0,eq:{}}))});
+ let G=N(3,'net');A(R.act(G,1,'hard',{h:1}));A(!R.act(G,1,'hard',{h:1}));A(R.act(G,1,'hard',{h:0}));A(!('hd' in G.p[1]));A(R.act(G,1,'hard',{h:1,i:0}));A(!G.p[0].hd&&G.p[1].hd=='?');
+ A(R.act(G,1,'start'));A(!R.act(G,1,'start'));A(!R.act(G,1,'hard',{h:0}));A(R.act(G,0,'start'));A.equal(G.scr.t,'vs');A(!G.scr.ph);R.retirer(G,2);A.equal(G.scr.ph,'tir');A(R.MALUS[G.p[1].hd]);A(!R.act(G,0,'hard',{h:1}));R.act(G,0,'start');A.equal(G.scr.ph,'tir');R.act(G,1,'start');A.equal(G.scr.t,'turn');
+ G=N(2,'local',3);A(R.act(G,0,'hard',{i:1,h:1}));R.act(G,0,'start');A(G.p[1].hd!='flemme'&&R.MALUS[G.p[1].hd]);R.act(G,0,'start');A.equal(G.scr.t,'turn');
+ G=N(2,'local');R.act(G,0,'start');A.equal(G.scr.t,'turn');
+ const jeu=(k,f,len)=>{const G=neuf(2,'net',{},len),i=G.cur,ref=JSON.parse(JSON.stringify(G));G.p[i].hd=k;f(G,G.p[i],i,ref)},tourne=(G,i)=>{R.act(G,i,'fin');while(!(G.cur==i&&G.scr.t=='turn')){if(G.scr.t=='hub')R.act(G,G.cur,'fin');else if(G.scr.t=='mini'){if(G.scr.ph=='res')R.act(G,0,'minis');else{[0,1].forEach(x=>R.act(G,x,'pret'));[0,1].forEach(x=>R.act(G,x,'mini',5))}}else if(G.scr.t=='cadeau')R.act(G,G.cur,'cadeau',G.scr.L[0]);else R.act(G,G.cur,'ok')}};
+ jeu('sablier',(G,p,i)=>{G.q={ph:'ask'};A.equal(R.temps(G),15);G.q={ph:'steal',by:i};A.equal(R.temps(G),12);G.q.by=1-i;A.equal(R.temps(G),22)});
+ jeu('inflation',(G,p,i,o)=>{for(const f of[R.partCost,G=>R.henCost(G,'doree'),G=>R.crCost(G,'goupil'),G=>R.bonCost(G.p[i],'chien')])A(f(G)>f(o))});
+ jeu('miettes',(G,p,i,o)=>A(R.gainFor(G,'geo',2,p)<R.gainFor(o,'geo',2,o.p[i])));
+ jeu('flemme',(G,p)=>A.equal(R.income(G,p),0));
+ jeu('plume',(G,p,i)=>{const w=[];for(let k=0;k<2;k++){R.act(G,i,'ask',{t:G.themes[0],l:0});w.push(!!G.q.w);R.act(G,i,G.q.w?'txt':'rep',G.q.w?G.q.good:G.q.ans.indexOf(G.q.good));A(G.q.win);R.act(G,i,'suite')}A.deepEqual(w,[true,false])});
+ sans(()=>jeu('poche',(G,p,i)=>{p.g=200;tourne(G,i);A(/Poche/.test(G.scr.rx))}));
+ const r=Math.random;try{for(const [x,y,n,dog,clo] of[[.1,.1,2,1],[.1,.9,1,3],[.1,.9,1,0],[.95,.9,2,0],[.1,.9,2,0,9]])jeu('rodeur',(G,p,i)=>{p.dog=dog;p.clo=clo;let k=0;R.act(G,i,'fin');while(G.scr.t!='turn')R.act(G,G.cur,'ok');R.act(G,G.cur,'ok');if(G.cur==i)return;G.round=1;G.ev=null;G.deck=['calme','calme'];G.done=1;G.first=i;
+   Math.random=()=>k++?y:x;R.act(G,G.cur,'fin');while(!(G.scr.t=='turn'&&G.cur==i)){k=0;if(['mini','duel'].includes(G.scr.t)){[0,1].forEach(z=>R.act(G,z,'pret'));[0,1].forEach(z=>R.act(G,z,'mini',5));k=0;R.act(G,0,'minis')}else R.act(G,G.cur,'ok')}Math.random=r;A.equal(p.hens.length,n);A.equal(p.dog,dog)})}finally{Math.random=r}
+ jeu('sablier',(G,p,i)=>{for(const q of G.p)q.hens=['rousse'];G.winner=i;const a=R.bilan(G,i,R.profil('a'));delete p.hd;const b=R.bilan(G,i,R.profil('a'));A.equal(a.xp-b.xp,Math.round(b.L.filter(l=>!/succès/.test(l[0])).reduce((s,l)=>s+l[1],0)*.25))})};
 for(const k in T){for(let i=0;i<20;i++)T[k]();console.log('ok',k)}

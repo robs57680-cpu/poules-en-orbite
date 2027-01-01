@@ -115,6 +115,21 @@ const AVATARS={
  chipie:{n:'Pie chipie',l:20,v:.5,b:{v:2},t:'Les questions chipées lui rapportent moitié plus (le triple en Blitz).'},
  champion:{n:'Coq champion',l:23,m:.5,b:{m:1},t:'Les mini-jeux et les duels lui rapportent moitié plus (le double en Blitz).'},
  licorne:{n:'Poule licorne',l:27,k:.5,t:'Un quitte ou double raté ne lui coûte que la moitié de la mise.'}};
+/* Mode « poule hard » (Robin) : chaque joueur peut le choisir à l'écran de départ. Un malus est alors tiré au sort pour toute la partie (p.hd),
+   et l'XP de la partie augmente de HARDXP. Les réglages sont choisis pour que tous les malus pèsent à peu près autant (outils/malus.js). */
+const HARDXP=.25;
+/* b : valeurs propres au Blitz, trop court pour que les poules et les économies y pèsent autant */
+const HARD={temps:.5,rode:.6,chien:.5,poche:.35,ponte:0,prix:1.3,gain:.5,vol:0,b:{rode:1,vol:.3,poche:.5,prix:1.4,gain:.4}};
+const dur=(p,k)=>p.bz&&HARD.b[k]!=null?HARD.b[k]:HARD[k],pct=x=>Math.round(x*100)+'\u00a0%';
+const MALUS={
+ sablier:{n:'Sablier percé',i:'sablier',t:()=>'Ton temps de réponse est divisé par deux, à toutes les questions.'},
+ rodeur:{n:'Renard rôdeur',i:'renard',t:p=>`Avant chacun de tes tours, il ${dur(p,'rode')<1?`a ${pct(dur(p,'rode'))} de chances de te voler`:'te vole'} une poule${dur(p,'vol')?` et ${pct(dur(p,'vol'))} de tes graines`:''}. Un chien de garde l'arrête une fois sur deux ; en avoir plusieurs n'y change rien.`},
+ poche:{n:'Poche trouée',i:'grain',t:p=>`Au début de chacun de tes tours, tu perds ${pct(dur(p,'poche'))} de tes graines.`},
+ flemme:{si:p=>!p.bz,n:'Poules flemmardes',i:'h:rousse',t:()=>'Tes poules ne pondent plus aucune graine.'},
+ inflation:{n:'Prix de touriste',i:'shop',t:p=>`Pièces, poules, crasses et bonus te coûtent ${pct(dur(p,'prix')-1)} de plus.`},
+ miettes:{n:'Bec qui fuit',i:'quiz',t:p=>`Tes bonnes réponses rapportent ${pct(1-dur(p,'gain'))} de graines en moins.`},
+ plume:{n:'Devoir d\'écriture',i:'mission',t:()=>'Une question sur deux, tu dois écrire la réponse au lieu de la choisir. En cas de faute, un adversaire juge.'}};
+const taxe=p=>p.hd=='inflation'?dur(p,'prix'):1;
 const fx=(p,k)=>{const a=AVATARS[p.at];return(a&&(p.bz&&a.b&&a.b[k]!=null?a.b[k]:a[k]))||0};
 const esquive=o=>o.hens.filter(x=>x=='ninja').length*NINJA+fx(o,'e');
 const questionsParTour=G=>format(G).q||(G.p.length>3?1:2);
@@ -200,26 +215,27 @@ function sansFaute(v,rep){const a=mots(v),b=mots(rep),x=a.join('');if(!x)return 
 /* ---------- Calculs ---------- */
 /* Hausse due aux tentatives déjà faites ce tour-ci (montages et réparations). « Équipe de nuit » (p.bm) l'annule une fois. */
 const hausseT=G=>DOUBLE**(+G.built||0);
-const partCost=G=>{const p=G.p[G.cur];return p.parts<5?Math.round(PIECES[p.parts].c*PRIXF[G.p.length][G.len]*(1-fx(p,'f'))*(G.ev=='soldes'?.75:1)*(p.bf?.5:1)*(p.bm?1:hausseT(G))):0};
+const partCost=G=>{const p=G.p[G.cur];return p.parts<5?Math.round(PIECES[p.parts].c*taxe(p)*PRIXF[G.p.length][G.len]*(1-fx(p,'f'))*(G.ev=='soldes'?.75:1)*(p.bf?.5:1)*(p.bm?1:hausseT(G))):0};
 /* Essais de décollage déjà faits ce tour-ci : G.lt. Le premier est gratuit. */
 const decCost=G=>G.lt?RELANCE[G.p.length][G.len]*DOUBLE**(G.lt-1):0;
 const repCost=G=>REPARE*hausseT(G);
-const henCost=(G,k)=>Math.round(POULES[k].c*(1-fx(G.p[G.cur],'h'))*COUT[G.p.length][G.len]*(1+HAUSSE[G.p.length][G.len]*G.p[G.cur].hens.length)*(1+SURCOTE*Math.max(0,(G.ach||0)+1-ACHATS[G.p.length][G.len]))*(G.ev=='foire'?.7:1)*(G.p[G.cur].bp?.5:1)*(G.p[G.cur].fp?.7:1));
-const crCost=(G,k)=>{const o=CRASSES[k],p=G.p[G.cur],c=o.z=='t'?CRASSES[o.s].c*COLLECTIF*(actifs(G).length-1):o.c;return Math.max(0,Math.round(c*(1-fx(p,'c'))*(1+RAFALE*(G.cn||0))*(neuve(G,p,k)?1+MEFIANCE[G.p.length][G.len]*p.pl.length:1)*(G.ev=='carnaval'?.5:1)*(p.cp?.5:1))-(p.bc?CADEAUCR:0))};
+const henCost=(G,k)=>Math.round(POULES[k].c*taxe(G.p[G.cur])*(1-fx(G.p[G.cur],'h'))*COUT[G.p.length][G.len]*(1+HAUSSE[G.p.length][G.len]*G.p[G.cur].hens.length)*(1+SURCOTE*Math.max(0,(G.ach||0)+1-ACHATS[G.p.length][G.len]))*(G.ev=='foire'?.7:1)*(G.p[G.cur].bp?.5:1)*(G.p[G.cur].fp?.7:1));
+const crCost=(G,k)=>{const o=CRASSES[k],p=G.p[G.cur],c=o.z=='t'?CRASSES[o.s].c*COLLECTIF*(actifs(G).length-1):o.c;return Math.max(0,Math.round(c*taxe(p)*(1-fx(p,'c'))*(1+RAFALE*(G.cn||0))*(neuve(G,p,k)?1+MEFIANCE[G.p.length][G.len]*p.pl.length:1)*(G.ev=='carnaval'?.5:1)*(p.cp?.5:1))-(p.bc?CADEAUCR:0))};
 /* Cette crasse peut-elle rapporter une plume ? */
 const neuve=(G,p,k)=>gagnable(G,'filou')&&!casse(G,p)&&!p.pl.includes(k);
-const bonCost=(p,k)=>BONUS[k].c*(k=='chien'?2**p.dog:1);
+const bonCost=(p,k)=>Math.round(BONUS[k].c*taxe(p)*(k=='chien'?2**p.dog:1));
 const estRenard=k=>k=='renard'||k=='goupil';
-const income=(G,p)=>G.ev=='greve'?0:(p.hens.reduce((s,h)=>s+POULES[h].p,0)+fx(p,'p')+(p.hens.includes('banquiere')?Math.min(12,Math.floor(p.g*.08)):0))*(G.ev=='omelette'?2:1)*(p.cv?2:1);
+const income=(G,p)=>G.ev=='greve'?0:Math.round((p.hens.reduce((s,h)=>s+POULES[h].p,0)+fx(p,'p')+(p.hens.includes('banquiere')?Math.min(12,Math.floor(p.g*.08)):0))*(G.ev=='omelette'?2:1)*(p.cv?2:1)*(p.hd=='flemme'?dur(p,'ponte'):1));
 const evTxt=G=>G.ev?EVENTS[G.ev][1].replace('%',THEMES[G.evT]):'';
-function gainFor(G,t,l,p){let g=GAIN[l];if(G.ev=='theme'&&G.evT==t)g*=2;if(G.ev=='lune'&&l==2)g*=1.5;g+=4*p.hens.filter(h=>h=='savante').length;if(p.streak>=2)g+=5;g+=fx(p,'q');if(p.cafe)g*=2;return Math.round(g*(1-(p.mal||0)/100))}
+function gainFor(G,t,l,p){let g=GAIN[l];if(G.ev=='theme'&&G.evT==t)g*=2;if(G.ev=='lune'&&l==2)g*=1.5;g+=4*p.hens.filter(h=>h=='savante').length;if(p.streak>=2)g+=5;g+=fx(p,'q');if(p.cafe)g*=2;return Math.round(g*(1-(p.mal||0)/100)*(p.hd=='miettes'?dur(p,'gain'):1))}
 const prix=G=>Math.min(60,25+G.round*2);
 /* Pourquoi une crasse est impossible : contre un joueur précis, puis en général */
 const crBloc=(G,k,c)=>{const o=G.p[c];return estRenard(k)&&(!o.hens.length||o.clo||(o.jr&&complet(G,o)))?(o.clo?'Clôture électrique !':o.hens.length?'Un renard est déjà passé : le garde-chasse veille.':'Plus de poule à voler.'):k=='pie'&&o.g<4?'Il n\'y a rien à voler.':k=='cle'&&(o.dent||!o.parts||o.neuf)?(o.dent?'Déjà cabossée.':o.neuf?'Boulons tout neufs.':'Pas encore de fusée.'):k=='dindon'&&o.fast||k=='envers'&&o.flip||k=='blaireau'&&o.write||k=='coq'&&o.coq?'Déjà prévu.':''};
 const cibles=(G,k)=>actifs(G).filter(i=>i!=G.cur&&!crBloc(G,CRASSES[k].s||k,i));
 const crNon=(G,k,c)=>{if(!format(G).cr.includes(k))return'Absente de ce format.';const z=CRASSES[k].z;if(z=='t'&&actifs(G).length<3)return'À partir de trois joueurs.';return z=='h'||z=='t'?(cibles(G,k).length?'':z=='h'?'Aucune poule à voler en ce moment.':'Personne à embêter.'):crBloc(G,k,c)};
 const PAUSE=2; // secondes sans pouvoir toucher quand une question à chiper s'ouvre en pleine récolte
-const temps=G=>G.q.ph=='steal'?20+PAUSE:(G.p[G.cur].fast?G.sec/2:G.sec)+(G.q.w?15:0);
+const presse=p=>p&&p.hd=='sablier'?HARD.temps:1;
+const temps=G=>G.q.ph=='steal'?20*presse(G.p[G.q.by])+PAUSE:(G.p[G.cur].fast?G.sec/2:G.sec)*presse(G.p[G.cur])+(G.q.w?15:0);
 
 /* Malus au-dessus du niveau moyen des autres : 2 % de graines en moins par niveau d'écart sur ses questions, dès 2 niveaux, 20 % au plus */
 const malus=d=>d<2?0:Math.min(20,d*2);
@@ -233,7 +249,7 @@ const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 function newGame({mode,len,sec,pf,dids,premier=-1,lg,ln}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:posees0(F,N),dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f),...(len==BLITZ?{bz:1}:{})}};
- const G={v:15,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
+ const G={v:16,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs',ok:[]},ms:0};
  if(dids)G.dids=dids;if(lg&&Object.keys(lg).length){G.lg=lg;if(ln&&ln.length)G.ln=ln}
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
@@ -255,10 +271,22 @@ function newRound(G){if(manches(G)&&G.round>=manches(G))return limite(G);G.round
  if(format(G).duel(G.round))return duelIntro(G);
  if(format(G).mini(G.round))return miniIntro(G);
  event(G)}
-function event(G){if(!G.deck.length)G.deck=shuf(Object.keys(EVENTS));G.ev=G.round==1?null:G.deck.pop();G.evT=pick(Object.keys(THEMES));G.ev?go(G,'ev'):go(G,'turn')}
+function event(G){if(!G.deck.length)G.deck=shuf(Object.keys(EVENTS));G.ev=G.round==1?null:G.deck.pop();G.evT=pick(Object.keys(THEMES));G.ev?go(G,'ev'):debutTour(G)}
+/* Début du tour d'un joueur : c'est là que la poche trouée et le renard rôdeur du mode « poule hard » frappent. rx : ce qui s'est passé, écrit sur l'écran. */
+function debutTour(G){const p=me_(G);let rx='';
+ if(p.hd=='poche'){const x=Math.round(p.g*dur(p,'poche'));p.g-=x;if(x)rx=`Poche trouée : ${x} graines semées en route.`}
+ if(p.hd=='rodeur'&&p.hens.length&&Math.random()<dur(p,'rode')){
+  if(p.clo)rx='Le renard rôdeur s\'est pris la clôture électrique.';else if(p.dog&&Math.random()<HARD.chien)rx='Le renard rôdeur est passé, mais le chien l\'a fait fuir.';
+  else{const h=p.hens.splice(rnd(p.hens.length),1)[0],x=Math.round(p.g*dur(p,'vol'));p.g-=x;rx=`Le renard rôdeur a emporté une ${POULES[h].n.toLowerCase()}${x?` et ${x} graines`:''}.`}}
+ go(G,'turn',rx?{rx}:{})}
+/* Écran de départ : chacun choisit son mode, puis se dit prêt. À distance, la partie attend tous les téléphones. */
+const attendus=G=>G.mode=='net'?actifs(G).filter(i=>!G.p[i].bot):[];
+function partir(G){if(!attendus(G).every(i=>(G.scr.ok||[]).includes(i)))return G.n++;
+ if(G.scr.ph!='tir'&&G.p.some(p=>p.hd&&!p.out)){G.p.forEach(p=>{if(p.hd)p.hd=pick(Object.keys(MALUS).filter(k=>!MALUS[k].si||MALUS[k].si(p)))});return go(G,'vs',{ph:'tir',ok:[]})}
+ newRound(G)}
 function themes(G){const a=Object.keys(THEMES),f=a.filter(t=>[0,1,2].every(l=>left(t,l)>0)),n=me_(G).hens.includes('voyante')?4:3,k=shuf(f.length>=n?f:a).slice(0,n);if(G.ev=='theme'&&!k.includes(G.evT))k[0]=G.evT;G.themes=k}
 function endTurn(G){const p=me_(G);p.flip=p.fast=p.write=p.coq=p.cafe=false;p.bt=0;p.fp=p.cp=0;if(p.neuf)p.neuf--;if(p.clo)p.clo--;
- if(place(G,G.done+1))return go(G,'turn');newRound(G)}
+ if(place(G,G.done+1))return debutTour(G);newRound(G)}
 /* Une victoire arrête la partie tout de suite. via : fusee, poules ou crasses ; vide si les autres sont partis. */
 function gagne(G,w,via=''){G.winner=G.cur=w;G.via=via;G.q=G.d=null;go(G,'fin')}
 /* Blitz : ce qui départage les joueurs à la dernière manche. Les pièces de fusée, puis la valeur des poules, puis les graines.
@@ -272,7 +300,7 @@ const avances=(G,i)=>{const p=G.p[i],n=places(G),u=Math.min(p.hens.length,n-form
 const avance=(G,i)=>{const L=Object.values(avances(G,i)).sort((a,b)=>b-a);return L[0]+(L[1]||0)/1e2+(L[2]||0)/1e4};
 /* Classement final : le vainqueur, puis les autres selon leur objectif le plus avancé ; ceux qui sont partis ferment la marche */
 const classement=G=>G.p.map((_,i)=>i).sort((a,b)=>(b==G.winner)-(a==G.winner)||!!G.p[a].out-!!G.p[b].out||(manches(G)?parBlitz(G)(a,b):avance(G,b)-avance(G,a)));
-function ask(G,t,l,mode,x){const p=me_(G);G.q={...getQ(t,l,p.write),mode,ph:'ask',out:[],bad:-1,w:p.write,gain:mode=='turn'?gainFor(G,t,l,p):0,...x};go(G,'q')}
+function ask(G,t,l,mode,x){const p=me_(G),w=p.write||(p.hd=='plume'&&mode=='turn'&&(p.hq=(p.hq||0)+1)%2==1);G.q={...getQ(t,l,w),mode,ph:'ask',out:[],bad:-1,w,gain:mode=='turn'?gainFor(G,t,l,p):0,...x};go(G,'q')}
 function solve(G,win,m){const q=G.q;q.ph='done';q.win=win;q.m=m;G.n++}
 function good(G,i,note){const q=G.q,p=G.p[i],st=q.steal;
  if(!st){p.ok++;p.streak++;p.c.serie=Math.max(p.c.serie,p.streak);if(q.l==2)p.c.coq++;p.c.n=p.c.n||[0,0,0];p.c.n[q.l]++;(p.th[q.t]=p.th[q.t]||[0,0])[0]++;p.th[q.t][1]++;p.tot++}else p.c.vol++;
@@ -280,7 +308,7 @@ function good(G,i,note){const q=G.q,p=G.p[i],st=q.steal;
  if(q.mode=='double'){p.g+=q.bet;p.c.dbl++}
  solve(G,true,(note||pick(BRAVO))+(q.mode=='double'?` +${q.bet} graines de plus`:q.gain?` +${q.gain} graines${st?' pour '+p.name:''}`:''))}
 /* Désigne à tour de rôle celui qui peut chiper ; s'il passe, le suivant tente sa chance */
-function voleur(G){const q=G.q,N=G.p.length;for(let k=1;k<=N;k++){const i=(G.vol+k)%N;if(i==G.cur||G.p[i].out||q.vus.includes(i))continue;G.vol=q.by=i;q.vus.push(i);q.ph='steal';q.steal=true;q.gain=Math.round(GAIN[q.l]/2*(1+fx(G.p[i],'v'))*(1-(G.p[i].mal||0)/100));G.n++;return true}return false}
+function voleur(G){const q=G.q,N=G.p.length;for(let k=1;k<=N;k++){const i=(G.vol+k)%N;if(i==G.cur||G.p[i].out||q.vus.includes(i))continue;G.vol=q.by=i;q.vus.push(i);q.ph='steal';q.steal=true;q.gain=Math.round(GAIN[q.l]/2*(1+fx(G.p[i],'v'))*(1-(G.p[i].mal||0)/100)*(G.p[i].hd=='miettes'?dur(G.p[i],'gain'):1));G.n++;return true}return false}
 function wrong(G,k){const q=G.q,p=me_(G);
  if(!q.steal){p.tot++;p.streak=0;(p.th[q.t]=p.th[q.t]||[0,0])[1]++;
   if(q.mode=='turn'&&k!=-2){q.vus=[];q.out=[];if(voleur(G))return}}
@@ -368,19 +396,22 @@ function loto(G){const p=me_(G);G.loto=true;const r=pick(['rien','rien','dix','d
 /* ---------- Un joueur quitte la partie, ou y revient ---------- */
 function retirer(G,i){const p=G.p[i];if(!p||p.out||G.scr.t=='fin')return false;p.out=true;const A=actifs(G),s=G.scr;G.n++;
  if(A.length==1){gagne(G,A[0]);return true}
+ if(s.t=='vs'){partir(G);return true}
  if(s.t=='mini'){s.j=s.j.filter(x=>x!=i);if(s.ph=='intro'&&s.j.every(x=>s.ok[x]))s.ph='play';else if(s.ph=='play'&&s.j.every(x=>s.sc[x]!=null))miniFin(G);if(G.cur==i)place(G,0);return true}
  if(s.t=='duel'){const d=G.d;d.j=d.j.filter(x=>x!=i);if(G.cur==i)place(G,0);
   if(d.j.length<2)G.fd?gagne(G,d.j[0],'duel'):event(G);else if(s.ph=='intro'){if(d.j.every(x=>s.ok[x]))duelQ(G)}else if(s.ph=='play')duelBilan(G);return true}
- if(G.cur==i){if(s.t=='vs')return true;if(s.t=='ev'||(s.t=='msg'&&s.next=='event')){place(G,G.done+1)||place(G,0);return true}G.q=null;endTurn(G);return true}
+ if(G.cur==i){if(s.t=='ev'||(s.t=='msg'&&s.next=='event')){place(G,G.done+1)||place(G,0);return true}G.q=null;endTurn(G);return true}
  if(s.t=='q'&&G.q.ph=='steal'&&G.q.by==i)wrong(G,-1);else if(s.t=='q'&&G.q.ph=='jury'&&G.q.jy==i)good(G,G.cur);else if(s.t=='dog'&&s.c==i)frappe(G,s.k,i);return true}
 
 /* ---------- Actions ---------- */
 const cleTour=G=>G.gid+'-'+G.round+'-'+G.cur;
 const ACT={
- start:G=>G.scr.t=='vs'&&(newRound(G),1),
+ start(G,i){const s=G.scr;if(s.t!='vs')return;if(attendus(G).length){s.ok=s.ok||[];if(s.ok.includes(i))return;s.ok.push(i)}partir(G);return 1},
+ /* Choix du mode « poule hard » avant le départ. Sur un téléphone partagé, v.i dit pour qui. Le malus n'est tiré qu'une fois tout le monde prêt. */
+ hard(G,i,v){const s=G.scr,j=G.mode=='net'?i:v&&v.i,p=G.p[j];if(s.t!='vs'||s.ph||!v||!p||p.bot||p.out||(s.ok||[]).includes(j)||!!p.hd==!!v.h)return;if(v.h)p.hd='?';else delete p.hd;G.n++;return 1},
  ok(G){const s=G.scr;
   if(s.t=='ev'){const L=actifs(G).map(i=>G.p[i]).sort((a,b)=>b.g-a.g),rich=L[0],poor=L.at(-1);
-   if(G.ev=='pizza')L.forEach(p=>p.g+=15);if(G.ev=='impots'&&rich.g!=poor.g){const x=Math.round(rich.g*.15);rich.g-=x;poor.g+=x}if(G.ev=='ver')poor.g+=25;go(G,'turn');return 1}
+   if(G.ev=='pizza')L.forEach(p=>p.g+=15);if(G.ev=='impots'&&rich.g!=poor.g){const x=Math.round(rich.g*.15);rich.g-=x;poor.g+=x}if(G.ev=='ver')poor.g+=25;debutTour(G);return 1}
   if(s.t=='turn'){const p=me_(G);p.jr=0;if(casse(G,p)){gagne(G,G.cur,'crasses');return 1}p.g+=income(G,p);if(p.cv)p.cv--;if(p.bot&&G.oe){const n=Math.min(BOITES,Math.round(p.hens.length*BOITEBOT[p.bot-1]*(.6+Math.random()*.8)));p.g+=2**n-1;p.c.bo+=n}G.qLeft=questionsParTour(G);G.cn=0;G.built=G.lt=G.pose=0;G.loto=G.dbl=false;G.ach=0;themes(G);G.round>1&&G.round%3==1?go(G,'cadeau',{L:colis(G)}):go(G,'hub');return 1}
   if(s.t=='msg'){s.next=='event'?event(G):s.next=='casse'?gagne(G,G.cur,'crasses'):go(G,'hub');return 1}},
  ask(G,i,v){const p=me_(G);if(!['hub','choix'].includes(G.scr.t)||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,v.t,l,'turn');return 1},
@@ -432,8 +463,10 @@ function convertir(S,ids){const st=S.stage;if(st=='end'||S.over)return null;
  G.p=N.p.map((n,i)=>{const o=S.p[i];return{...n,...Object.fromEntries(['g','hens','parts','dent','dog','flip','fast','write','coq','cafe','streak','bec','swap','ok','tot'].map(k=>[k,o[k]??n[k]])),dog:o.dog?1:0,c:{...n.c,cr:o.cr||0}}});
  if(st=='hub'&&G.themes)go(G,'hub');else if(st=='event'&&G.ev)go(G,'ev');else if(st=='duel')duelIntro(G);else if(st=='duelok')event(G);else go(G,'turn');return G}
 /* Partie commencée avec une version précédente du jeu */
+/* v16 : mode « poule hard », choisi à l'écran de départ. Rien à convertir : sans p.hd, la partie est normale. */
+function monter(G,did,gt){G=monter15(G,did,gt);if(!G||G.v!==15)return G;G.v=16;return G}
 /* v15 : pas de décollage le tour où la dernière pièce est posée */
-function monter(G,did,gt){G=monter14(G,did,gt);if(!G||G.v!==14)return G;G.v=15;G.pose=0;return G}
+function monter15(G,did,gt){G=monter14(G,did,gt);if(!G||G.v!==14)return G;G.v=15;G.pose=0;return G}
 /* v14 : deux questions enchaînées, avec un choix de thème entre les deux (écran « choix ») */
 function monter14(G,did,gt){G=monter13(G,did,gt);if(!G||G.v!==13)return G;G.v=14;delete G.tq;return G}
 /* v13 : décollage à retenter en payant ; G.lt devient un compteur */

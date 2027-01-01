@@ -98,6 +98,8 @@ function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')
 const box=(s,v)=>`<svg viewBox="${v||'0 0 48 48'}" aria-hidden="true">${s}</svg>`;
 const henI=k=>box(hen(k,24,45,k=='poussin'?.8:.95),'-3 -5 54 54');
 const IC={
+ sablier:'<path d="M12 8H36Q36 18 27 24Q36 30 36 40H12Q12 30 21 24Q12 18 12 8Z" fill="#d7eef0"/><path d="M16 14H32Q30 19 24 22Q18 19 16 14ZM14 40Q15 33 24 30Q33 33 34 40Z" fill="#f5b921"/><path d="M8 3H40V9H8ZM8 39H40V45H8Z" fill="#8a4a24"/>',
+ hard:'<path d="M26 2Q28 14 36 20Q44 28 38 38Q33 46 24 46T10 38Q5 28 13 19Q15 26 19 27Q17 12 26 2Z" fill="#e8772e"/><path d="M25 24Q33 32 30 39Q28 44 23 44T17 38Q16 32 21 30Q24 29 25 24Z" fill="#ffdf4a"/>',
  coupe:'<path d="M14 6H34V20Q34 30 24 30T14 20Z" fill="#f5b921"/><path d="M24 6H34V20Q34 30 24 30Z" fill="#c98512"/><path d="M14 10H6Q6 22 15 23M34 10H42Q42 22 33 23" stroke="#c98512" stroke-width="3" fill="none"/><path d="M21 30H27V37H33V42H15V37H21Z" fill="#c98512"/>',
  tel:'<rect x="4" y="8" width="17" height="32" rx="4" fill="#c93a1e"/><rect x="27" y="8" width="17" height="32" rx="4" fill="#1c63b0"/><path d="M7 13H18V33H7ZM30 13H41V33H30Z" fill="#fff4dc"/><path d="M20 24H28" stroke="#2a1a18" stroke-width="3" stroke-dasharray="2 2"/>',
  un:'<rect x="13" y="4" width="22" height="40" rx="5" fill="#2a1a18"/><path d="M16 10H32V24H16Z" fill="#c93a1e"/><path d="M16 24H32V37H16Z" fill="#1c63b0"/>',

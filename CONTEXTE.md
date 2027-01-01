@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (15) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (16) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -73,6 +73,17 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Le profil garde des compteurs qui ne font que monter (`p.su`) ; le solde de fragments s'en déduit, pour fusionner deux téléphones sans perte ni triche. Le gain est enregistré avant l'animation
 - `G.lg` : mini-jeux légendaires de la partie et leurs propriétaires. Pas de changement de `G.v` : il reste vide si un téléphone relié a une version sans ces jeux (`lg:1` dans la présence, `NET.vieux`)
 
+## Mode « poule hard » (branche `poule-hard`, partie de `oeuf-surprise`)
+- Demandé par Robin (01/01/2027), pour que sa copine puisse gagner même avec moins de culture : avant le départ, chacun choisit « Normal » ou « Poule hard ». Un malus tiré au sort gêne toute la partie celui qui l'a choisi, contre 25 % d'XP en plus (`HARDXP`, hors succès). Idées de Robin : temps de réponse divisé par deux ; renard rôdeur, qu'un chien arrête une fois sur deux, sans mini-jeu et quel que soit le nombre de chiens
+- Sept malus (`MALUS`, réglages `HARD`, `b` pour le Blitz) : sablier, rodeur, poche, flemme (absent du Blitz), inflation, miettes, plume. Les cinq autres sont des choix de Claude, comme les points suivants, à confirmer avec Robin : malus visible par tous (écran de tirage et flamme près du nom) ; le chien n'est pas usé par le renard rôdeur ; choix remis à « Normal » à chaque partie ; pas proposé pour la toute première partie d'un profil ; en Blitz, le renard prend aussi 30 % des graines
+- `p.hd` : '?' une fois choisi, puis le nom du malus. Actions `hard` (choisir) et `start` (être prêt). À distance, la partie démarre quand tous les humains sont prêts, pour le choix puis après le tirage (`G.scr.ph=='tir'`)
+- Le renard rôdeur et la poche trouée frappent dans `debutTour(G)`, appelé à chaque début de tour ; le texte est dans `G.scr.rx`
+- Poids mesuré à deux (`outils/malus.js`, environ 1000 parties par malus, marge de 3 points), part de victoires de celui qui subit le malus :
+  - entre bots moyens, 50 % sans malus : sablier 34, rodeur 33, poche 28, flemme 22 (sans Blitz), inflation 24, miettes 24, plume 36
+  - bot difficile contre moyen, 91 % sans malus : sablier 77, rodeur 80, poche 84, flemme 82, inflation 80, miettes 73, plume 82
+  - même écart, niveaux 12 et 6, donc avec le coup de pouce habituel, 77 % sans malus : sablier 62, rodeur 62, inflation 61, miettes 52. Les deux aides se cumulent
+  - pour « plume », on a supposé qu'écrire la réponse fait réussir 45 % de questions en moins ; le bot du jeu, lui, n'en perd que 15 %
+
 ## Équilibre mesuré
 **Version 20** (décollage au tour suivant, prix tous recalculés) : au réglage, de 31 à 36 % par victoire en Normale et Longue (un peu moins précis à six), de 48 à 52 % en Express à deux, de 39 à 61 % en Express à trois et plus selon le niveau des bots. Blitz, bots moyens puis difficiles : 15 et 12 minutes à deux, 16 et 12 à trois, 20 et 15 à quatre ; le premier de la manche gagne 57 à 60 % à deux. Avatars à deux : de 51 à 56 %. En Express et en Blitz, des pièces encore moins chères tiendraient la durée, mais ne vaudraient presque plus rien.
 
@@ -117,6 +128,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/suc.js` : rythme des succès ; `node outils/botsim.js` : force des bots
 - Les fichiers `.py` jouent des parties complètes dans un navigateur (Playwright). La variable `CHROME` donne le navigateur à utiliser. Ils attendent une copie du jeu dans `/home/claude/poules/`, avec `index-artefact.html` renommé en `index.html`. `net4.py` demande en plus `srv.js` et le paquet npm `firebase-server` (avec `firebase` bloqué en 7.24.0)
 
+- `node outils/malus.js 300 2 1 3,1 sablier` : poids d'un malus « poule hard » ; `outils/hard.py [dossier]` : choix, tirage et parties complètes avec chaque malus
 - `outils/oeuf.py [dossier]` : œufs, achats, essais, fusion, parties avec un mini-jeu légendaire ; `outils/legendes.py [dossier]` : scores des mini-jeux légendaires en pilote automatique (images si un dossier est donné)
 - `node outils/conversion.js` échoue sur « partie reprise » depuis la v20 au moins, avant l'œuf surprise
 

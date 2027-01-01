@@ -33,7 +33,7 @@ async def main():
   if 'net' in Q:
    c=await b.new_context(viewport={'width':390,'height':760});h=await pg(MOCK,c);g=await pg(MOCK,c)
    await h.evaluate("P.robin1={...profil('Robin'),id:'robin1'};cfg.me='robin1';cfg.did='hhh';NET.moi.did='hhh';publier({did:'hhh'});cfg.len=3;A.online()");await g.evaluate("P.lea123={...profil('Léa'),id:'lea123'};cfg.me='lea123';cfg.did='ggg';NET.moi.did='ggg';publier({did:'ggg'});A.online()")
-   await h.click('[data-a=creer]');await g.click('[data-a=rejoindre]',timeout=8000);await h.wait_for_selector('[data-a=lancernet]:not([disabled])');await S(h,'n0');await h.click('[data-a=lancernet]');await g.wait_for_function('G');await h.evaluate("jeu('start')");await g.wait_for_function("G.scr.t=='turn'")
+   await h.click('[data-a=creer]');await g.click('[data-a=rejoindre]',timeout=8000);await h.wait_for_selector('[data-a=lancernet]:not([disabled])');await S(h,'n0');await h.click('[data-a=lancernet]');await g.wait_for_function('G');await h.evaluate("jeu('start')");await g.evaluate("jeu('start')");await g.wait_for_function("G.scr.t=='turn'")
    # le chrono de l'invité arrête aussi son tour
    for k in range(2):
     i=await h.evaluate('G.cur');q=g if i else h;await q.wait_for_function(f"G.cur=={i}&&G.scr.t=='turn'&&CH.k==cleTour(G)");await q.evaluate("CH.ms=39800");await h.wait_for_function(f"G.cur!={i}||G.round>1",timeout=6000);print('tour coupé chez',"l'invité" if i else "l'hôte")

@@ -48,7 +48,7 @@ async def main():
   g=await page(MOCK);await g.evaluate("cfg.me='lea123';cfg.did='ggg';NET.moi.did='ggg';publier({did:'ggg'});A.online()")
   await h.click('[data-a=creer]');await S(h,'10hote');await g.wait_for_timeout(500);await S(g,'11invite');await g.click('[data-a=rejoindre]');await h.wait_for_selector('[data-a=lancernet]:not([disabled])',timeout=5000);await h.click('[data-a=lancernet]');await g.wait_for_timeout(900)
   await S(g,'12vs');print('état',await h.evaluate("G&&G.scr.t"),await g.evaluate("G&&G.scr.t"))
-  await h.evaluate("jeu('start')");await g.wait_for_timeout(500)
+  await h.evaluate("jeu('start')");await g.evaluate("jeu('start')");await g.wait_for_timeout(500)
   a,o=(h,g) if await h.evaluate("G.cur")==0 else (g,h)
   await S(a,'13tour');await a.click('[data-g=ok]');await a.wait_for_timeout(600);await S(o,'14spect');await o.click('[data-a=cri]');await a.wait_for_timeout(400);await S(a,'15cri')
   await a.click('[data-v=choix]');await a.click('[data-g=ask]');await a.wait_for_timeout(600);await S(o,'16attend')

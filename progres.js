@@ -62,6 +62,7 @@ function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
  A(p.c.bo,'boîte d\'œufs','boîtes d\'œufs',XPA.boite);A(p.c.vol,'question chipée','questions chipées',XPA.vol);A(p.c.dbl,'quitte ou double réussi','quittes ou doubles réussis',XPA.dbl);A(p.c.mini,'mini-jeu gagné','mini-jeux gagnés',XPA.mini);A(p.c.duel,'duel gagné','duels gagnés',XPA.duel);
  A(p.c.chien,'crasse bloquée','crasses bloquées',XPA.chien);A(p.md.length,'mission réussie','missions réussies',XPA.mission);if(!p.out)L.push(['Partie terminée',XPA.fin]);
  let xp=L.reduce((s,l)=>s+l[1],0);const c=Math.round(co*100);if(c<100){const m=Math.round(xp*co);L.push([`Contre des bots : × ${(c/100).toString().replace('.',',')}`,m-xp]);xp=m}
+ if(p.hd){const m=Math.round(xp*HARDXP);L.push([`Mode poule hard : + ${HARDXP*100} %`,m]);xp+=m}
  // Pas de succès contre des bots faciles seulement
  const ap=apres(pr,G,i),ac=co<.7?[]:Object.keys(SUCCES).flatMap(k=>[0,1,2].filter(n=>!pr.ac.includes(k+'-'+n)&&SUCCES[k][2](ap)>=SUCCES[k][3][n]).map(n=>k+'-'+n));
  if(ac.length){const x=ac.reduce((t,k)=>t+XPS[+k.at(-1)],0);L.push([ac.length+(ac.length>1?' succès débloqués':' succès débloqué'),x]);xp+=x}return{L,ac,xp}}
