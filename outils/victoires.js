@@ -44,4 +44,6 @@ Object.assign(T,{
  encore(){const G=neuf(),i=G.cur,t=G.themes[0],ok=()=>R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));A(!R.act(G,i,'encore',{l:0}));R.act(G,i,'ask',{t,l:0});A(!R.act(G,i,'encore',{l:0}));ok();A(!R.act(G,1-i,'encore',{l:0}));A(R.act(G,i,'double'));ok();G.p[i].coq=true;A(R.act(G,i,'encore',{l:0}));A.equal(G.q.t,t);A.equal(G.q.l,2);A.equal(G.qLeft,0);ok();A(!R.act(G,i,'encore',{l:0}));A(R.act(G,i,'suite'));A.equal(G.scr.t,'hub')},
  // Une partie Express commencée en version 11 garde ses trois victoires et ses sept espèces
  v11(){const G=neuf(2,'net',{},0);G.v=8;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,10);A(R.gagnable(H,'filou'));H.p[H.cur].hens=['rousse'];H.p[H.cur].g=999;A(R.act(H,H.cur,'hen','voyante'))}});
+// Un seul numéro de version partout, sinon le bouton « Mettre à jour » n'apparaît pas
+T.version=()=>{const v=fs.readFileSync('version.js','utf8').match(/VERSION=(\d+)/)[1];A.equal(fs.readFileSync('version.txt','utf8').trim(),v);const L=fs.readFileSync('index.html','utf8').match(/\?v=\d+/g);A(L.length>5&&L.every(x=>x=='?v='+v))};
 for(const k in T){for(let i=0;i<20;i++)T[k]();console.log('ok',k)}
