@@ -1,0 +1,39 @@
+/* Œuf surprise, objets et mini-jeux légendaires */
+.toile{display:block;width:100%;height:100%;touch-action:none;border-radius:18px}
+.jeu>.toile{flex:1;min-height:0;position:absolute;inset:0}
+.seg.sept{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.seg.sept button{min-height:42px}
+.btn.or{background:#f5b921;color:#2a1a18;box-shadow:0 4px 0 #a86a10}
+.oeufc{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 14px 8px 10px;border-radius:16px;text-align:left;background:linear-gradient(100deg,#5b3289,#8a63c9 60%,#d6458b);color:#fff;box-shadow:0 4px 0 #3b1f5e}
+.oeufc b{display:block;font-size:20px}.oeufc small{font-size:14px;font-weight:800}.oeufc>span:nth-child(2){flex:1}.oeufc>span:first-child svg{display:block;width:44px;height:44px}.oeufc .fl{width:12px;height:20px}.oeufc .fl path{stroke:#fff}
+.pastille{width:14px;height:14px;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 3px #fff6;flex:none}
+.oeu{display:block;animation:hoche 2.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes hoche{0%,62%,100%{transform:none}68%{transform:rotate(-9deg)}74%{transform:rotate(9deg)}80%{transform:rotate(-7deg)}86%{transform:rotate(5deg)}}
+/* Boîte du jour */
+.carton{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:16px 14px 20px;border-radius:22px;background:linear-gradient(#b9a98c,#9a8a6e);box-shadow:inset 0 5px 0 #d0c2a6,inset 0 -9px 0 #7d6e54,0 4px 10px #0003;flex:none}
+.alv{position:relative;display:block;height:104px;padding:0;border-radius:18px;background:radial-gradient(ellipse 46% 26% at 50% 78%,#4a3f2c,#6f614a 92%,#0000 94%)}.alv:disabled{opacity:1}
+.alv .oeu{animation-delay:var(--d)}.alv .oeu svg{display:block;width:100%;height:96px;filter:drop-shadow(0 4px 3px #0005)}.alv::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:22px;border-radius:5px 5px 14px 14px;background:linear-gradient(#c7b797,#a39375)}
+.pub .alv:not(.choisi){opacity:.45}.alv.choisi .oeu{animation:shake .4s infinite}
+.pondent{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:2px}.pondent svg{width:30%;height:auto;animation:bob 1.3s ease-in-out infinite}.pondent svg:nth-child(2){animation-delay:-.5s}.pondent svg:nth-child(3){animation-delay:-.9s}
+.dit{font-size:21px;text-align:center}
+@keyframes tourne{to{transform:rotate(1turn)}}
+.jeton{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:11px;padding:3px 9px 3px 5px}.jeton svg{width:24px;height:24px}.jeton.j2{background:#fff0b8}
+.hd .row .row{gap:5px;flex-wrap:nowrap}
+.chances{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chances>span{display:grid;justify-items:center;background:#fff;border-radius:14px;padding:8px 4px;font-size:13px;font-weight:800;line-height:1.2}.chances svg{width:34px;height:34px}.chances b{font:400 22px "Lilita One","Arial Black",sans-serif}.chances .or{background:#ffe9a0}.chances em{font:400 21px/34px "Lilita One","Arial Black",sans-serif;color:#2c7a3a}
+.legs{background:linear-gradient(160deg,#241546,#5b2a6e);color:#fff;border-radius:18px;padding:12px;display:grid;gap:8px}.legs h3{font-size:20px;color:#ffe27a}
+.leg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.legc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 4px 7px;border-radius:14px;background:#ffffff1c;color:#fff;line-height:1.1;box-shadow:inset 0 0 0 2px #ffe27a88}.legc.a{box-shadow:inset 0 0 0 2px #9ff0b0}.legc b{font-size:15px;min-height:33px;display:grid;place-items:center}.legc small{font-size:12px;font-weight:800;min-height:20px}
+.ap{display:block;width:100%;aspect-ratio:36/46;overflow:hidden;border-radius:11px;pointer-events:none}.ap .toile{border-radius:11px}
+.apg{height:min(44vh,360px);border-radius:18px;overflow:hidden;pointer-events:none;background:#241546;flex:none}
+.trois3{display:flex;gap:3px;justify-content:center}.trois3 i{display:block;width:20px;height:20px}.trois3 svg{display:block;width:100%;height:100%}.trois3 .non{filter:grayscale(1);opacity:.35}.trois3.g{gap:10px}.trois3.g i{width:46px;height:46px}
+.prix{display:inline-flex;align-items:center;gap:3px;font-weight:800}.cosm .prix svg{width:20px;height:20px;display:block}
+.cosm .off1,.cosm .off2{background:#e8f1f3}.cosm .off1>svg,.cosm .off2>svg{opacity:.8}.cosm .off2{border-color:#f5b921;background:#fff0b8}.cosm .pris{border-color:#2c7a3a}.ok{color:#2c7a3a}
+.essai{border-radius:18px;overflow:hidden;flex:none}.essai svg{display:block;width:100%;height:min(46vh,340px)}
+.legob .vit svg{display:block;width:76px;height:84px}
+.coque{position:relative;display:grid;justify-items:center;align-content:center;gap:12px;width:100%;min-height:min(62vh,440px)}.coque>*{position:relative}.coque.nuit{color:#fff;background:radial-gradient(circle at 50% 55%,#8a63c9,#33205c 75%);border-radius:22px}
+.gros-oeuf svg{width:230px;height:230px;display:block}.gros-oeuf{animation:hoche 1.3s ease-in-out infinite;transform-origin:50% 90%}.gros-oeuf.c1{animation:shake .5s infinite}.gros-oeuf.c2{animation:shake .24s infinite}
+.lot svg{width:150px;height:150px;display:block;filter:drop-shadow(0 6px 8px #0005)}.lot.gr svg{width:210px;height:210px}.lot>b{font-size:60px;color:#2c7a3a}
+.coque>.rayons{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;animation:tourne 22s linear infinite;background:repeating-conic-gradient(#62d0de40 0 10deg,#0000 10deg 30deg);-webkit-mask:radial-gradient(#000,#0000 62%);mask:radial-gradient(#000,#0000 62%);pointer-events:none}.coque>.rayons.r2{background:repeating-conic-gradient(#f5a91e88 0 10deg,#0000 10deg 24deg)}
+.coque>.confs{position:absolute;left:50%;top:42%}.confs i{position:absolute;width:11px;height:11px;margin:-5px;border-radius:3px;background:var(--c);opacity:0;animation:conf .95s ease-out}
+@keyframes conf{0%{transform:rotate(var(--a)) translateX(10px);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--d)*1.500)) rotate(200deg);opacity:0}}
+.etin{transform-box:fill-box;transform-origin:center;animation:etin 1.9s ease-in-out infinite}@keyframes etin{50%{transform:scale(.2);opacity:.3}}
+.legt{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffe9a0;border-radius:12px;padding:6px 12px;font-weight:800;max-width:360px}.legt svg{width:28px;height:28px;flex:none}

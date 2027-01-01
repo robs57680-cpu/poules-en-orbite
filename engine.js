@@ -175,6 +175,8 @@ const colis=G=>{const F=format(G),L=w=>shuf(Object.keys(COLIS).filter(k=>COLIS[k
 const PLEIN=G=>msg(G,'coupe','Poulailler complet !',`${me_(G).name} a toutes ses poules. Il ne reste qu'à acheter la victoire : ${prixV(G)} graines d'un coup, dans la boutique.${G.p.length>2?' Entre deux de ses tours, un seul renard pourra tenter sa chance.':' Attention aux renards et aux pies.'}`,'Je monte la garde','hub',{snd:'win'});
 function distribue(oe,F){const D=w=>shuf(Object.keys(MISSIONS).filter(k=>MISSIONS[k].w==w&&(oe||!MISSIONS[k].oe)&&(!MISSIONS[k].si||MISSIONS[k].si(F)))),[a,b]=shuf(F.vic);return{voie:a,ms:b?[...D(a).slice(0,2),D(b)[0]]:D(a).slice(0,3)}}
 const MINIS=['taupe','oeufs','saut','pile','intruse','course','reflexe','memoire','tri','compte','file'];
+/* Mini-jeux légendaires (legendes.js). G.lg : ceux qu'un joueur de la partie a débloqués, avec les places de leurs propriétaires. Ils s'ajoutent alors pour tout le monde. */
+const LEGS=['jet','tour','lame'],legs=G=>Object.keys(G.lg||{}).filter(k=>LEGS.includes(k));
 /* Défi du chien : version éclair d'un mini-jeu, dont la vitesse est tirée au sort (voir mini.js) */
 const DIFF=['Facile','Moyen','Difficile'];
 
@@ -228,11 +230,11 @@ function handicap(d){if(d<=0)return null;const b={g:Math.min(60,d*8),bec:d>=3?1:
 /* ---------- Création ---------- */
 const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 /* premier : place de celui qui commence (première partie contre des bots) ; sinon, tirage au sort */
-function newGame({mode,len,sec,pf,dids,premier=-1}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
+function newGame({mode,len,sec,pf,dids,premier=-1,lg}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:posees0(F,N),dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f),...(len==BLITZ?{bz:1}:{})}};
  const G={v:15,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
- if(dids)G.dids=dids;
+ if(dids)G.dids=dids;if(lg&&Object.keys(lg).length)G.lg=lg;
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
 /* L'avatar choisi, s'il est débloqué. Un bot en tire un au hasard parmi ceux de son niveau. */
@@ -307,7 +309,7 @@ function crasse(G,k,c){const p=me_(G),z=CRASSES[k].z;p.g-=crCost(G,k);if(p.bc)p.
  if(p.gv)p.gv--;
  frappe(G,k,c)}
 /* Le chien aboie : l'auteur et la victime jouent la même version éclair d'un mini-jeu. À égalité, le chien gagne. */
-function defi(G,k,c){const j=[c,G.cur],H=j.filter(i=>!G.p[i].bot);go(G,'dog',{ph:H.length?'intro':'play',k,c,g:pick(MINIS),d:rnd(3),seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:H[0]??c})}
+function defi(G,k,c){const j=[c,G.cur],H=j.filter(i=>!G.p[i].bot);go(G,'dog',{ph:H.length?'intro':'play',k,c,g:pick([...MINIS,...legs(G)]),d:rnd(3),seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:H[0]??c})}
 function defiFin(G){const s=G.scr,o=G.p[s.c],p=me_(G),a=s.sc[s.c],b=s.sc[G.cur],t=`${o.name} ${a}, ${p.name} ${b}.`;let u='';o.dog--;
  if(a<b)return frappe(G,s.k,s.c,'Le chien s\'incline',t+' ');o.c.chien++;
  if(p.pl.length){if(p.al){p.al--;u=` L'alibi de ${p.name} tient : aucune plume perdue.`}else{p.pl.splice(rnd(p.pl.length),1);u=` ${p.name} y laisse une plume.`}}
@@ -333,7 +335,9 @@ function frappe(G,k,c,pre,note=''){const p=me_(G),o=G.p[c],n=o.name;let t;
 
 /* ---------- Mini-jeux et duels ---------- */
 /* s.j : joueurs qui participent */
-function miniIntro(G){const g=G.mb&&G.mb.length?G.mb:shuf(MINIS);G.mb=g;const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j.find(i=>!G.p[i].bot)??j[0]})}
+function miniIntro(G){const L=legs(G),g=G.mb&&G.mb.length?G.mb:shuf([...MINIS,...L]);G.mb=g;
+ /* Le premier mini-jeu de la partie est toujours un légendaire, si quelqu'un en a un */
+ const k0=!G.lj&&L.length?pick(L):'';G.lj=1;if(k0){if(g.includes(k0))g.splice(g.indexOf(k0),1);g.push(k0)}const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j.find(i=>!G.p[i].bot)??j[0]})}
 const ordreJeu=G=>G.p.map((_,k)=>(G.first+k)%G.p.length).filter(i=>!G.p[i].out);
 const PRIMES=[1,.65,.5,.4,.35,.35];
 function miniFin(G){const s=G.scr;if(s.t=='dog')return defiFin(G);const g=prix(G),rang=i=>s.j.filter(k=>s.sc[k]>s.sc[i]).length,top=s.j.filter(i=>!rang(i));

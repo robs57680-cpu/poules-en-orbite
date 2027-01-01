@@ -19,6 +19,7 @@ JavaScript simple, sans compilation ; les scripts partagent des variables global
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
 - `reseau.js` : liaison entre téléphones ; `pont.js` : la relie à Firebase ; `ui.js` : affichage ; `version.js` : version et mise à jour ; `tuto.js` : explications en cours de partie, chargé après `ui.js`
+- `objets.js` : les 49 objets décoratifs et les 3 légendaires (chapeaux, accessoires, fusées, toits, décors, lunes) ; `legendes.js` : les 3 mini-jeux légendaires ; `surprise.js` et `surprise.css` : boîte d'œufs, écran des objets, aperçus animés
 - `outils/` : simulations et tests
 
 Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres envoient des actions numérotées. Pour les duels, chaque téléphone mesure son propre temps. Dans l'artefact, l'état doit rester sous 4 Ko (3 joueurs à distance au maximum) ; sur le site, 6.
@@ -61,6 +62,13 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - XP selon les actions ; contre des bots seulement, × 0,4 / 0,7 / 1
 - **Niveaux (v15)**, étalés à la demande de Robin : 125 à 200 XP par niveau jusqu'au 5, puis 150 de plus à chaque niveau (`xpNiv`). L'XP du profil est dans `px` ; `xp` garde l'équivalent à l'ancienne échelle pour les téléphones pas à jour, et un profil sans `px` est converti (`propre`, `avecXp`). Personne n'a perdu de niveau. Ne jamais modifier `px` sans passer par `avecXp`
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
+
+## Œuf surprise (branche `oeuf-surprise`)
+- Demandé par Robin : 6 œufs par jour, une pub récompensée par œuf ; un œuf ouvert quitte la boîte ; boîte vide = « les poules pondent, reviens demain ». 3 fragments normaux = 1 objet décoratif, 3 légendaires = 1 objet qui ouvre un mini-jeu
+- Choix de Claude, à confirmer avec Robin : réglages `OEUF` en haut de `progres.js` (60 % fragment, 35 % de 10 XP, 5 % légendaire, légendaire garanti au 25e œuf) ; un essai offert par mini-jeu légendaire ; un mini-jeu débloqué est joué par toute la partie et sort en premier ; carte au menu après la première partie finie
+- La pub vient de l'appli : `APPLI.cadeau()` renvoie une promesse, `'ok'` (regardée), `'non'` (fermée avant la fin) ou `'rien'` (pas de pub). Sans elle, donc sur le site, l'œuf ne s'affiche pas
+- Le profil garde des compteurs qui ne font que monter (`p.su`) ; le solde de fragments s'en déduit, pour fusionner deux téléphones sans perte ni triche. Le gain est enregistré avant l'animation
+- `G.lg` : mini-jeux légendaires de la partie et leurs propriétaires. Pas de changement de `G.v` : il reste vide si un téléphone relié a une version sans ces jeux (`lg:1` dans la présence, `NET.vieux`)
 
 ## Équilibre mesuré
 **Version 20** (décollage au tour suivant, prix tous recalculés) : au réglage, de 31 à 36 % par victoire en Normale et Longue (un peu moins précis à six), de 48 à 52 % en Express à deux, de 39 à 61 % en Express à trois et plus selon le niveau des bots. Blitz, bots moyens puis difficiles : 15 et 12 minutes à deux, 16 et 12 à trois, 20 et 15 à quatre ; le premier de la manche gagne 57 à 60 % à deux. Avatars à deux : de 51 à 56 %. En Express et en Blitz, des pièces encore moins chères tiendraient la durée, mais ne vaudraient presque plus rien.
@@ -105,6 +113,9 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/bal.js out` : départs de joueurs en cours de partie
 - `node outils/suc.js` : rythme des succès ; `node outils/botsim.js` : force des bots
 - Les fichiers `.py` jouent des parties complètes dans un navigateur (Playwright). La variable `CHROME` donne le navigateur à utiliser. Ils attendent une copie du jeu dans `/home/claude/poules/`, avec `index-artefact.html` renommé en `index.html`. `net4.py` demande en plus `srv.js` et le paquet npm `firebase-server` (avec `firebase` bloqué en 7.24.0)
+
+- `outils/oeuf.py [dossier]` : œufs, achats, essais, fusion, parties avec un mini-jeu légendaire ; `outils/legendes.py [dossier]` : scores des mini-jeux légendaires en pilote automatique (images si un dossier est donné)
+- `node outils/conversion.js` échoue sur « partie reprise » depuis la v20 au moins, avant l'œuf surprise
 
 ## Pas encore vérifié
 - Les réponses des 1393 dernières questions n'ont pas été relues une par une

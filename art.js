@@ -1,6 +1,8 @@
 /* Dessins de Poules en orbite : poules, fusées, décors, icônes et objets à débloquer */
 const HC={rousse:['#c8652b','#8f3f17'],savante:['#f4ead6','#c9b48c'],ninja:['#3b3440','#1e1a22'],disco:['#d6458b','#8d1f58'],doree:['#f5b921','#b97c09'],voyante:['#7d5bb5','#4c3280'],banquiere:['#3f8f6a','#205a40'],poussin:['#ffd84a','#e0a51a'],coq:['#a8331d','#1f6b5c']};
-function hen(k,x,y,s,flip,d,hat){const c=HC[k]||HC.rousse;let a='';
+/* objets.js ajoute accessoires et lunes ; les outils qui lisent seulement ce fichier s'en passent */
+const OBJ_=()=>typeof ACCES!='undefined';
+function hen(k,x,y,s,flip,d,hat,acc){const c=HC[k]||HC.rousse;let a='';
  if(k=='voyante')a='<path d="M-1-36Q8-43 19-35L18-31Q8-36-1-31Z" fill="#f5b921"/><circle cx="9" cy="-36.5" r="2.4" fill="#7fe3e8"/>';
  if(k=='banquiere')a='<circle cx="11" cy="-33" r="4.6" fill="none" stroke="#f5b921" stroke-width="1.6"/><path d="M14-30q3 6-1 11" stroke="#f5b921" fill="none"/><path d="M4-20h9l-3 4 3 4H4l3-4z" fill="#1d1730"/>';
  if(k=='savante')a='<g fill="none" stroke="#2a1a18" stroke-width="1.6"><circle cx="10" cy="-33" r="4"/><path d="M6-33L0-34"/></g>';
@@ -9,7 +11,7 @@ function hen(k,x,y,s,flip,d,hat){const c=HC[k]||HC.rousse;let a='';
  if(k=='doree')a='<path d="M0-41l-1-10 5 5 4-7 4 7 5-5-1 10z" fill="#fff0a8" stroke="#b97c09"/>';
  const crest=k=='poussin'||k=='doree'?'':`<path d="M1-39q-1-7 4-5 1-6 5-2 5-3 4 5z" fill="#d8321f"/>`;
  const tail=k=='coq'?'<path d="M-15-18q-16-6-12-28 5 6 7 10 0-9 6-14 0 14 4 26z" fill="#1f6b5c"/><path d="M-15-16q-14 0-17-14 9 3 17 8z" fill="#e8a22b"/>':k=='poussin'?'':`<path d="M-13-18q-13-4-12-18 6 3 8 7 1-6 5-7 0 9 4 14z" fill="${c[1]}"/>`;
- return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><ellipse rx="17" ry="3" fill="#0003"/><g class="hen" style="animation-delay:-${(d||0)*.37}s"><path d="M-3-4V0h5M4-4V0h5" stroke="#d98a1c" stroke-width="2.2" fill="none"/>${tail}<path d="M-17-16C-15-26-5-24 1-27C0-41 17-43 18-32C18-24 17-3-1-3C-12-3-18-8-17-16Z" fill="${c[0]}"/><path d="M-17-16C-12-6 6-4 16-19C14-8 8-3-1-3C-12-3-18-8-17-16Z" fill="${c[1]}" opacity=".55"/><path d="M-9-17q9-5 14 0q-3 8-9 7q-5-1-5-7z" fill="${c[1]}"/>${crest}<path d="M17-34l8 3-8 3z" fill="#f0a020"/>${k=='poussin'?'':'<path d="M16-27q4 5 0 6-3-1-1-6z" fill="#d8321f"/>'}<circle cx="11" cy="-33" r="1.9" fill="#1a1010"/>${a}${HATS[hat]?HATS[hat].d:''}</g></g>`}
+ return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><ellipse rx="17" ry="3" fill="#0003"/><g class="hen" style="animation-delay:-${(d||0)*.37}s"><path d="M-3-4V0h5M4-4V0h5" stroke="#d98a1c" stroke-width="2.2" fill="none"/>${tail}<path d="M-17-16C-15-26-5-24 1-27C0-41 17-43 18-32C18-24 17-3-1-3C-12-3-18-8-17-16Z" fill="${c[0]}"/><path d="M-17-16C-12-6 6-4 16-19C14-8 8-3-1-3C-12-3-18-8-17-16Z" fill="${c[1]}" opacity=".55"/><path d="M-9-17q9-5 14 0q-3 8-9 7q-5-1-5-7z" fill="${c[1]}"/>${crest}<path d="M17-34l8 3-8 3z" fill="#f0a020"/>${k=='poussin'?'':'<path d="M16-27q4 5 0 6-3-1-1-6z" fill="#d8321f"/>'}<circle cx="11" cy="-33" r="1.9" fill="#1a1010"/>${a}${acc&&OBJ_()&&ACCES[acc]?ACCES[acc].d:''}${HATS[hat]?HATS[hat].d:''}</g></g>`}
 function rocket(p,col,x,y,s,cls){const g=i=>i<p.parts;const k=SKINS[p.sk]||SKINS.c0,cor=k.b||'#f3ead8';if(k.a)col=k.a;const f=(i,on)=>g(i)?`fill="${on}"`:'fill="#ffffff14" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 4"';
  const sh=(i,d)=>g(i)?`<path d="${d}" fill="#0003"/>`:'';
  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls||''}">
@@ -86,12 +88,12 @@ const EQUIPES=[['#d8432a','#8d2411'],['#2f7fd6','#174b87'],['#3f9a4c','#22602c']
 /* Décor complet. p : joueur (hens, parts, dent, dog, eq), i : couleur d'équipe */
 function sceneSVG(p,i,fly){const D=DECORS[eqOf(p.eq,'d')],T=TOITS[eqOf(p.eq,'r')].c||EQUIPES[i]||EQUIPES[0],team=(EQUIPES[i]||EQUIPES[0])[0],hat=eqOf(p.eq,'h'),id='g'+eqOf(p.eq,'d');
  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${D.s[0]}"/><stop offset=".55" stop-color="${D.s[1]}"/><stop offset="1" stop-color="${D.s[2]}"/></linearGradient></defs>
- <rect x="-300" y="-500" width="1000" height="501" fill="${D.s[0]}"/><rect x="-300" width="1000" height="270" fill="url(#${id})"/><g fill="#fff6d8">${STARS}</g>${MOON}
+ <rect x="-300" y="-500" width="1000" height="501" fill="${D.s[0]}"/><rect x="-300" width="1000" height="270" fill="url(#${id})"/><g fill="#fff6d8">${STARS}</g>${OBJ_()?LUNES[eqOf(p.eq,'m')].d:MOON}
  <path d="M-300 262Q-60 205 70 236T300 214T700 250V400H-300Z" fill="${D.g[0]}"/>${D.x||''}<path d="M-300 290Q20 236 180 268T700 262V400H-300Z" fill="${D.g[1]}"/><path d="M-300 330Q90 288 240 322T700 310V400H-300Z" fill="${D.g[2]}"/>
- <g transform="translate(92 292)"><path d="M-36 0V18M36 0V18" stroke="#5a3420" stroke-width="7"/><path d="M-46-46H46V4H-46Z" fill="#c98a4b"/><path d="M14-46H46V4H14Z" fill="#0002"/><path d="M-46-32H46M-46-18H46M-46-4H46" stroke="#9c6430" stroke-width="2"/><path d="M-58-44L0-88L58-44Z" fill="${T[0]}"/><path d="M0-88L58-44H18Z" fill="${T[1]}"/><path d="M-13 4V-20a13 13 0 0 1 26 0V4z" fill="#3a2016"/><path d="M-10 4L-24 24H4L12 4z" fill="#a56a35"/><circle cy="-60" r="7" fill="#ffdf8a"/></g>
+ <g transform="translate(92 292)"><path d="M-36 0V18M36 0V18" stroke="#5a3420" stroke-width="7"/><path d="M-46-46H46V4H-46Z" fill="#c98a4b"/><path d="M14-46H46V4H14Z" fill="#0002"/><path d="M-46-32H46M-46-18H46M-46-4H46" stroke="#9c6430" stroke-width="2"/><path d="M-58-44L0-88L58-44Z" fill="${T[0]}"/><path d="M0-88L58-44H18Z" fill="${T[1]}"/>${(TOITS[eqOf(p.eq,'r')].m)||''}<path d="M-13 4V-20a13 13 0 0 1 26 0V4z" fill="#3a2016"/><path d="M-10 4L-24 24H4L12 4z" fill="#a56a35"/><circle cy="-60" r="7" fill="#ffdf8a"/></g>
  <ellipse cx="312" cy="318" rx="52" ry="11" fill="#6d6670"/><ellipse cx="312" cy="314" rx="52" ry="11" fill="#a49ba6"/>
  ${rocket({parts:p.parts,dent:p.dent,sk:eqOf(p.eq,'f')},team,312,310,1.15,fly?'fly':'')}
- ${p.hens.slice(0,15).map((h,k)=>({h,k,q:SPOTS[k]})).sort((a,b)=>a.q[1]-b.q[1]).map(({h,k,q})=>hen(h,q[0],q[1],1,k%2,k,hat)).join('')}
+ ${p.hens.slice(0,15).map((h,k)=>({h,k,q:SPOTS[k]})).sort((a,b)=>a.q[1]-b.q[1]).map(({h,k,q})=>hen(h,q[0],q[1],1,k%2,k,hat,OBJ_()&&eqOf(p.eq,'g'))).join('')}
  ${p.dog?DOG:''}`}
 const box=(s,v)=>`<svg viewBox="${v||'0 0 48 48'}" aria-hidden="true">${s}</svg>`;
 const henI=k=>box(hen(k,24,45,k=='poussin'?.8:.95),'-3 -5 54 54');

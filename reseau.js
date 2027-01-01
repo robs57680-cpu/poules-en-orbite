@@ -2,7 +2,7 @@
    L'hôte fait tourner la partie et publie son état entier. L'invité publie ses actions numérotées
    jusqu'à ce que l'hôte les ait reçues : une coupure ne fait donc rien perdre.
    Tout ce qui arrive des autres téléphones est nettoyé avant usage. */
-const NET={room:null,etat:'connexion',voisins:[],dernier:0,moi:{}};
+const NET={room:null,etat:'connexion',voisins:[],dernier:0,vieux:false,moi:{}};
 const sain=(x,p=0)=>typeof x=='string'?x.replace(/[<>"&]/g,'').slice(0,500):typeof x=='number'||typeof x=='boolean'||x==null?x:p>8?null:Array.isArray(x)?x.slice(0,60).map(y=>sain(y,p+1)):Object.fromEntries(Object.entries(x).slice(0,80).filter(([k])=>/^[\w-]{1,24}$/.test(k)).map(([k,y])=>[k,sain(y,p+1)]));
 const publier=x=>{Object.assign(NET.moi,x);if(NET.room)NET.room.presence(x).catch(()=>{})};
 /* Questions déjà vues, compactées en hexadécimal, pour ne pas reposer celles de l'invité */
@@ -20,10 +20,10 @@ function netVoisins(peers){const der={};
  if(!G)render()}
 /* Joueurs qui ont rejoint et attendent le départ. Deux téléphones ne peuvent pas prendre le même profil. */
 const JNET=()=>window.PONT?JMAX:3; // l'espace partagé de Claude limite la taille de l'état
-function salle(){const L=[],pris=new Set([cfg.me]);NET.double='';for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const pf=propre(v.pf);if(!pf)continue;if(pris.has(pf.id)){NET.double=pf.name;continue}if(L.length+1+(cfg.nb||[]).length>=JNET())break;pris.add(pf.id);L.push({did:v.did,sn:v.sn,pf})}return L}
+function salle(){const L=[],pris=new Set([cfg.me]);NET.double='';for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const pf=propre(v.pf);if(!pf)continue;if(pris.has(pf.id)){NET.double=pf.name;continue}if(L.length+1+(cfg.nb||[]).length>=JNET())break;pris.add(pf.id);L.push({did:v.did,sn:v.sn,pf,lg:v.lg===1})}return L}
 let salleVue='';
 function netSalle(){const L=salle(),k=L.map(x=>x.did+x.pf.name).join();if(k!=salleVue){salleVue=k;if(L.length)snd('cluck');publier({inv:L.map(x=>x.pf.name)})}}
-function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});const B=lesBots(cfg.nb,[a,...L.map(x=>P[x.pf.id])]);lancer('net',[a,...L.map(x=>P[x.pf.id]),...B],[cfg.did,...L.map(x=>x.did),...B.map(b=>b.id)])}
+function netLancer(){const L=salle(),a=P[cfg.me];if(!a||!L.length)return;cfg.ak={};NET.vieux=L.some(x=>!x.lg);/* un téléphone pas à jour ne connaît pas les mini-jeux légendaires */for(const x of L){hexSeen(x.sn);P[x.pf.id]=fusion(P[x.pf.id],x.pf)}publier({pf:null,inv:null});const B=lesBots(cfg.nb,[a,...L.map(x=>P[x.pf.id])]);lancer('net',[a,...L.map(x=>P[x.pf.id]),...B],[cfg.did,...L.map(x=>x.did),...B.map(b=>b.id)])}
 /* Côté hôte : actions des invités, et retour de ceux qui avaient quitté */
 function netJeu(){let ch=false,vu=false,boite=true;for(const v of NET.voisins){if(v.st!='join'||v.to!==cfg.did)continue;const i=(G.dids||[]).indexOf(v.did);if(i<1)continue;
   if(G.p[i].out&&G.scr.t!='fin'){G.p[i].out=false;G.n++;ch=true;boite=false}
@@ -48,13 +48,13 @@ const separe=()=>{if(!G||G.mode!='net'||!role)return[];const la=new Set(NET.vois
 
 function netDemarrer(){const c=window.claude;if(!c||!c.use){NET.etat='absent';return}
  c.use('room').then(r=>{if(!r){NET.etat='absent';return render()}NET.room=r;const err=()=>{NET.etat='absent';NET.voisins=[];if(!G)render()};
-  r.onConnection(on=>{NET.etat=on?'ok':'connexion';if(!G)render()},err);r.onPeers(x=>netVoisins(x.peers),err);publier({app:'poe',did:cfg.did,st:'la',...NET.moi})}).catch(()=>{NET.etat='absent'});
+  r.onConnection(on=>{NET.etat=on?'ok':'connexion';if(!G)render()},err);r.onPeers(x=>netVoisins(x.peers),err);publier({app:'poe',lg:1,did:cfg.did,st:'la',...NET.moi})}).catch(()=>{NET.etat='absent'});
  c.use('db').then(db=>{if(!db)return;DB.db=db;db.collection('profils').onSnapshot(s=>{let ch=false;const la={},dus=[];
    for(const d of s.docs){const x=d.data();la[d.id]=1;if(x&&x.del){if(P[d.id]){delete P[d.id];ch=true}continue}const r=propre({...x,id:d.id});if(!r||r.id!=d.id)continue;const f=fusion(P[d.id],r);if(JSON.stringify(f)!=JSON.stringify(P[d.id])){P[d.id]=f;ch=true}
     if(!s.metadata.fromCache&&!DB.lu&&cle(f)!=cle(r))dus.push(d.id)}
    if(!s.metadata.fromCache&&!DB.lu){DB.lu=true;for(const id in P)if(!la[id]||dus.includes(id))DB.ecrire(id)}
    if(ch){sauverP();if(!G)render()}},()=>{DB.db=null})}).catch(()=>{})}
-const cle=p=>JSON.stringify([p.px,p.n,p.w,p.te,p.rec,p.ac,p.ent]);
+const cle=p=>JSON.stringify([p.px,p.n,p.w,p.te,p.rec,p.ac,p.ent,p.su]);
 /* Une seule écriture à la fois par profil */
 const DB={db:null,lu:false,occ:{},ecrire(id,del){if(!DB.db||!DB.lu)return;if(DB.occ[id]){DB.occ[id]=2;return}DB.occ[id]=1;
  DB.db.doc('profils/'+id).set(del?{id,del:true}:JSON.parse(JSON.stringify(P[id]))).catch(()=>{}).then(()=>{const re=DB.occ[id]==2;DB.occ[id]=0;if(re&&P[id])DB.ecrire(id)})}};

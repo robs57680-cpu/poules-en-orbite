@@ -45,7 +45,7 @@ const succesTxt=(k,n)=>SUCCES[k][1].replace(/# |%(?= [^d])|%$/,m=>m=='# '?SUCCES
 /* Un palier obtenu se note « nom-0 », « nom-1 » ou « nom-2 » */
 const palier=(p,k)=>[0,1,2].filter(n=>p.ac.includes(k+'-'+n)).length;
 const nbSucces=p=>Object.keys(SUCCES).reduce((s,k)=>s+palier(p,k),0),NBS=Object.keys(SUCCES).length*3;
-const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,px:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0],cu:cumul0()});
+const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,px:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0],cu:cumul0(),su:su0()});
 
 /* Ce que rapporte chaque action, en XP */
 const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,espece:3,plume:5,boite:1,vol:4,dbl:5,mini:8,duel:8,chien:5,mission:15};
@@ -75,17 +75,40 @@ const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x
 function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner==i,vs={...pr.vs};
  G.p.forEach((o,k)=>{if(k==i||o.bot||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
  return{...avecXp(apres(pr,G,i),pr.px+b.xp),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
+/* ---------- Œuf surprise : une boîte de 6 œufs par jour, une pub vue jusqu'au bout pour en ouvrir un ----------
+   su : f et l = fragments normaux et légendaires gagnés depuis toujours, n = œufs ouverts, s = œufs d'affilée sans légendaire,
+   o = objets achetés (clés d'objets.js), e = mini-jeux légendaires déjà essayés, b = [jour, œufs déjà ouverts ce jour-là, un bit par place].
+   Les compteurs ne font que monter et le solde se calcule : réunir deux copies ne peut donc pas rendre des fragments déjà dépensés. */
+const OEUF={boite:6,frag:.60,leg:.05,garanti:25,prix:3,xp:10}; // le reste des chances, 35 %, donne de l'XP
+const su0=()=>({f:0,l:0,n:0,s:0,o:[],e:[],b:['',0]});
+const jourO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+/* Œufs déjà ouverts aujourd'hui. Reculer la date du téléphone ne redonne pas de boîte. */
+const ouverts=(p,j=jourO())=>{const b=(p.su||su0()).b;return j>b[0]?0:b[1]};
+const oeufLa=(p,i,j)=>i>=0&&i<OEUF.boite&&!(ouverts(p,j)>>i&1),nbOeufs=(p,j)=>Array.from({length:OEUF.boite},(_,i)=>i).filter(i=>oeufLa(p,i,j)).length;
+const estLeg=k=>typeof LEGO!='undefined'&&Object.values(LEGO).includes(k);
+const solde=p=>{const S=p.su||su0(),l=S.o.filter(estLeg).length;return{f:Math.max(0,S.f-OEUF.prix*(S.o.length-l)),l:Math.max(0,S.l-OEUF.prix*l)}};
+/* Ce qu'il reste à gagner : on ne donne plus de fragments devenus inutiles */
+const resteA=p=>{const S=p.su||su0(),L=Object.keys(OBJETS).filter(k=>!S.o.includes(k)),l=L.filter(estLeg).length,q=solde(p);return{f:(L.length-l)*OEUF.prix-q.f,l:l*OEUF.prix-q.l}};
+/* Ouvre l'œuf de la place i. Renvoie le nouveau profil et le gain ('l', 'f' ou 'x'), ou rien si la place est vide */
+function ouvrirOeuf(p,i,j=jourO(),h=Math.random()){if(!oeufLa(p,i,j))return null;const S={...su0(),...p.su},R=resteA(p);let g='x';S.b=[j>S.b[0]?j:S.b[0],ouverts(p,j)|1<<i];S.n++;
+ if(R.l>0&&(S.s+1>=OEUF.garanti||h<OEUF.leg)){S.l++;S.s=0;g='l'}else{if(R.l>0)S.s++;if(R.f>0&&h<OEUF.leg+OEUF.frag){S.f++;g='f'}}
+ return{p:{...(g=='x'?avecXp(p,p.px+OEUF.xp):p),su:S},g}}
+/* Réunit les œufs de deux copies d'un profil */
+function unirSu(a,b){if(!a||!b)return a||b||su0();const h=a.n>=b.n?a:b,U=k=>[...new Set([...a[k],...b[k]])];
+ return{f:Math.max(a.f,b.f),l:Math.max(a.l,b.l),n:h.n,s:a.n==b.n?Math.min(a.s,b.s):h.s,o:U('o'),e:U('e'),b:a.b[0]==b.b[0]?[a.b[0],a.b[1]|b.b[1]]:a.b[0]>b.b[0]?a.b:b.b}}
+function propreSu(x){const s=su0();if(!x||typeof x!='object')return s;for(const k of['f','l','n','s'])s[k]=N(x[k]);if(Array.isArray(x.o))s.o=[...new Set(x.o.filter(k=>typeof k=='string'&&/^[a-z]-[a-z]{2,12}$/.test(k)))].slice(0,150);
+ if(Array.isArray(x.e))s.e=LEGS.filter(k=>x.e.includes(k));if(Array.isArray(x.b)&&/^\d{4}-\d\d-\d\d$/.test(x.b[0]))s.b=[x.b[0],N(x.b[1])&63];return s}
 /* Réunit deux copies d'un même profil (téléphone et mémoire partagée) */
 function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.px>=b.px)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
  const j=(a.ent[0]||'')>(b.ent[0]||'')?a.ent:(b.ent[0]||'')>(a.ent[0]||'')?b.ent:[a.ent[0],Math.max(a.ent[1],b.ent[1])];
  const cu=cumul0();for(const k of CUMUL)cu[k]=Math.max(a.cu[k],b.cu[k]);
- return{...avecXp(h,Math.max(a.px,b.px)),cu,name:e.name,eq:e.eq,te:e.te,rec,ac:[...new Set([...h.ac,...l.ac])],ent:j}}
+ return{...avecXp(h,Math.max(a.px,b.px)),cu,name:e.name,eq:e.eq,te:e.te,rec,ac:[...new Set([...h.ac,...l.ac])],ent:j,su:unirSu(a.su,b.su)}}
 /* Un profil venu d'ailleurs est vérifié champ par champ */
 const N=x=>Number.isFinite(+x)?Math.max(0,Math.floor(+x)):0,net=s=>String(s??'').replace(/[<>"&]/g,'').slice(0,40);
 function propre(x){if(!x||typeof x!='object')return null;const p=profil(net(x.name).slice(0,12)||'Poule');p.id=/^[a-z0-9]{4,12}$/.test(x.id)?x.id:p.id;p.px=x.px==null?versNouveau(N(x.xp)):N(x.px);p.xp=versAncien(p.px);p.n=N(x.n);p.w=N(x.w);p.te=N(x.te);
- for(const k of['a','d','r','h','f'])if(x.eq&&typeof x.eq[k]=='string')p.eq[k]=net(x.eq[k]);
+ for(const k of['a','d','r','h','f','g','m'])if(x.eq&&typeof x.eq[k]=='string')p.eq[k]=net(x.eq[k]);
  for(const t in THEMES)if(Array.isArray(x.th?.[t]))p.th[t]=[N(x.th[t][0]),N(x.th[t][1])];
- for(const k of MINIS)if(x.rec?.[k])p.rec[k]=N(x.rec[k]);
+ for(const k of[...MINIS,...LEGS])if(x.rec?.[k])p.rec[k]=N(x.rec[k]);
  p.ac=Array.isArray(x.ac)?x.ac.filter(k=>typeof k=='string'&&/-[012]$/.test(k)&&Object.hasOwn(SUCCES,k.slice(0,-2))):[];for(const k of CUMUL)p.cu[k]=N(x.cu?.[k]);p.dg=Array.isArray(x.dg)?x.dg.map(net).slice(-12):[];
  for(const k in x.vs||{})if(/^[a-z0-9]{4,12}$/.test(k)&&Array.isArray(x.vs[k]))p.vs[k]=[N(x.vs[k][0]),N(x.vs[k][1])];
- if(Array.isArray(x.ent))p.ent=[net(x.ent[0]),N(x.ent[1])];return p}
+ p.su=propreSu(x.su);if(Array.isArray(x.ent))p.ent=[net(x.ent[0]),N(x.ent[1])];return p}
