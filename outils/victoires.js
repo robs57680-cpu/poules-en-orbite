@@ -27,12 +27,12 @@ const T={
    p.dent=true;G.built=0;g=p.g;A(R.act(G,i,'repare'));rep(0);A.equal(p.g,g-R.REPARE/2);A(p.dent);A.equal(R.repCost(G),2*R.REPARE);A(R.act(G,i,'repare'));rep(1);A(!p.dent);
    R.act(G,i,'fin');while(G.cur==i&&G.scr.t!='turn')R.act(G,i,'ok');R.act(G,G.cur,'ok');A(!G.built&&!G.lt)}},
  boites(){A.deepEqual([2,3,4,5,6].map(N=>R.oeufsBoite(neuf(N))),[4,8,9,12,15]);A.equal(R.oeufsBoite(neuf(4,'net',{},3)),12);const G=neuf(),i=1-G.cur,p=G.p[i],g=p.g;let n=0;while(R.act(G,i,'boite'))n++;A.equal(n,6);A.equal(p.g,g+63)},
- v11(){for(const b of[1,99]){const G=neuf();G.v=11;G.built=b;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,13);A.equal(H.lt,+(b>9));A.equal(H.built,b>9?0:1)}},
+ v11(){for(const b of[1,99]){const G=neuf();G.v=11;G.built=b;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,14);A.equal(H.lt,+(b>9));A.equal(H.built,b>9?0:1)}},
  avatars(){const ref=neuf(2,'net',{0:'hibou',1:'hibou'}),t=(k,f)=>{const G=neuf(2,'net',{0:k,1:k});A.equal(G.p[0].at,k);f(G,G.p[G.cur])};t('castor',G=>A(R.partCost(G)<R.partCost(ref)));t('canard',G=>A(R.henCost(G,'doree')<R.henCost(ref,'doree')));t('renardeau',G=>A(R.crCost(G,'goupil')<R.crCost(ref,'goupil')));t('medor',(G,p)=>A.equal(p.dog,1));t('perroquet',(G,p)=>A.equal(p.bec,3));t('maman',(G,p)=>A.equal(R.income(G,p),R.income(ref,ref.p[0])+3));
   const G=R.newGame({mode:'net',len:1,sec:30,pf:[{id:'a',name:'A',lv:5,xp:0,eq:{a:'licorne'}},{id:'b',name:'B',lv:5,xp:0,eq:{a:'__proto__'}}]});A.deepEqual(G.p.map(p=>p.at),['cocotte','cocotte'])},
  chiper(){const G=neuf();G.q={ph:'steal'};A.equal(R.temps(G),22)},
  depart(){const G=neuf(3),i=G.cur;G.p[(i+1)%3].parts=4;R.retirer(G,(i+1)%3);A.equal(R.classement({...G,winner:i}).at(-1),(i+1)%3);R.retirer(G,(i+2)%3);A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'')},
- ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,13);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
+ ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,14);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
   let H=m(()=>{});A.equal(H.scr.t,'hub');A.equal(H.built,1);H=m(G=>{G.q={mode:'concours',ph:'ask'};G.scr={t:'q'}});A.equal(H.scr.t,'turn');H=m(G=>{G.lun=[0];G.scr={t:'msg',next:'fin'}});A.equal(H.scr.t,'turn');H=m(G=>{G.fd=true;G.d={j:[0,1]};G.scr={t:'duel',ph:'intro'}});A.equal(H.scr.t,'turn');A(R.act(H,H.cur,'ok'))}};
 Object.assign(T,{
  formats(){for(const len of[0,1,2,3])for(const N of[2,3,4]){const G=neuf(N,'net',{},len),F=R.FORMATS[len],i=G.cur,c=(i+1)%N,p=G.p[i];p.g=99999;
@@ -52,9 +52,12 @@ Object.assign(T,{
  blitzDuelNul(){const G=neuf(3,'net',{},3);G.round=R.FORMATS[3].max[3];G.done=2;G.cur=(G.first+2)%3;G.scr={t:'hub'};G.p[2].parts=4;R.act(G,G.cur,'fin');const j=G.d.j;A.equal(j[0],2);j.forEach(i=>R.act(G,i,'pret'));let k=0;while(G.scr.t=='duel'){A(++k<40);if(G.scr.ph=='res')R.act(G,j[0],'dnext');else j.forEach(i=>R.act(G,i,'da',{k:G.d.k,r:-1,ms:9}))}A.equal(G.winner,2)},
  temps(){const G=neuf(2,'net',{},3),i=G.cur,k=R.cleTour(G);A(!R.act(G,i,'temps','x'));A(!R.act(G,1-i,'temps',k));R.act(G,i,'ask',{t:G.themes[0],l:0});A(!R.act(G,i,'temps',k));R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));R.act(G,i,'suite');A(R.act(G,i,'temps',k));A(G.cur!=i||G.round>1);A(!R.act(G,G.cur,'temps',k));
    const H=neuf(2);A(!R.act(H,H.cur,'temps',R.cleTour(H)))},
- encore(){const G=neuf(),i=G.cur,t=G.themes[0],ok=()=>R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));A(!R.act(G,i,'encore',{l:0}));R.act(G,i,'ask',{t,l:0});A(!R.act(G,i,'encore',{l:0}));ok();A(!R.act(G,1-i,'encore',{l:0}));A(R.act(G,i,'double'));ok();G.p[i].coq=true;A(R.act(G,i,'encore',{l:0}));A.equal(G.q.t,t);A.equal(G.q.l,2);A.equal(G.qLeft,0);ok();A(!R.act(G,i,'encore',{l:0}));A(R.act(G,i,'suite'));A.equal(G.scr.t,'hub')},
+ // Deux questions à la suite, chacune avec son thème ; rien d'autre n'est possible entre les deux
+ suivante(){for(const dbl of[0,1]){const G=neuf(),i=G.cur,ok=()=>R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));R.act(G,i,'ask',{t:G.themes[0],l:0});ok();if(dbl){A(R.act(G,i,'double'));ok()}A(R.act(G,i,'suite'));A.equal(G.scr.t,'choix');
+   for(const [a,v] of[['fin'],['build'],['hen','rousse'],['bonus','cafe'],['suite'],['ask',{t:'zzz',l:0}]])A(!R.act(G,i,a,v));G.p[i].coq=true;const t=G.themes[1];A(!R.act(G,1-i,'ask',{t,l:0}));A(R.act(G,i,'ask',{t,l:0}));A.equal(G.q.t,t);A.equal(G.q.l,2);A.equal(G.qLeft,0);ok();R.act(G,i,'suite');A.equal(G.scr.t,'hub')}
+  const H=neuf(4);R.act(H,H.cur,'ask',{t:H.themes[0],l:0});R.act(H,H.cur,'rep',H.q.ans.indexOf(H.q.good));R.act(H,H.cur,'suite');A.equal(H.scr.t,'hub')},
  // Une partie Express commencée en version 11 garde ses trois victoires et ses sept espèces
- v8(){const G=neuf(2,'net',{},0);G.v=8;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,13);A(R.gagnable(H,'filou'));H.p[H.cur].hens=['rousse'];H.p[H.cur].g=999;A(R.act(H,H.cur,'hen','voyante'))}});
+ v8(){const G=neuf(2,'net',{},0);G.v=8;const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,14);A(R.gagnable(H,'filou'));H.p[H.cur].hens=['rousse'];H.p[H.cur].g=999;A(R.act(H,H.cur,'hen','voyante'))}});
 // Un seul numéro de version partout, sinon le bouton « Mettre à jour » n'apparaît pas
 T.version=()=>{const v=fs.readFileSync('version.js','utf8').match(/VERSION=(\d+)/)[1];A.equal(fs.readFileSync('version.txt','utf8').trim(),v);const L=fs.readFileSync('index.html','utf8').match(/\?v=\d+/g);A(L.length>5&&L.every(x=>x=='?v='+v))};
 for(const k in T){for(let i=0;i<20;i++)T[k]();console.log('ok',k)}

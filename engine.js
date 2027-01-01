@@ -230,7 +230,7 @@ const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 function newGame({mode,len,sec,pf,dids,premier=-1}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:F.parts||0,dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f),...(len==BLITZ?{bz:1}:{})}};
- const G={v:13,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
+ const G={v:14,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
  if(dids)G.dids=dids;
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
@@ -285,7 +285,7 @@ function wrong(G,k){const q=G.q,p=me_(G);
  if(k>=0)q.bad=k;let t='';if(q.mode=='double'){const x=Math.min(p.g,Math.round(q.bet*(1-fx(p,'k'))));p.g-=x;t=` −${x} graines`}
  solve(G,false,(k==-1?(q.steal?'Personne n\'ose. La réponse était pourtant là.':'Trop tard ! La poule s\'est endormie.'):k==-2?`Refusé par ${G.p[q.jy].name}. Le jury est intraitable.`:pick(RATE))+t)}
 function suite(G){const q=G.q,p=me_(G);G.q=null;
- if(q.mode=='turn'||q.mode=='double'){themes(G);return go(G,'hub')}
+ if(q.mode=='turn'||q.mode=='double'){themes(G);return go(G,G.qLeft>0?'choix':'hub')} // il reste une question : on choisit tout de suite son thème et son niveau (Robin, v19)
  if(!q.win&&p.b2){p.b2--;return q.mode=='launch'?cdNext(G):ask(G,freshT(1),1,q.mode,{title:'Deuxième chance'})}
  if(q.mode=='build'||q.mode=='repare'){const b=q.mode=='build',x=q.win?G.bill:Math.min(p.g,Math.round(G.bill*PERTE));p.g-=x;
   if(!q.win)return msg(G,'cle',b?'La pièce a roulé dans le fossé':'Le boulon ne rentre pas',`${b?'Montage raté':'Réparation ratée'} : ${x} graines perdues. Tu peux réessayer tout de suite pour ${b?partCost(G):repCost(G)} graines, ou attendre le prochain tour, au prix normal.`,'Tant pis','hub',{snd:'bad',sec:1});
@@ -370,7 +370,6 @@ function retirer(G,i){const p=G.p[i];if(!p||p.out||G.scr.t=='fin')return false;p
  if(s.t=='q'&&G.q.ph=='steal'&&G.q.by==i)wrong(G,-1);else if(s.t=='q'&&G.q.ph=='jury'&&G.q.jy==i)good(G,G.cur);else if(s.t=='dog'&&s.c==i)frappe(G,s.k,i);return true}
 
 /* ---------- Actions ---------- */
-const enchaine=G=>G.scr.t=='q'&&G.q.ph=='done'&&['turn','double'].includes(G.q.mode)&&G.qLeft>0&&Object.hasOwn(THEMES,G.tq);
 const cleTour=G=>G.gid+'-'+G.round+'-'+G.cur;
 const ACT={
  start:G=>G.scr.t=='vs'&&(newRound(G),1),
@@ -379,9 +378,7 @@ const ACT={
    if(G.ev=='pizza')L.forEach(p=>p.g+=15);if(G.ev=='impots'&&rich.g!=poor.g){const x=Math.round(rich.g*.15);rich.g-=x;poor.g+=x}if(G.ev=='ver')poor.g+=25;go(G,'turn');return 1}
   if(s.t=='turn'){const p=me_(G);p.jr=0;if(casse(G,p)){gagne(G,G.cur,'crasses');return 1}p.g+=income(G,p);if(p.cv)p.cv--;if(p.bot&&G.oe){const n=Math.min(BOITES,Math.round(p.hens.length*BOITEBOT[p.bot-1]*(.6+Math.random()*.8)));p.g+=2**n-1;p.c.bo+=n}G.qLeft=questionsParTour(G);G.cn=0;G.built=G.lt=0;G.loto=G.dbl=false;G.ach=0;themes(G);G.round>1&&G.round%3==1?go(G,'cadeau',{L:colis(G)}):go(G,'hub');return 1}
   if(s.t=='msg'){s.next=='event'?event(G):s.next=='casse'?gagne(G,G.cur,'crasses'):go(G,'hub');return 1}},
- ask(G,i,v){const p=me_(G);if(G.scr.t!='hub'||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;G.tq=v.t;ask(G,v.t,l,'turn');return 1},
- /* Question suivante du tour, sur le même thème, sans repasser par le poulailler : on choisit seulement le niveau */
- encore(G,i,v){const p=me_(G);if(!enchaine(G)||!v||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,G.tq,l,'turn');return 1},
+ ask(G,i,v){const p=me_(G);if(!['hub','choix'].includes(G.scr.t)||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,v.t,l,'turn');return 1},
  rep(G,i,v){const q=G.q;if(G.scr.t!='q'||!['ask','steal'].includes(q.ph)||q.out.includes(v)||(q.w&&q.ph=='ask'))return;v>=0&&q.ans[v]==q.good?good(G,i):wrong(G,v>=0&&v<6?v:-1);return 1},
  txt(G,i,v){const q=G.q;v=String(v||'').trim().slice(0,60);if(G.scr.t!='q'||q.ph!='ask'||!q.w)return;if(!v)wrong(G,-1);else if(sansFaute(v,q.good))good(G,i);
   else{const w=me_(G).wby;q.jury=v;q.jy=Number.isInteger(w)&&w!=G.cur&&G.p[w]&&!G.p[w].out?w:actifs(G).find(x=>x!=G.cur);q.ph='jury';G.n++}return 1},
@@ -406,7 +403,7 @@ const ACT={
  victoire(G){const p=me_(G),c=prixV(G);if(G.scr.t!='hub'||!complet(G,p)||p.g<c)return;p.g-=c;gagne(G,G.cur,'poules');return 1},
  fin:G=>G.scr.t=='hub'&&(endTurn(G),1),
  /* Blitz : temps du tour écoulé. Ponte et colis sont acquis, puis le tour s'arrête. v désigne le tour, pour ne pas couper le suivant. */
- temps(G,i,v){const s=G.scr,p=me_(G);if(!format(G).tour||v!==cleTour(G)||!['turn','cadeau','hub','msg'].includes(s.t)||(s.t=='msg'&&s.next!='hub'))return;
+ temps(G,i,v){const s=G.scr,p=me_(G);if(!format(G).tour||v!==cleTour(G)||!['turn','cadeau','hub','choix','msg'].includes(s.t)||(s.t=='msg'&&s.next!='hub'))return;
   if(s.t=='turn')ACT.ok(G);if(G.scr.t=='cadeau')COLIS[pick(G.scr.L)].f(p,G);endTurn(G);return 1},
  pret(G,i){const s=G.scr,j=s.t=='duel'?G.d.j:s.j;if(s.ph!='intro'||s.ok[i]||(G.mode!='local'&&!j.includes(i)))return;s.ok[i]=true;if(G.mode=='local'||j.every(x=>s.ok[x])){s.t=='duel'?duelQ(G):(s.ph='play',G.n++)}else G.n++;return 1},
  mini(G,i,v){const s=G.scr;if(!['mini','dog'].includes(s.t)||(s.ph!='play'&&!(G.p[i].bot&&s.ph=='passe'))||s.sc[i]!=null||!s.j.includes(i))return;s.sc[i]=Math.round(+v)||0;const r=s.j.find(x=>s.sc[x]==null&&!G.p[x].bot);if(s.j.every(x=>s.sc[x]!=null))miniFin(G);else if(r==null||G.p[i].bot)G.n++;else{s.who=r;if(G.mode=='local')s.ph='passe';G.n++}return 1},
@@ -429,8 +426,10 @@ function convertir(S,ids){const st=S.stage;if(st=='end'||S.over)return null;
  G.p=N.p.map((n,i)=>{const o=S.p[i];return{...n,...Object.fromEntries(['g','hens','parts','dent','dog','flip','fast','write','coq','cafe','streak','bec','swap','ok','tot'].map(k=>[k,o[k]??n[k]])),dog:o.dog?1:0,c:{...n.c,cr:o.cr||0}}});
  if(st=='hub'&&G.themes)go(G,'hub');else if(st=='event'&&G.ev)go(G,'ev');else if(st=='duel')duelIntro(G);else if(st=='duelok')event(G);else go(G,'turn');return G}
 /* Partie commencée avec une version précédente du jeu */
+/* v14 : deux questions enchaînées, avec un choix de thème entre les deux (écran « choix ») */
+function monter(G,did,gt){G=monter13(G,did,gt);if(!G||G.v!==13)return G;G.v=14;delete G.tq;return G}
 /* v13 : décollage à retenter en payant ; G.lt devient un compteur */
-function monter(G,did,gt){G=monter12(G,did,gt);if(!G||G.v!==12)return G;G.v=13;G.lt=+G.lt||0;return G}
+function monter13(G,did,gt){G=monter12(G,did,gt);if(!G||G.v!==12)return G;G.v=13;G.lt=+G.lt||0;return G}
 /* v12 : tentatives de montage libres ; 99 voulait dire « décollage déjà tenté ce tour-ci » */
 function monter12(G,did,gt){G=monter11(G,did,gt);if(!G||G.v!==11)return G;G.v=12;G.lt=G.built>=99?1:0;if(G.lt)G.built=0;return G}
 function monter11(G,did,gt){G=monter10(G,did,gt);if(!G||G.v!==10)return G;G.v=11;G.p.forEach(p=>{p.xp0=versNouveau(+p.xp0||0);if(G.len==BLITZ)p.bz=1});return G}

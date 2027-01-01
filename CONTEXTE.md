@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 18.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 19.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (13) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (14) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -28,7 +28,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - **Quatre formats (v12, `FORMATS` dans `engine.js`)**, lus par `format(G)`. Indices : 0 Express, 1 Normale, 2 Longue, 3 Blitz. Blitz : fusée seulement, 3 poules, 4 crasses. Express : fusée et poulailler, 5 poules, 7 crasses. Normale et Longue : tout. Demandé par Robin : victoires par format, moins de types dans les formats courts. Choisi par Claude, à confirmer : la liste exacte des poules et des crasses
 - **Blitz** : 2 à 4 joueurs, 2 questions par tour (Robin, v16 : une seule ralentissait la progression), un seul mini-jeu (manche 3), pas de duel ordinaire. Limite de manches : 6 à deux, 5 à trois ou quatre (Robin, v13). 2 pièces déjà posées au départ : choix de Claude, pour tenir la durée. Chrono de 40 s par tour, arrêté pendant les questions (`chrono` dans `ui.js`, action `temps`, mesuré sur le téléphone de celui qui joue)
 - **Fin du Blitz** (`limite`, `rangBlitz`), règle de Robin : à deux, pas de duel, le plus avancé gagne : pièces de fusée, puis valeur des poules, puis graines. La valeur des poules est leur prix de base, le même pour tous. À trois ou quatre : duel final entre les deux premiers (`G.fd`)
-- Les deux questions du tour s'enchaînent sur le même thème (Robin, v13) : après la première, on choisit seulement le niveau de la suivante (action `encore`, `enchaine`, `G.tq`). Repasser par le poulailler reste possible, avec de nouveaux thèmes
+- Les deux questions du tour s'enchaînent sans retour au poulailler, avec un choix de thème puis de niveau pour chacune, parmi de nouveaux thèmes (Robin, v19 ; il a préféré cela au thème unique de la v13). Écran « choix » (`G.scr.t`), action `ask`
 - Même téléphone : 4 joueurs au plus (`MEME`), pas de récolte, mini-jeux chacun son tour avec scores secrets jusqu'à la fin
 - `G.anc` : partie Express commencée avant la v12, qui se termine avec toutes les règles
 - **Accueil (v14)** : un gros bouton unique, selon la situation : rejoindre, reprendre, entrer dans le poulailler (lien reçu, aucun profil) ou « Jouer ». Pour un nouveau profil, « Jouer » demande le prénom puis lance un Blitz contre un bot facile, sans réglages (`A.debut`, `demande`) ; il commence alors la partie (`premier` dans `newGame`)

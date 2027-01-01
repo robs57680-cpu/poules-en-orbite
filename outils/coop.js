@@ -4,7 +4,7 @@ const src=['engine.js','bots.js','progres.js'].map(f=>fs.readFileSync(f,'utf8'))
 const R=new Function(src+';return{niveau,seuil,newGame,act,owner,botsPlan,profilBot,bilan,profil,BOTS,SUCCES,appliquer,propre,PLUMES,MEFIANCE,PLACES,HAUSSE,COUT,PRIXF,ACHATS,DUREE,RETARD,AVATARS,prixV,classement,places,FORMATS,BLITZ,BLITZMAX,INSISTE,BOITEBOT,RELANCE,decCost,pick}')();
 R.AVATARS.neutre={l:1}; // avatar sans effet, pour comparer
 /* Secondes qu'aurait pris chaque action entre humains ; G.min donne la durée estimée de la partie, hors duels et mini-jeux joués à plusieurs en même temps */
-const SEC={ask:15,encore:13,double:15,build:15,repare:15,launch:5,rep:5,fin:20,ok:5,cadeau:8,cr:3,hen:3,bonus:3};
+const SEC={ask:15,double:15,build:15,repare:15,launch:5,rep:5,fin:20,ok:5,cadeau:8,cr:3,hen:3,bonus:3};
 /* L : niveau des bots, buts : leur voie, ats : leur avatar (aucun effet si absent) */
 function partie(L,len,buts,ats,voir){const G=R.newGame({mode:'solo',len,sec:30,pf:L.map((k,i)=>({...R.profilBot(k,i,1),test:1,eq:{a:ats&&ats[i]||'neutre'}}))});G.p.forEach((p,i)=>{if(buts)p.voie=buts[i]});R.act(G,0,'start');let t=0,k=0,s=0;
  while(G.scr.t!='fin'){voir&&voir(G);if(++k>20000)throw Error('boucle '+JSON.stringify(G));if(['duel','mini'].includes(G.scr.t)&&G.scr.ph=='res'){s+=G.scr.t=='duel'?10:30;R.act(G,0,G.scr.t=='duel'?'dnext':'minis');continue}

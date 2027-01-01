@@ -6,6 +6,7 @@ function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({i
  const A=(i,a,v)=>{const r=act(G,i,a,v);if(!r)throw Error('refus '+a+' '+JSON.stringify(G.scr)+JSON.stringify(G.q));c.max=Math.max(c.max,JSON.stringify({...G,deck:0,mb:0}).length)};
  while(G.scr.t!='fin'){if(k++>5000)throw Error('boucle');const s=G.scr,o=owner(G),i=G.cur,p=G.p[i];
   if(s.t=='vs'){A(R.actifs(G)[0],'start');continue}
+  if(s.t=='choix'){A(i,'ask',{t:pick(G.themes),l:pick([0,1,1,2])});continue}
   if(s.t=='cadeau'){A(i,'cadeau',pick(s.L));continue}
   if(['ev','turn','msg'].includes(s.t)){c.scr++;A(i,'ok');continue}
   

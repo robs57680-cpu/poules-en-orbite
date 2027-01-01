@@ -18,6 +18,7 @@ const reussite=(G,i)=>{const p=G.p[i],B=BOTS[p.bot-1],q=G.q;let x=B.p[q.l];if(q.
 function fautes(a,b){a=mots(a).join('');b=mots(b).join('');let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!=b[j-1]));r=n}return r[b.length]}
 
 const botNiveau=(G,p,t)=>{const N=p.bot-1,B=BOTS[N];return N==2?[0,1,2].sort((a,b)=>gainFor(G,t,b,p)*B.p[b]-gainFor(G,t,a,p)*B.p[a])[0]:N?pick([0,1,1,2]):pick([0,0,1,1,2])};
+const botQuestion=(G,p)=>{const t=[...G.themes].sort((a,b)=>gainFor(G,b,1,p)-gainFor(G,a,1,p))[0];return['ask',{t,l:botNiveau(G,p,t)}]};
 /* Retenter un montage dans le même tour, au prix doublé ? Oui s'il reste assez de graines, si un adversaire est sur le point de gagner,
    s'il ne manque qu'une pièce, ou à la dernière manche du Blitz. INSISTE : part de ses graines que le bot accepte d'y mettre. */
 const INSISTE=[.35,.6,.8];
@@ -25,8 +26,7 @@ const insiste=(G,p,i,c)=>c<=p.g*INSISTE[p.bot-1]||p.bot>1&&(p.parts==4||manches(
 /* Choix pendant son tour : une action à la fois */
 function botTour(G,i){const p=G.p[i],N=p.bot-1,B=BOTS[N],h=G.p.length,tot=G.round;
   if(G.qLeft){if(N&&!p.cafe&&p.g>70&&Math.random()<.25*N)return['bonus','cafe'];
-  const t=[...G.themes].sort((a,b)=>gainFor(G,b,1,p)-gainFor(G,a,1,p))[0];
-  return['ask',{t,l:botNiveau(G,p,t)}]}
+  return botQuestion(G,p)}
  if(complet(G,p)&&p.g>=prixV(G))return['victoire'];
  if(p.dent&&p.g>=repCost(G)&&(!G.built||insiste(G,p,i,repCost(G))))return['repare'];
  // Un poulailler complet en face : à deux, le renard ordinaire suffit ; à plusieurs, mieux vaut celui qui vise
@@ -65,8 +65,9 @@ function botsPlan(G,tour){const s=G.scr,o=owner(G),L=[],bot=i=>G.p[i]&&!G.p[i].o
   if(s.t=='ev'){a='ok';d=3200}else if(s.t=='turn'){a='ok';d=1300}else if(s.t=='msg'){a='ok';d=3600}
   else if(s.t=='cadeau'){a='cadeau';v=s.L.find(k=>COLIS[k].w==G.p[o].voie)||s.L[0];d=1800}
   else if(s.t=='hub')[a,v=null]=botTour(G,o);
+  else if(s.t=='choix')[a,v]=botQuestion(G,G.p[o]);
   else if(s.t=='q'){
-   if(q.ph=='done'){const N=bot(o)-1;d=2600;a=q.win&&!q.steal&&q.mode=='turn'&&!G.dbl&&N&&Math.random()<(B.p[q.l]>.6?[0,.5,.85][N]:.1)?'double':'suite';if(a=='suite'&&enchaine(G)){a='encore';v={l:botNiveau(G,G.p[o],G.tq)}}}
+   if(q.ph=='done'){const N=bot(o)-1;d=2600;a=q.win&&!q.steal&&q.mode=='turn'&&!G.dbl&&N&&Math.random()<(B.p[q.l]>.6?[0,.5,.85][N]:.1)?'double':'suite'}
    else if(q.ph=='jury'){a='juge';v=fautes(q.jury,q.good)<=(q.good.length>8?2:1);d=2500}
    // Joker : gardé en priorité pour les questions qui font gagner
    else if(q.ph=='ask'&&bot(o)>1&&G.p[o].bec&&!q.out.length&&!q.hint&&(q.mode!='turn'||(G.p[o].bec>1&&q.l))&&Math.random()<[0,.6,.95][bot(o)-1]){a='bec';d=entre(1200,2200)}
