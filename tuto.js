@@ -12,13 +12,13 @@ const BUTT={fusee:['fusee','La fusée','Monte ses 5 pièces, puis décolle.'],po
 const TUTOS={
  but:{si:s=>s.t=='vs',i:()=>'coupe',h:()=>format(G).vic.length>1?`${format(G).vic.length} façons de gagner`:'Ton but : la Lune',
   t:()=>format(G).vic.length>1?format(G).vic.map(w=>`<span class="tl">${ic(BUTT[w][0])}<span><b>${BUTT[w][1]}.</b> ${BUTT[w][2]}</span></span>`).join('')+'<b>La première réussie gagne la partie.</b>'
-   :`Monte les ${PIECES.length} pièces de ta fusée, puis décolle. ${format(G).parts?`${format(G).parts} pièces sont déjà posées. `:''}<b>Le premier qui décolle gagne.</b>`},
+   :`Monte les ${PIECES.length} pièces de ta fusée, puis décolle. ${format(G).parts?`${posees0(format(G),G.p.length)} pièces sont déjà posées. `:''}<b>Le premier qui décolle gagne.</b>`},
  oeufs:{si:()=>recolte()&&!main()&&!!$('#oeufs')&&!$('#ov.on'),vers:'#oeufs',i:()=>'h:rousse',h:()=>'Ramasse des œufs en attendant',t:()=>`Pendant le tour des autres, touche un œuf puis « Boîte ». Une boîte pleine rapporte des graines, et chaque boîte vaut le double de la précédente. <b>Taches vertes ou fêlure : à la poubelle</b>, sinon tu perds la boîte.`},
  tour:{si:s=>s.t=='hub'&&main()&&!sub&&G.qLeft,vers:'[data-v=choix]',i:()=>'quiz',h:()=>'Commence par répondre',t:()=>'Les bonnes réponses rapportent des graines. Les graines paient tout le reste : fusée, poules et crasses.'},
  niveau:{si:s=>s.t=='hub'&&main()&&sub=='choix',vers:'.lv',i:()=>'quiz',h:()=>'Thème, puis niveau',t:()=>`Choisis un thème en haut, puis touche un niveau. Plus c'est dur, plus ça rapporte. Tu auras ${esc(G.sec)} secondes. En cas d'erreur, un adversaire peut chiper la moitié.`},
  jokers:{si:s=>s.t=='q'&&main()&&G.q.ph=='ask'&&!G.q.w&&!!$('.jk'),vers:'.jk',i:()=>'quiz',h:()=>'Deux jokers pour t\'aider',t:()=>`<b>Coup de bec</b> retire trois mauvaises réponses. <b>Tata Gisèle</b> change la question. Le temps est arrêté pendant que tu lis.`},
  chiper:{si:s=>s.t=='q'&&main()&&G.q.ph=='steal',i:()=>'pie',h:()=>`Erreur de ${esc(G.p[G.cur].name)} !`,t:()=>'Trouve la bonne réponse et tu gagnes la moitié des graines. Si tu rates, tu ne perds rien.'},
- decollage:{si:(s,p)=>s.t=='hub'&&main()&&!sub&&p.parts>=5&&!p.dent,vers:'[data-v=fusee]',i:()=>'fusee',h:()=>'Ta fusée est complète !',t:()=>'Touche « Décollage ! » : trois questions, deux bonnes réponses, et <b>tu gagnes la partie</b>. Le premier essai du tour est gratuit, les suivants coûtent cher.'},
+ decollage:{si:(s,p)=>s.t=='hub'&&main()&&!sub&&p.parts>=5&&!p.dent&&!G.pose,vers:'[data-v=fusee]',i:()=>'fusee',h:()=>'Ta fusée est complète !',t:()=>'Touche « Décollage ! » : trois questions, deux bonnes réponses, et <b>tu gagnes la partie</b>. Le premier essai du tour est gratuit, les suivants coûtent cher.'},
  piece:{si:(s,p)=>s.t=='hub'&&main()&&!sub&&p.tot>0&&p.parts<5&&!p.dent&&p.g>=partCost(G)&&!G.built,vers:'[data-v=fusee]',i:()=>'fusee',h:()=>'Tu peux payer une pièce',t:()=>`Elle coûte ${partCost(G)} graines. Il faut aussi réussir une question. Si tu rates, tu perds la moitié du prix. Tu peux réessayer dans le même tour, mais <b>le prix double à chaque essai</b>.`},
  chrono:{si:(s,p)=>s.t=='hub'&&main()&&!sub&&!!format(G).tour&&p.tot>0,vers:'.chr',i:()=>'quiz',h:()=>`${format(G).tour} secondes par tour`,t:()=>'Ce compteur tourne quand tu choisis, et s\'arrête pendant les questions. À zéro, ton tour est fini.'},
  poules:{si:s=>s.t=='hub'&&main()&&(sub=='shop'||(!sub&&G.round>1)),vers:()=>sub?'.it[data-g=hen]':'[data-v=shop]',i:()=>'h:rousse',h:()=>'Des poules qui rapportent',t:()=>'Chaque poule achetée pond des graines à chacun de tes tours, et certaines ont un pouvoir en plus. <b>Plus tu en achètes, plus elles coûtent cher.</b>'},
@@ -44,7 +44,7 @@ function tutoPlace(){const e=$('#tuto'),o=TUTOS[TU.k],v=typeof o.vers=='function
  const top=Math.max(4,r.top-A.top-6),bas=Math.min(A.height-4,r.bottom-A.top+6);t.className='trou';t.style.cssText=`left:${r.left-A.left-6}px;top:${top}px;width:${r.width+12}px;height:${bas-top}px`;
  const h=b.offsetHeight,sous=A.height-bas-h-14,sur=top-h-14;b.style.cssText=sur>=0&&sur>=sous?`top:${top-h-12}px`:sous>=0?`top:${bas+12}px`:sur>sous?'top:8px':'bottom:8px'}
 function tutoFerme(){const d=Date.now()-TU.t;TU.k='';const e=$('#tuto');e.className='';e.innerHTML='';
- if(T.t0&&T.k)T.t0+=Math.min(d,Date.now()-T.t0);if(G){gele();if(G.mode=='solo')faireJouer()}}
+ if(T.t0&&T.k)T.lu=1,T.t0+=Math.min(d,Date.now()-T.t0);if(G){gele();if(G.mode=='solo')faireJouer()}}
 const tutoOuvert=()=>!!TU.k;
 Object.assign(A,{
  tutook(){if(!TU.k)return;for(const id of TU.ids){const v=cfg.tu[id];if(v!==1&&(v||!(P[id]&&P[id].n)))cfg.tu[id]={...v,...Object.fromEntries(tuCle(TU.k).map(c=>[c,1]))}}sauverC();snd('tap');tutoFerme()},

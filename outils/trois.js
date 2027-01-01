@@ -4,6 +4,7 @@
 const {partie,R}=require('./coop.js');const [N,len,lv,K]=process.argv.slice(2).map(Number),W=R.FORMATS[len].vic;
 if(process.env.PL)R.PLUMES[N][len]=+process.env.PL;if(process.env.MEF)R.MEFIANCE[N][len]=+process.env.MEF;
 for(const [e,t] of[['RET','RETARD'],['PX','PRIXF'],['CX','COUT']])if(process.env[e])R[t][N][len]=+process.env[e];
+if(process.env.PA)R.FORMATS[3].parts[N]=+process.env.PA;
 if(process.env.MAX)R.FORMATS[3].max[N]=+process.env.MAX;
 if(process.env.INS)R.INSISTE.fill(+process.env.INS);
 const g={},n={},via={};let r=0,mn=0;const T=[],pos=Array(N).fill(0);W.forEach(w=>g[w]=n[w]=0);

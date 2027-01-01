@@ -20,7 +20,7 @@ function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({i
   if(Math.random()<.1){const z=pick(R.actifs(G));act(G,z,'boite')}
   if(p.dent&&p.g>=R.repCost(G)){A(i,'repare');continue}
   if(G.qLeft){A(i,'ask',{t:G.themes[0],l:pick([0,1,1,2])});continue}
-  if(p.parts==5&&p.g>=R.decCost(G)&&!p.dent){A(i,'launch');continue}
+  if(p.parts==5&&!G.pose&&p.g>=R.decCost(G)&&!p.dent){A(i,'launch');continue}
   if(p.parts<5&&!p.dent&&(!G.built||Math.random()<.5)&&p.g>=partCost(G)){A(i,'build');continue}
   if(G.round<=(N>3?5:7)&&p.hens.length<6&&(G.ach||0)<2&&Math.random()<.7){const h=['doree','disco','savante','banquiere','ninja','rousse'].find(h=>format(G).hens.includes(h)&&p.g>=henCost(G,h)+5);if(h){A(i,'hen',h);continue}}
   if(!p.dog&&p.g>70&&Math.random()<.2){A(i,'bonus','chien');continue}

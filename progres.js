@@ -50,7 +50,7 @@ const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,px:0,eq:
 /* Ce que rapporte chaque action, en XP */
 const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,espece:3,plume:5,boite:1,vol:4,dbl:5,mini:8,duel:8,chien:5,mission:15};
 /* Les pièces offertes au départ du Blitz ne comptent pas */
-const posees=(G,p)=>Math.max(0,p.parts-(format(G).parts||0));
+const posees=(G,p)=>Math.max(0,p.parts-posees0(format(G),G.p.length));
 const victoire=n=>20+10*n;
 /* Contre des bots seulement, l'XP est multipliée selon leur difficulté */
 const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?1:A.reduce((s,p)=>s+BOTS[p.bot-1].x,0)/A.length};
