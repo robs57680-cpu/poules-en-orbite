@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 16.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 17.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (12) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (13) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -38,7 +38,8 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - **Trois victoires équilibrées entre elles** : la fusée (5 pièces puis décollage), le poulailler (rempli avec toutes les espèces du format, puis victoire achetée d'un coup, action `victoire`), le Parrain (toutes les plumes). **La première arrête la partie tout de suite** (`gagne`) : plus de dernière chance pour les suivants, ni question du jury, ni duel du Grand Casse, ni duel final. Les autres sont classés selon leur objectif le plus avancé (`avances`, `classement`)
 - Prix de la victoire (`prixV`) : places du poulailler × `PRIXV`, et toujours plus qu'une poule aux œufs d'or achetée en dernier. Un seul renard peut viser un poulailler complet entre deux tours de son propriétaire (`p.jr`) ; les pies ne sont pas limitées
 - Poulailler plein sans toutes les espèces : une espèce manquante remplace une poule en double (`accueille`)
-- **Fusée (v16, Robin)**, dans tous les formats : autant de montages qu'on veut par tour. Chaque essai, réussi ou non, double le prix du suivant jusqu'à la fin du tour (`DOUBLE`, compteur `G.built`). Raté, il coûte la moitié du prix (`PERTE`). Choix de Claude, à confirmer : la réparation d'un boulon suit la même règle et compte comme un essai ; le décollage reste gratuit, une seule fois par tour (`G.lt`), même juste après la dernière pièce ; « Équipe de nuit » annule une fois le doublement
+- **Fusée (v16, Robin)**, dans tous les formats : autant de montages qu'on veut par tour. Chaque essai, réussi ou non, double le prix du suivant jusqu'à la fin du tour (`DOUBLE`, compteur `G.built`). Raté, il coûte la moitié du prix (`PERTE`). Choix de Claude, à confirmer : la réparation d'un boulon suit la même règle et compte comme un essai ; le décollage est possible juste après la dernière pièce ; « Équipe de nuit » annule une fois le doublement
+- **Décollage (v17, Robin)** : premier essai du tour gratuit. Raté, on peut le retenter dans le même tour en payant d'avance, assez cher pour que ce ne soit pas une formalité : `RELANCE`, de 70 à 200 graines selon la partie, doublé à chaque essai (`decCost`, compteur `G.lt`). Graines perdues en entier en cas de nouvel échec (choix de Claude). En simulation, 5 à 21 % des joueurs qui ratent peuvent retenter, environ 20 % en Blitz
 - `ACHATS` : une ou deux poules par tour avant la surcote, selon les joueurs et la durée
 - Avatars (v11, `AVATARS` et `fx` dans `engine.js`, dessins `AVD` dans `art.js`) : douze, débloqués du niveau 1 au niveau 27, un seul actif (`p.at`, choisi dans `eq.a`), chacun avec un bonus léger. En Blitz, la clé `b` remplace certaines valeurs (`p.bz`), car un bonus de départ y pèse trop lourd et les autres trop peu. Les bots en tirent un de leur niveau
 - Le Parrain : chaque type de crasse réussi donne une plume, une seule fois (`p.pl`). Avec `PLUMES` plumes, la partie est gagnée. Crasse bloquée par un chien : une plume en moins. Esquive ninja : ni gagnée ni perdue. Crasse collective : une seule plume
@@ -94,6 +95,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/trois.js 2 1 1 250` : mesure seule des victoires, de la durée et de l'avantage de place (joueurs, durée 0 à 3, niveau des bots, parties)
 - `python3 outils/formats.py` : les quatre formats dans un navigateur, avec le chrono et le duel final du Blitz
 - `python3 outils/tuto.py` : tutos à deux téléphones et sur un téléphone partagé. Les autres tests les coupent avec `window.SANS_TUTO`
+- `node outils/relance.js 2 3 900` : part des joueurs qui peuvent retenter un décollage raté
 - `node outils/avatars.js hibou 4000` : valeur d'un avatar par format ; `node outils/niveaux.js 8 250 1` : parties par niveau ; `node outils/conversion.js` : conversion des anciens profils
 - `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour
 - `node outils/bal.js out` : départs de joueurs en cours de partie

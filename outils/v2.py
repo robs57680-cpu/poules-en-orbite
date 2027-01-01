@@ -16,7 +16,7 @@ BOT=r'''()=>{window.__c=0;const ok=e=>e&&!e.disabled&&e.offsetParent!==null;wind
  const ed=document.querySelector('#ed');if(ed){val=Math.random()<.5?G.q.good:'patatras';ed.value=val;document.querySelector('[data-a=ecrit]').click();return}
  const root=document.querySelector('#ov.on')||document.querySelector('#pan');let b=[...root.querySelectorAll('[data-g],[data-a=sub],[data-a=pret]')].filter(ok);if(!b.length)return;
  if(s.t=='hub'&&!sub){const f=b.filter(x=>x.dataset.g=='fin'),o=b.filter(x=>x.dataset.v&&x.dataset.a=='sub');const c=o.find(x=>x.dataset.v=='choix');if(c)return c.click();const p=G.p[G.cur];
-   const V=b.find(x=>x.dataset.g=='victoire');if(V)return V.click();if((p.dent&&p.g>=repCost(G))||(!p.dent&&(p.parts==5?!G.lt:p.g>=partCost(G))))return o.find(x=>x.dataset.v=='fusee').click();if(Math.random()<.35)return pick(o).click();return f[0].click()}
+   const V=b.find(x=>x.dataset.g=='victoire');if(V)return V.click();if((p.dent&&p.g>=repCost(G))||(!p.dent&&(p.parts==5?p.g>=decCost(G):p.g>=partCost(G))))return o.find(x=>x.dataset.v=='fusee').click();if(Math.random()<.35)return pick(o).click();return f[0].click()}
  if(s.t=='q'&&G.q.ph=='ask'){const r=b.filter(x=>x.dataset.g=='rep'),g=r.find(x=>x.textContent==G.q.good);return(Math.random()<.65?g:pick(b)).click()}
  pick(b).click()},SPD)}'''
 async def main():

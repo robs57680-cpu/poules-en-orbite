@@ -1,5 +1,5 @@
 const fs=require('fs');globalThis.window=globalThis;eval(fs.readFileSync('questions.js','utf8'));
-const R=(()=>{const src=fs.readFileSync('engine.js','utf8')+`;return {format,actifs,retirer,RETARD,repCost,newGame,act,owner,ACT,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick,sansFaute}`;return new Function(src)()})();
+const R=(()=>{const src=fs.readFileSync('engine.js','utf8')+`;return {format,actifs,retirer,RETARD,repCost,decCost,newGame,act,owner,ACT,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick,sansFaute}`;return new Function(src)()})();
 const {format,newGame,act,owner,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick}=R;
 const P=[.85,.62,.42];
 function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({id:'a'+i,name:'J'+i,lv:l,xp:0}))});const first=G.first;const N=lv.length;let k=0,c={q:0,m:0,scr:0,max:0};
@@ -19,7 +19,7 @@ function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({i
   if(Math.random()<.1){const z=pick(R.actifs(G));act(G,z,'boite')}
   if(p.dent&&p.g>=R.repCost(G)){A(i,'repare');continue}
   if(G.qLeft){A(i,'ask',{t:G.themes[0],l:pick([0,1,1,2])});continue}
-  if(p.parts==5&&!G.lt&&!p.dent){A(i,'launch');continue}
+  if(p.parts==5&&p.g>=R.decCost(G)&&!p.dent){A(i,'launch');continue}
   if(p.parts<5&&!p.dent&&(!G.built||Math.random()<.5)&&p.g>=partCost(G)){A(i,'build');continue}
   if(G.round<=(N>3?5:7)&&p.hens.length<6&&(G.ach||0)<2&&Math.random()<.7){const h=['doree','disco','savante','banquiere','ninja','rousse'].find(h=>format(G).hens.includes(h)&&p.g>=henCost(G,h)+5);if(h){A(i,'hen',h);continue}}
   if(!p.dog&&p.g>70&&Math.random()<.2){A(i,'bonus','chien');continue}
