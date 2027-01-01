@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 17.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 18.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -46,7 +46,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Nombre de crasses libre par tour, +25 % à chaque crasse du même tour (`RAFALE`, compteur `G.cn`). Les crasses qui rapporteraient une nouvelle plume coûtent plus cher à chaque plume déjà prise (`MEFIANCE`, levier d'équilibre)
 - Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`), sauf si `ACHATS` vaut 2 : la hausse part alors de la 3e
 - Au-delà de 100 graines (`SECRET`), de 2 pièces de fusée, de la moitié du poulailler ou de la moitié des plumes, l'avancée est cachée aux autres. Seul un poulailler complet est annoncé
-- Pendant le tour de l'autre : récolte des œufs, à la place de l'écran de question. six boîtes au maximum (`BOITES`), 1-2-4-8-16-32 graines, œufs périmés à repérer. Taille des boîtes (`oeufsBoite`) : 4 œufs par adversaire quand on répond à deux questions par tour, 3 sinon, soit 4, 8, 9, 12 et 15 de deux à six joueurs, et 12 en Blitz à quatre. Ponte ralentie d'environ 25 % en v16 (`PONTE`). Œuf frais jeté : la poule boude 10 secondes
+- Pendant le tour de l'autre : récolte des œufs, à la place de l'écran de question. six boîtes au maximum (`BOITES`), 1-2-4-8-16-32 graines, œufs périmés à repérer. Taille des boîtes (`oeufsBoite`) : 4 œufs par adversaire quand on répond à deux questions par tour, 3 sinon, soit 4, 8, 9, 12 et 15 de deux à six joueurs, et 12 en Blitz à quatre. Ponte ralentie d'environ 25 % en v16 (`PONTE`). Œuf frais jeté : poule en colère animée, et toutes les poules arrêtent de pondre pendant 6 secondes, chargement figé (`GREVE`, Robin, v18). Œuf périmé rangé : la boîte part à la poubelle en animation (`SCENE` dans `oeufs.js`)
 - Question ratée : l'adversaire la reçoit avec ses six réponses, sans savoir laquelle a été cliquée
 - Crasse « écrire la réponse » : en cas de faute, c'est l'adversaire qui juge
 - Boulon dévissé : réparation difficile (question, 40 graines, la pièce suivante du tour coûte le double)
@@ -95,6 +95,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/trois.js 2 1 1 250` : mesure seule des victoires, de la durée et de l'avantage de place (joueurs, durée 0 à 3, niveau des bots, parties)
 - `python3 outils/formats.py` : les quatre formats dans un navigateur, avec le chrono et le duel final du Blitz
 - `python3 outils/tuto.py` : tutos à deux téléphones et sur un téléphone partagé. Les autres tests les coupent avec `window.SANS_TUTO`
+- `python3 outils/colere.py` : erreurs de récolte (boîte jetée, poules en colère, ponte figée)
 - `node outils/relance.js 2 3 900` : part des joueurs qui peuvent retenter un décollage raté
 - `node outils/avatars.js hibou 4000` : valeur d'un avatar par format ; `node outils/niveaux.js 8 250 1` : parties par niveau ; `node outils/conversion.js` : conversion des anciens profils
 - `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour

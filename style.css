@@ -241,3 +241,13 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .tl{display:flex;gap:9px;align-items:center;margin-bottom:8px;font-size:16px;line-height:1.25}.tl svg{width:34px;height:34px;flex:none}.tl>span{flex:1}
 .bulle .lienb{justify-self:center;min-height:36px;padding:2px 8px;font-size:14px}
 .reg summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:36px}.reg summary::-webkit-details-marker{display:none}.reg summary svg{width:32px;height:32px;flex:none}.reg summary b{flex:1;font-size:19px}.reg summary::after{content:"+";font:400 24px "Lilita One","Arial Black",sans-serif}.reg[open] summary::after{content:"–"}.reg ul{margin:10px 0 2px;padding-left:20px;display:grid;gap:7px}
+
+/* ---------- Version 18 : scènes de la récolte ---------- */
+#oeufs{position:relative}#oeX{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}#oeX:empty{display:none}#oeX svg{width:min(62%,210px);max-height:96%;overflow:visible;filter:drop-shadow(0 3px 5px #0006)}#oeX g{transform-box:fill-box;transform-origin:center}
+#oeX.boite svg{animation:sceneB 1.7s var(--d,0s) both}#oeX .bte{animation:benne 1.7s var(--d,0s) both}#oeX .cvc{transform-origin:100% 100%;animation:cvc 1.7s var(--d,0s) both}
+#oeX.poule svg{animation:sceneB 1.7s var(--d,0s) both}#oeX .col{transform-origin:50% 100%;animation:rage .17s var(--d,0s) 10}#oeX .vap{animation:vap .55s var(--d,0s) 3}
+@keyframes sceneB{0%{transform:scale(.5);opacity:0}12%{transform:scale(1.06);opacity:1}18%,88%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes benne{0%,22%{transform:none}38%{transform:translateY(-12px) rotate(-10deg)}64%{transform:translateY(40px) rotate(70deg) scale(.5);opacity:1}72%,100%{transform:translateY(62px) rotate(90deg) scale(.35);opacity:0}}
+@keyframes cvc{0%,12%{transform:none}28%,68%{transform:rotate(105deg)}80%{transform:rotate(-4deg)}88%,100%{transform:none}}
+@keyframes rage{25%{transform:translateX(-3px) rotate(-5deg)}75%{transform:translateX(3px) rotate(5deg)}}
+@keyframes vap{0%{transform:scale(.6);opacity:0}40%{opacity:1}100%{transform:translateY(-9px) scale(1.3);opacity:0}}
