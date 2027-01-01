@@ -65,7 +65,8 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 
 ## Œuf surprise (branche `oeuf-surprise`)
 - Demandé par Robin : 6 œufs par jour, une pub récompensée par œuf ; un œuf ouvert quitte la boîte ; boîte vide = « les poules pondent, reviens demain ». 3 fragments normaux = 1 objet décoratif, 3 légendaires = 1 objet qui ouvre un mini-jeu
-- Taux d'obtention : réglages `OEUF` en haut de `progres.js` (60 % fragment, 35 % de 10 XP, 5 % légendaire, légendaire garanti au 25e œuf ; validés par Robin le 01/01/2027). Choix de Claude, à confirmer avec Robin : un essai offert par mini-jeu légendaire ; un mini-jeu débloqué est joué par toute la partie et sort en premier ; carte au menu après la première partie finie
+- Taux d'obtention : réglages `OEUF` en haut de `progres.js` (60 % fragment, 35 % de 10 XP, 5 % légendaire, légendaire garanti au 25e œuf ; validés par Robin le 01/01/2027). Choix de Claude, à confirmer avec Robin : un essai offert par mini-jeu légendaire ; un mini-jeu débloqué est joué par toute la partie ; carte au menu après la première partie finie
+- Un mini-jeu débloqué sort en premier dans la partie qui suit, puis au hasard comme les autres (Robin). `G.ln` : ceux à faire passer en premier ; `p.su.d` : ceux déjà sortis, noté en fin de partie
 - La tour infernale dure 25 s (30 au départ, un peu long selon Robin), les deux autres 30 s
 - La pub vient de l'appli : `APPLI.cadeau()` renvoie une promesse, `'ok'` (regardée), `'non'` (fermée avant la fin) ou `'rien'` (pas de pub). Sans elle, donc sur le site, l'œuf ne s'affiche pas
 - Le profil garde des compteurs qui ne font que monter (`p.su`) ; le solde de fragments s'en déduit, pour fusionner deux téléphones sans perte ni triche. Le gain est enregistré avant l'animation

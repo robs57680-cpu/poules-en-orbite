@@ -74,13 +74,14 @@ const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x
 /* Range le résultat dans le profil, une seule fois par partie */
 function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner==i,vs={...pr.vs};
  G.p.forEach((o,k)=>{if(k==i||o.bot||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
- return{...avecXp(apres(pr,G,i),pr.px+b.xp),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
+ const d=pr.su?LEGS.filter(k=>pr.su.d.includes(k)||G.lg&&(G.lg[k]||[]).includes(i)&&!(G.ln||[]).includes(k)):[];
+ return{...avecXp(apres(pr,G,i),pr.px+b.xp),...(pr.su?{su:{...pr.su,d}}:{}),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
 /* ---------- Œuf surprise : une boîte de 6 œufs par jour, une pub vue jusqu'au bout pour en ouvrir un ----------
    su : f et l = fragments normaux et légendaires gagnés depuis toujours, n = œufs ouverts, s = œufs d'affilée sans légendaire,
-   o = objets achetés (clés d'objets.js), e = mini-jeux légendaires déjà essayés, b = [jour, œufs déjà ouverts ce jour-là, un bit par place].
+   o = objets achetés (clés d'objets.js), e = mini-jeux légendaires déjà essayés, d = ceux déjà sortis dans une partie depuis leur obtention, b = [jour, œufs déjà ouverts ce jour-là, un bit par place].
    Les compteurs ne font que monter et le solde se calcule : réunir deux copies ne peut donc pas rendre des fragments déjà dépensés. */
 const OEUF={boite:6,frag:.60,leg:.05,garanti:25,prix:3,xp:10}; // le reste des chances, 35 %, donne de l'XP
-const su0=()=>({f:0,l:0,n:0,s:0,o:[],e:[],b:['',0]});
+const su0=()=>({f:0,l:0,n:0,s:0,o:[],e:[],d:[],b:['',0]});
 const jourO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
 /* Œufs déjà ouverts aujourd'hui. Reculer la date du téléphone ne redonne pas de boîte. */
 const ouverts=(p,j=jourO())=>{const b=(p.su||su0()).b;return j>b[0]?0:b[1]};
@@ -95,9 +96,9 @@ function ouvrirOeuf(p,i,j=jourO(),h=Math.random()){if(!oeufLa(p,i,j))return null
  return{p:{...(g=='x'?avecXp(p,p.px+OEUF.xp):p),su:S},g}}
 /* Réunit les œufs de deux copies d'un profil */
 function unirSu(a,b){if(!a||!b)return a||b||su0();const h=a.n>=b.n?a:b,U=k=>[...new Set([...a[k],...b[k]])];
- return{f:Math.max(a.f,b.f),l:Math.max(a.l,b.l),n:h.n,s:a.n==b.n?Math.min(a.s,b.s):h.s,o:U('o'),e:U('e'),b:a.b[0]==b.b[0]?[a.b[0],a.b[1]|b.b[1]]:a.b[0]>b.b[0]?a.b:b.b}}
+ return{f:Math.max(a.f,b.f),l:Math.max(a.l,b.l),n:h.n,s:a.n==b.n?Math.min(a.s,b.s):h.s,o:U('o'),e:U('e'),d:U('d'),b:a.b[0]==b.b[0]?[a.b[0],a.b[1]|b.b[1]]:a.b[0]>b.b[0]?a.b:b.b}}
 function propreSu(x){const s=su0();if(!x||typeof x!='object')return s;for(const k of['f','l','n','s'])s[k]=N(x[k]);if(Array.isArray(x.o))s.o=[...new Set(x.o.filter(k=>typeof k=='string'&&/^[a-z]-[a-z]{2,12}$/.test(k)))].slice(0,150);
- if(Array.isArray(x.e))s.e=LEGS.filter(k=>x.e.includes(k));if(Array.isArray(x.b)&&/^\d{4}-\d\d-\d\d$/.test(x.b[0]))s.b=[x.b[0],N(x.b[1])&63];return s}
+ for(const k of['e','d'])if(Array.isArray(x[k]))s[k]=LEGS.filter(l=>x[k].includes(l));if(Array.isArray(x.b)&&/^\d{4}-\d\d-\d\d$/.test(x.b[0]))s.b=[x.b[0],N(x.b[1])&63];return s}
 /* Réunit deux copies d'un même profil (téléphone et mémoire partagée) */
 function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.px>=b.px)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
  const j=(a.ent[0]||'')>(b.ent[0]||'')?a.ent:(b.ent[0]||'')>(a.ent[0]||'')?b.ent:[a.ent[0],Math.max(a.ent[1],b.ent[1])];

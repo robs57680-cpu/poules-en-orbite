@@ -230,11 +230,11 @@ function handicap(d){if(d<=0)return null;const b={g:Math.min(60,d*8),bec:d>=3?1:
 /* ---------- Création ---------- */
 const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 /* premier : place de celui qui commence (première partie contre des bots) ; sinon, tirage au sort */
-function newGame({mode,len,sec,pf,dids,premier=-1,lg}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
+function newGame({mode,len,sec,pf,dids,premier=-1,lg,ln}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:posees0(F,N),dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f),...(len==BLITZ?{bz:1}:{})}};
  const G={v:15,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
- if(dids)G.dids=dids;if(lg&&Object.keys(lg).length)G.lg=lg;
+ if(dids)G.dids=dids;if(lg&&Object.keys(lg).length){G.lg=lg;if(ln&&ln.length)G.ln=ln}
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
 /* L'avatar choisi, s'il est débloqué. Un bot en tire un au hasard parmi ceux de son niveau. */
@@ -336,8 +336,8 @@ function frappe(G,k,c,pre,note=''){const p=me_(G),o=G.p[c],n=o.name;let t;
 /* ---------- Mini-jeux et duels ---------- */
 /* s.j : joueurs qui participent */
 function miniIntro(G){const L=legs(G),g=G.mb&&G.mb.length?G.mb:shuf([...MINIS,...L]);G.mb=g;
- /* Le premier mini-jeu de la partie est toujours un légendaire, si quelqu'un en a un */
- const k0=!G.lj&&L.length?pick(L):'';G.lj=1;if(k0){if(g.includes(k0))g.splice(g.indexOf(k0),1);g.push(k0)}const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j.find(i=>!G.p[i].bot)??j[0]})}
+ /* Un mini-jeu légendaire tout juste débloqué (G.ln) passe en premier ; ensuite, il est tiré au hasard comme les autres */
+ const k0=G.ln&&G.ln.shift();if(k0){if(g.includes(k0))g.splice(g.indexOf(k0),1);g.push(k0)}const k=g.pop(),j=ordreJeu(G);go(G,'mini',{ph:'intro',g:k,seed:rnd(1e9),j,sc:G.p.map(()=>null),ok:G.p.map(()=>false),who:j.find(i=>!G.p[i].bot)??j[0]})}
 const ordreJeu=G=>G.p.map((_,k)=>(G.first+k)%G.p.length).filter(i=>!G.p[i].out);
 const PRIMES=[1,.65,.5,.4,.35,.35];
 function miniFin(G){const s=G.scr;if(s.t=='dog')return defiFin(G);const g=prix(G),rang=i=>s.j.filter(k=>s.sc[k]>s.sc[i]).length,top=s.j.filter(i=>!rang(i));

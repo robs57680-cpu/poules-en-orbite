@@ -44,11 +44,13 @@ let RYTHME=1;
 const enPause=()=>!!(G&&G.mode=='solo'&&tutoOuvert());
 /* Ajoute le résultat aux profils connus de ce téléphone */
 function ranger(){G.p.forEach((p,i)=>{const a=P[p.id];if(!a)return;const b=appliquer(a,G,i,G.rec[i]);if(b!==a){P[p.id]=b;DB.ecrire(p.id)}});sauverP()}
-function lancer(mode,pf,dids){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,dids,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.px||0,lv:p.lv||niveau(p.px),bot:p.bot})),premier:mode=='solo'?pf.findIndex(p=>!p.bot&&!p.n):-1,lg:mode=='net'&&NET.vieux?null:legDe(pf)});change()}
+function lancer(mode,pf,dids){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,dids,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.px||0,lv:p.lv||niveau(p.px),bot:p.bot})),premier:mode=='solo'?pf.findIndex(p=>!p.bot&&!p.n):-1,lg:mode=='net'&&NET.vieux?null:legDe(pf),ln:mode=='net'&&NET.vieux?null:legNeufs(pf)});change()}
 function revanche(){const A=G.p.map((_,i)=>i).filter(i=>!G.p[i].out&&!separe().includes(i));if(A.length<2)return bulle('Personne d\'autre n\'est connecté pour la revanche.');lancer(G.mode,A.map(i=>G.p[i].bot?{...G.p[i],xp:0}:P[G.p[i].id]||{...profil(G.p[i].name),id:G.p[i].id}),G.dids&&A.map(i=>G.dids[i]))}
 
 /* Mini-jeux légendaires de la partie : chacun avec les places de ceux qui l'ont débloqué */
 const legDe=pf=>{const o={};for(const k of LEGS){const L=pf.map((p,i)=>i).filter(i=>!pf[i].bot&&aLeg(pf[i],k));if(L.length)o[k]=L}return o};
+/* Ceux qui ne sont encore jamais sortis dans une partie de leur propriétaire */
+const legNeufs=pf=>shuf(LEGS.filter(k=>pf.some(p=>!p.bot&&aLeg(p,k)&&!p.su.d.includes(k))));
 const legTxt=k=>MINI[k].leg?`<p class="legt">${ic('fragl')}<span>Mini-jeu légendaire${G.lg&&G.lg[k]?`, offert par ${noms(G.lg[k].filter(i=>G.p[i]))}`:''}</span></p>`:'';
 
 /* ---------- Peinture : on ne touche au document que si le contenu change ---------- */
