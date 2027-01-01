@@ -33,7 +33,7 @@ function netJeu(){let ch=false,vu=false,boite=true;for(const v of NET.voisins){i
  if(ch)change(boite);else if(vu)publier({ak:cfg.ak})}
 /* Côté invité : nouvel état de l'hôte */
 function netHote(v){cri(v.em,0);
- if(v.g&&v.g.v!==10){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
+ if(v.g&&v.g.v!==11){NET.refus='Les deux téléphones n\'ont pas la même version du jeu. Rechargez la page des deux côtés.';role=null;G=null;ecran='online';return}
  if(v.g&&!(v.g.dids||[]).includes(cfg.did)){NET.refus='Cette partie a commencé sans toi. Tu pourras rejoindre la prochaine.';role=null;G=null;ecran='online';maj();return render()}
  const av=file.length,vu=(v.ak&&v.ak[cfg.did])||0;file=file.filter(x=>x.n>vu);if(file.length!=av)publier({a:file});if(!v.g)return;const g=sain(v.g);if(!g||!g.scr||!Array.isArray(g.p)||g.p.length<2||g.p.length>JMAX)return;
  if(G&&G.gid==g.gid&&G.n==g.n&&JSON.stringify(G)==JSON.stringify(g))return;const nv=!G||G.gid!=g.gid;G=g;if(nv){sub=null;NET.refus=''}
@@ -52,7 +52,7 @@ function netDemarrer(){const c=window.claude;if(!c||!c.use){NET.etat='absent';re
     if(!s.metadata.fromCache&&!DB.lu&&cle(f)!=cle(r))dus.push(d.id)}
    if(!s.metadata.fromCache&&!DB.lu){DB.lu=true;for(const id in P)if(!la[id]||dus.includes(id))DB.ecrire(id)}
    if(ch){sauverP();if(!G)render()}},()=>{DB.db=null})}).catch(()=>{})}
-const cle=p=>JSON.stringify([p.xp,p.n,p.w,p.te,p.rec,p.ac,p.ent]);
+const cle=p=>JSON.stringify([p.px,p.n,p.w,p.te,p.rec,p.ac,p.ent]);
 /* Une seule écriture à la fois par profil */
 const DB={db:null,lu:false,occ:{},ecrire(id,del){if(!DB.db||!DB.lu)return;if(DB.occ[id]){DB.occ[id]=2;return}DB.occ[id]=1;
  DB.db.doc('profils/'+id).set(del?{id,del:true}:JSON.parse(JSON.stringify(P[id]))).catch(()=>{}).then(()=>{const re=DB.occ[id]==2;DB.occ[id]=0;if(re&&P[id])DB.ecrire(id)})}};

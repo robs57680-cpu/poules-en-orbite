@@ -93,21 +93,22 @@ const oeufsBoite=G=>2*G.p.length;
 /* On joue toujours dans le même ordre : graines de départ en plus pour chaque place d'écart avec le premier */
 const RETARD={2:[80,70,50,15],3:[30,30,30,25],4:[20,20,16,15],5:[14,14,14],6:[10,12,12]};
 /* Avatars : chacun donne un petit avantage. l = niveau requis ; les autres clés sont lues par fx().
+   b : valeurs propres au Blitz, où un bonus de départ pèse plus lourd et les autres ont peu de temps pour servir (p.bz).
    Ils sont réglés pour valoir à peu près la même chose (outils/avatars.js). */
 const AVATARS={
- cocotte:{n:'Cocotte',l:1,g:20,t:'Commence avec 20 graines de plus.'},
- maman:{n:'Maman poule',l:2,p:3,t:'Ses poules pondent 3 graines de plus à chaque tour.'},
- hibou:{n:'Hibou diplômé',l:4,q:2,t:'Chaque bonne réponse à ses questions rapporte 2 graines de plus.'},
- renardeau:{n:'Renardeau',l:6,c:.04,t:'Ses crasses coûtent 4 % de moins.'},
- castor:{n:'Castor bricoleur',l:8,f:.05,t:'Ses pièces de fusée coûtent 5 % de moins.'},
- canard:{n:'Canard fermier',l:10,h:.04,t:'Ses poules coûtent 4 % de moins.'},
- perroquet:{n:'Perroquet bavard',l:12,j:2,s:1,t:'Commence avec deux Coups de bec et une Tata Gisèle de plus.'},
- medor:{n:'Médor',l:14,d:1,t:'Commence avec un chien de garde.'},
- chat:{n:'Chat de gouttière',l:17,e:.1,t:'A 10 % de chances d\'esquiver chaque crasse, en plus de ses poules ninja.'},
- chipie:{n:'Pie chipie',l:20,v:.5,t:'Les questions chipées lui rapportent moitié plus.'},
- champion:{n:'Coq champion',l:23,m:.25,t:'Les mini-jeux et les duels lui rapportent un quart de plus.'},
+ cocotte:{n:'Cocotte',l:1,g:20,b:{g:8},t:'Commence avec 20 graines de plus (8 en Blitz).'},
+ maman:{n:'Maman poule',l:2,p:3,t:'Gagne 3 graines de plus à chaque tour, quel que soit le nombre de ses poules.'},
+ hibou:{n:'Hibou diplômé',l:4,q:2,b:{q:3},t:'Chaque bonne réponse à ses questions rapporte 2 graines de plus (3 en Blitz).'},
+ renardeau:{n:'Renardeau',l:6,c:.04,b:{c:.3},t:'Ses crasses coûtent 4 % de moins (30 % en Blitz).'},
+ castor:{n:'Castor bricoleur',l:8,f:.05,b:{f:.08},t:'Ses pièces de fusée coûtent 5 % de moins (8 % en Blitz).'},
+ canard:{n:'Canard fermier',l:10,h:.04,b:{h:.25},t:'Ses poules coûtent 4 % de moins (25 % en Blitz).'},
+ perroquet:{n:'Perroquet bavard',l:12,j:2,s:1,b:{j:1},t:'Commence avec deux Coups de bec (un seul en Blitz) et une Tata Gisèle de plus.'},
+ medor:{n:'Médor',l:14,d:1,b:{g:6},t:'Commence avec un chien de garde (et 6 graines de plus en Blitz).'},
+ chat:{n:'Chat de gouttière',l:17,e:.1,b:{e:.5},t:'A 10 % de chances d\'esquiver chaque crasse (50 % en Blitz), en plus de ses poules ninja.'},
+ chipie:{n:'Pie chipie',l:20,v:.5,b:{v:2},t:'Les questions chipées lui rapportent moitié plus (le triple en Blitz).'},
+ champion:{n:'Coq champion',l:23,m:.5,b:{m:1},t:'Les mini-jeux et les duels lui rapportent moitié plus (le double en Blitz).'},
  licorne:{n:'Poule licorne',l:27,k:.5,t:'Un quitte ou double raté ne lui coûte que la moitié de la mise.'}};
-const fx=(p,k)=>(AVATARS[p.at]&&AVATARS[p.at][k])||0;
+const fx=(p,k)=>{const a=AVATARS[p.at];return(a&&(p.bz&&a.b&&a.b[k]!=null?a.b[k]:a[k]))||0};
 const esquive=o=>o.hens.filter(x=>x=='ninja').length*NINJA+fx(o,'e');
 const questionsParTour=G=>format(G).q||(G.p.length>3?1:2);
 const EVENTS={
@@ -219,8 +220,8 @@ const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 /* premier : place de celui qui commence (première partie contre des bots) ; sinon, tirage au sort */
 function newGame({mode,len,sec,pf,dids,premier=-1}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=premier>=0?premier:rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:F.parts||0,dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
-  c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f)}};
- const G={v:10,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
+  c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f),...(len==BLITZ?{bz:1}:{})}};
+ const G={v:11,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
  if(dids)G.dids=dids;
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
@@ -414,12 +415,13 @@ function act(G,i,a,v){if(!Object.hasOwn(ACT,a)||!Number.isInteger(i)||!G.p[i]||G
 
 /* Partie sauvegardée par la première version du jeu */
 function convertir(S,ids){const st=S.stage;if(st=='end'||S.over)return null;
- const N=newGame({mode:'local',len:S.len,sec:S.sec,pf:S.p.map((p,i)=>({id:ids[i].id,name:p.name,lv:1,xp:ids[i].xp,eq:{}}))});
+ const N=newGame({mode:'local',len:S.len,sec:S.sec,pf:S.p.map((p,i)=>({id:ids[i].id,name:p.name,lv:1,xp:ids[i].px,eq:{}}))});
  const G={...N,round:S.round||1,first:S.first,cur:S.cur,ev:S.ev,evT:S.evT||'geo',deck:S.deck||[],done:S.done||0,ms:S.ms||0,qLeft:S.qLeft||0,cn:S.nasty?1:0,built:!!S.built,loto:!!S.loto,themes:S.themes};
  G.p=N.p.map((n,i)=>{const o=S.p[i];return{...n,...Object.fromEntries(['g','hens','parts','dent','dog','flip','fast','write','coq','cafe','streak','bec','swap','ok','tot'].map(k=>[k,o[k]??n[k]])),dog:o.dog?1:0,c:{...n.c,cr:o.cr||0}}});
  if(st=='hub'&&G.themes)go(G,'hub');else if(st=='event'&&G.ev)go(G,'ev');else if(st=='duel')duelIntro(G);else if(st=='duelok')event(G);else go(G,'turn');return G}
 /* Partie commencée avec une version précédente du jeu */
-function monter(G,did,gt){G=monter9(G,did,gt);if(!G||G.v!==9)return G;G.v=10;return G}
+function monter(G,did,gt){G=monter10(G,did,gt);if(!G||G.v!==10)return G;G.v=11;G.p.forEach(p=>{p.xp0=versNouveau(+p.xp0||0);if(G.len==BLITZ)p.bz=1});return G}
+function monter10(G,did,gt){G=monter9(G,did,gt);if(!G||G.v!==9)return G;G.v=10;return G}
 function monter9(G,did,gt){G=monter8(G,did,gt);if(!G||G.v!==8)return G;G.v=9;if(G.len==0)G.anc=1;return G}
 function monter8(G,did,gt){G=monter7(G,did,gt);if(!G||G.v!==7)return G;G.v=8;G.built=+!!G.built;G.p.forEach(p=>p.at='cocotte');const s=G.scr,f=s.t=='fin';delete G.lun;delete G.fr;
  // Concours, Grand Casse et duel final n'existent plus : le tour reprend normalement

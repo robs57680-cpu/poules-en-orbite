@@ -31,20 +31,20 @@ async def main():
   p=await page();await p.evaluate("""()=>{localStorage.clear();localStorage.setItem('poules-en-orbite-cfg',JSON.stringify({n:['Robin','Léa'],len:1,sec:30,son:true,face:true}));localStorage.setItem('poules-en-orbite',JSON.stringify({len:1,sec:30,round:4,first:0,cur:1,ev:'lune',evT:'geo',deck:['pizza'],p:[{name:'Robin',g:88,hens:['disco','rousse'],parts:2,bec:1,swap:0,ok:5,tot:8,cr:1,streak:1},{name:'Léa',g:40,hens:['ninja'],parts:1,dent:true,bec:0,swap:1,ok:4,tot:8,cr:0,streak:0}],ms:600000,over:false,stage:'hub',done:0,qLeft:1,themes:['geo','art','pop']}));window.onpagehide=null}""")
   await p.reload();await p.wait_for_timeout(300);S=lambda q,n:q.screenshot(path=f'outils/v{n}.png')
   await S(p,'01menu');await p.click('[data-a=reprendre]');await p.wait_for_timeout(200);print('migré',await p.evaluate("[G.scr.t,G.p.map(p=>[p.name,p.g,p.parts,p.hens.length]),G.round]"));await S(p,'02hub')
-  await p.click('[data-a=pause]');await p.click('[data-a=profil]');await S(p,'03profil');await p.evaluate("P[cfg.me].xp=4200;A.va('perso');A.onglet('d')");await S(p,'04perso');await p.click('[data-v=bonbon]');await p.click('[data-a=onglet][data-v=h]');await p.click('[data-v=viking]');await p.click('[data-a=onglet][data-v=f]');await p.click('[data-v=vache]');await p.wait_for_timeout(100);await S(p,'05perso2')
+  await p.click('[data-a=pause]');await p.click('[data-a=profil]');await S(p,'03profil');await p.evaluate("P[cfg.me].px=12000;A.va('perso');A.onglet('d')");await S(p,'04perso');await p.click('[data-v=bonbon]');await p.click('[data-a=onglet][data-v=h]');await p.click('[data-v=viking]');await p.click('[data-a=onglet][data-v=f]');await p.click('[data-v=vache]');await p.wait_for_timeout(100);await S(p,'05perso2')
   await p.evaluate("A.menu();A.va('local')");await S(p,'06local');await p.click('[data-a=golocal]');await S(p,'07vs')
   # parties locales
   for k in range(1):
    await p.evaluate(BOT.replace('SPD','12'))
    try:await p.wait_for_function("G&&G.scr.t=='fin'",timeout=150000)
    except Exception as e:print('BLOQUE',await p.evaluate("JSON.stringify([G.scr,G.q,G.d,sub,document.querySelector('#ov').innerText.slice(0,200)])"));break
-   await p.evaluate("clearInterval(__bot)");print('local fini',await p.evaluate("[G.round,G.rec.map(r=>r.xp),G.p.map(p=>niveau(P[p.id].xp)),Object.keys(__vu).length]"))
+   await p.evaluate("clearInterval(__bot)");print('local fini',await p.evaluate("[G.round,G.rec.map(r=>r.xp),G.p.map(p=>niveau(P[p.id].px)),Object.keys(__vu).length]"))
    if k==0:await p.wait_for_timeout(300);await S(p,'08fin')
    await p.click('[data-a=revanche]')
   print('ERR',errs[:6]);await p.close()
   # deux téléphones
   c1=c;h=await page(MOCK);await h.evaluate("localStorage.clear()");await h.reload();await h.wait_for_timeout(300)
-  await h.evaluate("P.robin1={...profil('Robin'),id:'robin1',xp:900,eq:{d:'plage',h:'paille'}};P.lea123={...profil('Léa'),id:'lea123'};cfg.me='robin1';cfg.did='hhh';sauverP();sauverC();A.online();NET.moi.did='hhh';publier({did:'hhh'})")
+  await h.evaluate("P.robin1={...profil('Robin'),id:'robin1',px:900,eq:{d:'plage',h:'paille'}};P.lea123={...profil('Léa'),id:'lea123'};cfg.me='robin1';cfg.did='hhh';sauverP();sauverC();A.online();NET.moi.did='hhh';publier({did:'hhh'})")
   g=await page(MOCK);await g.evaluate("cfg.me='lea123';cfg.did='ggg';NET.moi.did='ggg';publier({did:'ggg'});A.online()")
   await h.click('[data-a=creer]');await S(h,'10hote');await g.wait_for_timeout(500);await S(g,'11invite');await g.click('[data-a=rejoindre]');await h.wait_for_selector('[data-a=lancernet]:not([disabled])',timeout=5000);await h.click('[data-a=lancernet]');await g.wait_for_timeout(900)
   await S(g,'12vs');print('état',await h.evaluate("G&&G.scr.t"),await g.evaluate("G&&G.scr.t"))

@@ -1,8 +1,15 @@
 /* Progression : niveaux, XP, succès, records. Aucun affichage ici. */
 const NMAX=30;
-const xpNiv=l=>100+25*l;                       // XP pour passer du niveau l au suivant
-const seuil=l=>{let s=0;for(let i=1;i<l;i++)s+=xpNiv(i);return s};
-const niveau=xp=>{let l=1;while(l<NMAX&&xp>=seuil(l+1))l++;return l};
+const xpNiv=l=>l<5?100+25*l:200+150*(l-4);      // XP pour passer du niveau l au suivant : débuts rapides, puis de plus en plus long
+const seuil=(l,f=xpNiv)=>{let s=0;for(let i=1;i<l;i++)s+=f(i);return s};
+const niveau=(xp,f=xpNiv)=>{let l=1;while(l<NMAX&&xp>=seuil(l+1,f))l++;return l};
+/* Jusqu'à la version 14, chaque niveau demandait seulement 25 XP de plus. Un profil garde son niveau et sa position dans la barre.
+   L'XP d'aujourd'hui est dans px ; xp reste écrit à l'ancienne échelle, pour qu'un téléphone pas encore à jour lise le bon niveau.
+   Un profil sans px vient d'une ancienne version : il est converti. */
+const xpNiv14=l=>100+25*l;
+const echelle=(x,de,a)=>{const l=niveau(x,de),r=x-seuil(l,de);return seuil(l,a)+(l<NMAX?Math.floor(r*a(l)/de(l)):r)};
+const versNouveau=x=>echelle(x,xpNiv14,xpNiv),versAncien=x=>echelle(x,xpNiv,xpNiv14);
+const avecXp=(p,px)=>({...p,px,xp:versAncien(px)});
 const TITRES=[[1,'Poussin mouillé'],[3,'Gratte-terre'],[5,'Picoreur confirmé'],[7,'Chef de perchoir'],[10,'Coq de village'],[13,'Ingénieur en fientes'],[16,'Pilote d\'essai'],[19,'Commandant de basse-cour'],[22,'Légende du nid'],[26,'Amiral de la flotte à plumes'],[30,'Empereur de la Lune en fromage']];
 const titre=l=>TITRES.filter(t=>t[0]<=l).pop()[1];
 /* Succès : [nom, texte (% = objectif), compteur du profil, paliers bronze, argent et or]. Tout se cumule de partie en partie. */
@@ -38,7 +45,7 @@ const succesTxt=(k,n)=>SUCCES[k][1].replace(/# |%(?= [^d])|%$/,m=>m=='# '?SUCCES
 /* Un palier obtenu se note « nom-0 », « nom-1 » ou « nom-2 » */
 const palier=(p,k)=>[0,1,2].filter(n=>p.ac.includes(k+'-'+n)).length;
 const nbSucces=p=>Object.keys(SUCCES).reduce((s,k)=>s+palier(p,k),0),NBS=Object.keys(SUCCES).length*3;
-const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0],cu:cumul0()});
+const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,px:0,eq:{},te:0,n:0,w:0,th:{},rec:{},ac:[],vs:{},dg:[],ent:['',0],cu:cumul0()});
 
 /* Ce que rapporte chaque action, en XP */
 const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,espece:3,plume:5,boite:1,vol:4,dbl:5,mini:8,duel:8,chien:5,mission:15};
@@ -67,15 +74,15 @@ const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x
 /* Range le résultat dans le profil, une seule fois par partie */
 function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner==i,vs={...pr.vs};
  G.p.forEach((o,k)=>{if(k==i||o.bot||!(w||G.winner==k))return;const v=vs[o.id]||[0,0];vs[o.id]=[v[0]+(w?1:0),v[1]+(w?0:1)]});
- return{...apres(pr,G,i),xp:pr.xp+b.xp,ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
+ return{...avecXp(apres(pr,G,i),pr.px+b.xp),ac:[...new Set([...pr.ac,...b.ac])],vs,dg:[...pr.dg,G.gid].slice(-12)}}
 /* Réunit deux copies d'un même profil (téléphone et mémoire partagée) */
-function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.xp>=b.xp)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
+function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.n&&a.px>=b.px)?[a,b]:[b,a],e=a.te>=b.te?a:b,rec={...l.rec};for(const k in h.rec)rec[k]=Math.max(h.rec[k],rec[k]||0);
  const j=(a.ent[0]||'')>(b.ent[0]||'')?a.ent:(b.ent[0]||'')>(a.ent[0]||'')?b.ent:[a.ent[0],Math.max(a.ent[1],b.ent[1])];
  const cu=cumul0();for(const k of CUMUL)cu[k]=Math.max(a.cu[k],b.cu[k]);
- return{...h,cu,name:e.name,eq:e.eq,te:e.te,xp:Math.max(a.xp,b.xp),rec,ac:[...new Set([...h.ac,...l.ac])],ent:j}}
+ return{...avecXp(h,Math.max(a.px,b.px)),cu,name:e.name,eq:e.eq,te:e.te,rec,ac:[...new Set([...h.ac,...l.ac])],ent:j}}
 /* Un profil venu d'ailleurs est vérifié champ par champ */
 const N=x=>Number.isFinite(+x)?Math.max(0,Math.floor(+x)):0,net=s=>String(s??'').replace(/[<>"&]/g,'').slice(0,40);
-function propre(x){if(!x||typeof x!='object')return null;const p=profil(net(x.name).slice(0,12)||'Poule');p.id=/^[a-z0-9]{4,12}$/.test(x.id)?x.id:p.id;p.xp=N(x.xp);p.n=N(x.n);p.w=N(x.w);p.te=N(x.te);
+function propre(x){if(!x||typeof x!='object')return null;const p=profil(net(x.name).slice(0,12)||'Poule');p.id=/^[a-z0-9]{4,12}$/.test(x.id)?x.id:p.id;p.px=x.px==null?versNouveau(N(x.xp)):N(x.px);p.xp=versAncien(p.px);p.n=N(x.n);p.w=N(x.w);p.te=N(x.te);
  for(const k of['a','d','r','h','f'])if(x.eq&&typeof x.eq[k]=='string')p.eq[k]=net(x.eq[k]);
  for(const t in THEMES)if(Array.isArray(x.th?.[t]))p.th[t]=[N(x.th[t][0]),N(x.th[t][1])];
  for(const k of MINIS)if(x.rec?.[k])p.rec[k]=N(x.rec[k]);

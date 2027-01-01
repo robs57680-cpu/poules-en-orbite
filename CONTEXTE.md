@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 14.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 15.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (10) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (11) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -39,7 +39,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Prix de la victoire (`prixV`) : places du poulailler × `PRIXV`, et toujours plus qu'une poule aux œufs d'or achetée en dernier. Un seul renard peut viser un poulailler complet entre deux tours de son propriétaire (`p.jr`) ; les pies ne sont pas limitées
 - Poulailler plein sans toutes les espèces : une espèce manquante remplace une poule en double (`accueille`)
 - `MONTAGES` : un ou deux montages par tour selon les joueurs et la durée ; la surcote des poules commence après autant d'achats
-- Avatars (v11, `AVATARS` et `fx` dans `engine.js`, dessins `AVD` dans `art.js`) : douze, débloqués du niveau 1 au niveau 27, un seul actif (`p.at`, choisi dans `eq.a`), chacun avec un bonus léger. Les bots en tirent un de leur niveau
+- Avatars (v11, `AVATARS` et `fx` dans `engine.js`, dessins `AVD` dans `art.js`) : douze, débloqués du niveau 1 au niveau 27, un seul actif (`p.at`, choisi dans `eq.a`), chacun avec un bonus léger. En Blitz, la clé `b` remplace certaines valeurs (`p.bz`), car un bonus de départ y pèse trop lourd et les autres trop peu. Les bots en tirent un de leur niveau
 - Le Parrain : chaque type de crasse réussi donne une plume, une seule fois (`p.pl`). Avec `PLUMES` plumes, la partie est gagnée. Crasse bloquée par un chien : une plume en moins. Esquive ninja : ni gagnée ni perdue. Crasse collective : une seule plume
 - Nombre de crasses libre par tour, +25 % à chaque crasse du même tour (`RAFALE`, compteur `G.cn`). Les crasses qui rapporteraient une nouvelle plume coûtent plus cher à chaque plume déjà prise (`MEFIANCE`, levier d'équilibre)
 - Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`), sauf si deux montages par tour sont permis : la hausse part alors de la 3e
@@ -57,6 +57,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Question à chiper ou réponse à juger : l'écran ne réagit pas pendant 2 secondes (`PAUSE`, `fige`), pour éviter les clics perdus pendant la récolte
 - Missions et colis qui orientent vers l'une des trois victoires
 - XP selon les actions ; contre des bots seulement, × 0,4 / 0,7 / 1
+- **Niveaux (v15)**, étalés à la demande de Robin : 125 à 200 XP par niveau jusqu'au 5, puis 150 de plus à chaque niveau (`xpNiv`). L'XP du profil est dans `px` ; `xp` garde l'équivalent à l'ancienne échelle pour les téléphones pas à jour, et un profil sans `px` est converti (`propre`, `avecXp`). Personne n'a perdu de niveau. Ne jamais modifier `px` sans passer par `avecXp`
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
 
 ## Équilibre mesuré
@@ -66,7 +67,9 @@ Version 11, trois voies mélangées au hasard, bots moyens et difficiles mêlés
 
 Durées : estimées par `coop.js` (15 s par question, 20 s par tour, etc.), pas mesurées sur de vraies parties. Un joueur qui ne suit aucune voie met plus longtemps (`node outils/bal.js duree`).
 
-Avatars : entre 52 et 55 % de victoires contre un adversaire sans avatar (équité : 50 %), 8000 parties chacun.
+Avatars (v15, `outils/avatars.js`, à deux et à trois, environ 4000 parties par case, marge de 1 à 2 points) : de 50 à 55 % contre un adversaire sans avatar, Blitz compris. Avant la v15, Cocotte montait à 58 % en Blitz et la plupart des autres n'y servaient à rien. Castor et Canard se comparent à leur voie : la fusée seule gagne déjà 56 % en Express à deux, le poulailler 46 %.
+
+Niveaux (v15, `outils/niveaux.js`), en parties Normales à deux : niveau 5 en 3 parties, 8 en 8, 10 en 14, 14 en 33, 20 en 80, 27 en 168, 30 en 214. Avant : 3, 5, 8, 13, 25, 42, 51. Un Blitz rapporte moitié moins d'XP.
 
 Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent que le dernier, malgré `RETARD`.
 
@@ -86,7 +89,8 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/trois.js 2 1 1 250` : mesure seule des victoires, de la durée et de l'avantage de place (joueurs, durée 0 à 3, niveau des bots, parties)
 - `python3 outils/formats.py` : les quatre formats dans un navigateur, avec le chrono et le duel final du Blitz
 - `python3 outils/tuto.py` : tutos à deux téléphones et sur un téléphone partagé. Les autres tests les coupent avec `window.SANS_TUTO`
-- `node outils/avatars.js hibou 8000` : valeur d'un avatar ; `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour
+- `node outils/avatars.js hibou 4000` : valeur d'un avatar par format ; `node outils/niveaux.js 8 250 1` : parties par niveau ; `node outils/conversion.js` : conversion des anciens profils
+- `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour
 - `node outils/bal.js out` : départs de joueurs en cours de partie
 - `node outils/suc.js` : rythme des succès ; `node outils/botsim.js` : force des bots
 - Les fichiers `.py` jouent des parties complètes dans un navigateur (Playwright). La variable `CHROME` donne le navigateur à utiliser. Ils attendent une copie du jeu dans `/home/claude/poules/`, avec `index-artefact.html` renommé en `index.html`. `net4.py` demande en plus `srv.js` et le paquet npm `firebase-server` (avec `firebase` bloqué en 7.24.0)

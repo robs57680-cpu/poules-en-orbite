@@ -6,7 +6,7 @@ async def main():
  async with async_playwright() as pw:
   b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();await p.add_init_script('window.SANS_TUTO=1');errs=[];p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
   await p.goto('file:///home/claude/poules/index.html');S=lambda n:p.screenshot(path=f'outils/n{n}.png')
-  await p.evaluate("cfg.son=false;for(const [n,x] of [['Robin',900],['Léa',0],['Hugo',300],['Inès',0],['Maxence',2500],['Zoé',100]]){const q=profil(n);q.xp=x;P[q.id]=q;cfg.loc.push(q.id)}cfg.me=cfg.loc[0];sauverP();window.__L=[...cfg.loc];cfg.loc=__L.slice(0,3);A.va('local')");await S('01')
+  await p.evaluate("cfg.son=false;for(const [n,x] of [['Robin',900],['Léa',0],['Hugo',300],['Inès',0],['Maxence',2500],['Zoé',100]]){const q=profil(n);q.px=x;P[q.id]=q;cfg.loc.push(q.id)}cfg.me=cfg.loc[0];sauverP();window.__L=[...cfg.loc];cfg.loc=__L.slice(0,3);A.va('local')");await S('01')
   for n in (2,3,4):
    await p.evaluate(f"G=null;role=null;cfg.len=0;cfg.loc=__L.slice(0,{n});A.va('local')")
    if n==4:await S('02')
