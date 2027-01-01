@@ -23,7 +23,7 @@ function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({i
   if(p.parts<5&&!p.dent&&!G.built&&p.g>=partCost(G)){A(i,'build');continue}
   if(G.round<=(N>3?5:7)&&p.hens.length<6&&(G.ach||0)<2&&Math.random()<.7){const h=['doree','disco','savante','banquiere','ninja','rousse'].find(h=>p.g>=henCost(G,h)+5);if(h){A(i,'hen',h);continue}}
   if(!p.dog&&p.g>70&&Math.random()<.2){A(i,'bonus','chien');continue}
-  if(!G.nasty&&G.ev!='gentil'&&Math.random()<.35){const t=pick(R.actifs(G).filter(x=>x!=i)),h=Object.keys(CRASSES).filter(h=>p.g>=crCost(G,h)&&!crNon(G,h,t));if(h.length){A(i,'cr',{k:pick(h),c:t});continue}}
+  if(G.ev!='gentil'&&Math.random()<.5){const t=pick(R.actifs(G).filter(x=>x!=i)),h=Object.keys(CRASSES).filter(h=>p.g>=crCost(G,h)&&!crNon(G,h,t));if(h.length){A(i,'cr',{k:pick(h),c:t});continue}}
   A(i,'fin')}
  return{pos:(G.winner-first+N)%N,r:G.round,...c,w:G.winner,min:(c.q*15+c.m*(mode=='local'?26:20)+G.round*N*(N>3?20:22)+c.scr*5)/60,md:G.p.map(p=>p.md.length)}}
 const med=a=>a.sort((x,y)=>x-y)[a.length>>1];let OUT=0;
