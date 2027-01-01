@@ -1,6 +1,6 @@
 /* Récolte des œufs pendant le tour des autres. Tout se passe sur ce téléphone ;
-   seule une boîte complète est annoncée au moteur (action « boite »), qui verse 1, 2, 4, 8 puis 16 graines. */
-const PONTE={rousse:9,savante:11,ninja:10,voyante:11,banquiere:12,disco:8,doree:14}; // secondes entre deux œufs
+   seule une boîte complète est annoncée au moteur (action « boite »), qui verse 1, 2, 4, 8, 16 puis 32 graines. */
+const PONTE={rousse:11,savante:14,ninja:12,voyante:14,banquiere:15,disco:10,doree:17}; // secondes entre deux œufs
 const PERIME=.22;                                                                   // part d'œufs périmés
 const OE={gid:'',nids:[],main:null,boite:0,eau:0,mot:'',motT:0};
 const FACHE=10000; // une poule dont on jette un œuf frais boude dix secondes
@@ -24,7 +24,7 @@ function oeufsPeint(){const z=$('#oeufs');if(!z||!G)return;const p=G.p[moi()];if
  peint('oeA',`<b class="f">Récolte des œufs</b><span class="bts" role="img" aria-label="${bt} boîtes sur ${BOITES}">${Array.from({length:BOITES},(_,k)=>`<i class="${k<bt?'on':k==bt?'cur':''}">${2**k}</i>`).join('')}</span>`);
  peint('oeB',plein?'':`<div class="nids n${n>8?6:n>4||n==4?4:3}">${OE.nids.map((x,k)=>`<button data-o="nid" data-k="${k}" class="${x.f>t?'grr':''}" ${x.o&&!m?'':'disabled'} aria-label="${x.o?'Ramasser un œuf':x.f>t?'Poule en colère':'Nid vide'}">${x.o?coquille(x.o):`<span class="po">${henI(x.h)}</span>`}${x.f>t?`<b>Grrr ${Math.ceil((x.f-t)/1000)} s</b>`:''}<u style="width:${x.o?100:Math.max(0,Math.min(100,Math.round((1-(x.t-t)/x.d)*20)*5))}%"></u></button>`).join('')}</div>`);
  peint('oeC',plein?'':`<div class="mainoe ${OE.eau?'eau':''} ${OE.eau==1&&m?m.p?'flotte':'coule':''}"><div class="verre">${m?coquille(m,1):'<small>Touche un œuf</small>'}</div><div class="acts"><button data-o="boite" ${m&&!att?'':'disabled'}><b>Boîte ${OE.boite}/${oeufsBoite(G)}</b></button><button data-o="eau" ${m&&!OE.eau?'':'disabled'}><b>Eau</b></button><button data-o="jeter" ${m&&!att?'':'disabled'}><b>Poubelle</b></button></div></div>`);
- peint('oeD',OE.motT>t?OE.mot:plein?'Cinq boîtes : le crémier est débordé. Suite après ton tour.':'Taches verdâtres ou fêlure : périmé. Un doute ? Dans l\'eau, il flotte.')}
+ peint('oeD',OE.motT>t?OE.mot:plein?'Six boîtes : le crémier est débordé. Suite après ton tour.':'Taches verdâtres ou fêlure : périmé. Un doute ? Dans l\'eau, il flotte.')}
 /* La pondeuse se fâche ; si le renard l'a emportée entre-temps, une autre prend sa défense */
 function colere(){const n=OE.nids.includes(OE.src)?OE.src:pick(OE.nids);if(!n)return;const t=Date.now();n.t+=t+FACHE-Math.max(t,n.f||0);n.f=t+FACHE}
 function oeufsTap(a,k){const p=G&&G.p[moi()];if(!p||!$('#oeufs'))return;const m=OE.main;

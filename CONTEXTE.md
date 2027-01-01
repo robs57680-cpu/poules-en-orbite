@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 15.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 16.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (11) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (12) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -24,9 +24,9 @@ JavaScript simple, sans compilation ; les scripts partagent des variables global
 Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres envoient des actions numérotées. Pour les duels, chaque téléphone mesure son propre temps. Dans l'artefact, l'état doit rester sous 4 Ko (3 joueurs à distance au maximum) ; sur le site, 6.
 
 ## Règles voulues par Robin
-- 6 réponses par question ; difficulté au choix ; durées voulues : Blitz 10 minutes, Express 20, Normale 30, Longue 40 (annoncé : Blitz 10 à 13 selon les joueurs, Express 25 à cinq et 28 à six)
+- 6 réponses par question ; difficulté au choix ; durées voulues : Blitz 10 minutes, Express 20, Normale 30, Longue 40 (annoncé : Blitz 12 à 15 selon les joueurs depuis la v16, Express 25 à cinq et 28 à six)
 - **Quatre formats (v12, `FORMATS` dans `engine.js`)**, lus par `format(G)`. Indices : 0 Express, 1 Normale, 2 Longue, 3 Blitz. Blitz : fusée seulement, 3 poules, 4 crasses. Express : fusée et poulailler, 5 poules, 7 crasses. Normale et Longue : tout. Demandé par Robin : victoires par format, moins de types dans les formats courts. Choisi par Claude, à confirmer : la liste exacte des poules et des crasses
-- **Blitz** : 2 à 4 joueurs, 1 question par tour, un seul mini-jeu (manche 3), pas de duel ordinaire. Limite de manches : 6 à deux, 5 à trois ou quatre (Robin, v13). 2 pièces déjà posées au départ : choix de Claude, pour tenir la durée. Chrono de 40 s par tour, arrêté pendant les questions (`chrono` dans `ui.js`, action `temps`, mesuré sur le téléphone de celui qui joue)
+- **Blitz** : 2 à 4 joueurs, 2 questions par tour (Robin, v16 : une seule ralentissait la progression), un seul mini-jeu (manche 3), pas de duel ordinaire. Limite de manches : 6 à deux, 5 à trois ou quatre (Robin, v13). 2 pièces déjà posées au départ : choix de Claude, pour tenir la durée. Chrono de 40 s par tour, arrêté pendant les questions (`chrono` dans `ui.js`, action `temps`, mesuré sur le téléphone de celui qui joue)
 - **Fin du Blitz** (`limite`, `rangBlitz`), règle de Robin : à deux, pas de duel, le plus avancé gagne : pièces de fusée, puis valeur des poules, puis graines. La valeur des poules est leur prix de base, le même pour tous. À trois ou quatre : duel final entre les deux premiers (`G.fd`)
 - Les deux questions du tour s'enchaînent sur le même thème (Robin, v13) : après la première, on choisit seulement le niveau de la suivante (action `encore`, `enchaine`, `G.tq`). Repasser par le poulailler reste possible, avec de nouveaux thèmes
 - Même téléphone : 4 joueurs au plus (`MEME`), pas de récolte, mini-jeux chacun son tour avec scores secrets jusqu'à la fin
@@ -38,16 +38,17 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - **Trois victoires équilibrées entre elles** : la fusée (5 pièces puis décollage), le poulailler (rempli avec toutes les espèces du format, puis victoire achetée d'un coup, action `victoire`), le Parrain (toutes les plumes). **La première arrête la partie tout de suite** (`gagne`) : plus de dernière chance pour les suivants, ni question du jury, ni duel du Grand Casse, ni duel final. Les autres sont classés selon leur objectif le plus avancé (`avances`, `classement`)
 - Prix de la victoire (`prixV`) : places du poulailler × `PRIXV`, et toujours plus qu'une poule aux œufs d'or achetée en dernier. Un seul renard peut viser un poulailler complet entre deux tours de son propriétaire (`p.jr`) ; les pies ne sont pas limitées
 - Poulailler plein sans toutes les espèces : une espèce manquante remplace une poule en double (`accueille`)
-- `MONTAGES` : un ou deux montages par tour selon les joueurs et la durée ; la surcote des poules commence après autant d'achats
+- **Fusée (v16, Robin)**, dans tous les formats : autant de montages qu'on veut par tour. Chaque essai, réussi ou non, double le prix du suivant jusqu'à la fin du tour (`DOUBLE`, compteur `G.built`). Raté, il coûte la moitié du prix (`PERTE`). Choix de Claude, à confirmer : la réparation d'un boulon suit la même règle et compte comme un essai ; le décollage reste gratuit, une seule fois par tour (`G.lt`), même juste après la dernière pièce ; « Équipe de nuit » annule une fois le doublement
+- `ACHATS` : une ou deux poules par tour avant la surcote, selon les joueurs et la durée
 - Avatars (v11, `AVATARS` et `fx` dans `engine.js`, dessins `AVD` dans `art.js`) : douze, débloqués du niveau 1 au niveau 27, un seul actif (`p.at`, choisi dans `eq.a`), chacun avec un bonus léger. En Blitz, la clé `b` remplace certaines valeurs (`p.bz`), car un bonus de départ y pèse trop lourd et les autres trop peu. Les bots en tirent un de leur niveau
 - Le Parrain : chaque type de crasse réussi donne une plume, une seule fois (`p.pl`). Avec `PLUMES` plumes, la partie est gagnée. Crasse bloquée par un chien : une plume en moins. Esquive ninja : ni gagnée ni perdue. Crasse collective : une seule plume
 - Nombre de crasses libre par tour, +25 % à chaque crasse du même tour (`RAFALE`, compteur `G.cn`). Les crasses qui rapporteraient une nouvelle plume coûtent plus cher à chaque plume déjà prise (`MEFIANCE`, levier d'équilibre)
-- Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`), sauf si deux montages par tour sont permis : la hausse part alors de la 3e
+- Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`), sauf si `ACHATS` vaut 2 : la hausse part alors de la 3e
 - Au-delà de 100 graines (`SECRET`), de 2 pièces de fusée, de la moitié du poulailler ou de la moitié des plumes, l'avancée est cachée aux autres. Seul un poulailler complet est annoncé
-- Pendant le tour de l'autre : récolte des œufs, à la place de l'écran de question. 4 œufs par boîte à deux, puis 6, 8, 10 et 12 à six joueurs, 1-2-4-8-16 graines, 5 boîtes au maximum, œufs périmés à repérer. Œuf frais jeté : la poule boude 10 secondes
+- Pendant le tour de l'autre : récolte des œufs, à la place de l'écran de question. six boîtes au maximum (`BOITES`), 1-2-4-8-16-32 graines, œufs périmés à repérer. Taille des boîtes (`oeufsBoite`) : 4 œufs par adversaire quand on répond à deux questions par tour, 3 sinon, soit 4, 8, 9, 12 et 15 de deux à six joueurs, et 12 en Blitz à quatre. Ponte ralentie d'environ 25 % en v16 (`PONTE`). Œuf frais jeté : la poule boude 10 secondes
 - Question ratée : l'adversaire la reçoit avec ses six réponses, sans savoir laquelle a été cliquée
 - Crasse « écrire la réponse » : en cas de faute, c'est l'adversaire qui juge
-- Boulon dévissé : réparation difficile (question, 40 graines, montage du tour perdu)
+- Boulon dévissé : réparation difficile (question, 40 graines, la pièce suivante du tour coûte le double)
 - Chien de garde : l'auteur de la crasse et la victime jouent le même défi éclair ; la crasse passe si l'auteur fait strictement mieux. Plusieurs chiens possibles (`p.dog` est un nombre), un seul sert par crasse, le prix double par chien déjà possédé
 - Jean-Renard : une poule au hasard chez tous les adversaires. Maître Goupil (`goupil`, 110) : victime choisie, 50 % de chances de prendre la plus chère
 - Crasses collectives à partir de 3 joueurs (`z:'t'`), 75 % du prix simple par adversaire ; les chiens n'y peuvent rien, la ninja esquive
@@ -61,6 +62,10 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
 
 ## Équilibre mesuré
+**Version 16** (prix de la fusée, des poules et méfiance tous recalculés par `regler.js`, bots moyens et difficiles mêlés, 1500 parties par case) : chaque victoire gagne de 31 à 35 % du temps en Normale et Longue, de 48 à 52 % en Express, de 2 à 6 joueurs. Durées : 10 % sous la durée annoncée. Blitz, bots moyens puis difficiles : 14 et 10 minutes à deux, 16 et 11 à trois, 19 et 13 à quatre. Avatars remesurés à deux, pour tous en Blitz et pour quatre d'entre eux ailleurs : de 50 à 55 %. Point faible : en Blitz entre bots difficiles, le premier de la manche garde un avantage net (environ 60 % à deux), car la partie ne dure que 3 manches.
+
+Versions précédentes, pour mémoire :
+
 Version 13, bots moyens puis difficiles, 500 parties par case. Blitz : 11 et 9 minutes à deux, 12 et 10 à trois, 14 et 12 à quatre ; les bots décollent presque toujours avant la limite de manches (elle décide 3 % des parties à deux, aucune au-delà). Version 12, non remesuré en détail depuis. Express : 17 à 23 minutes de deux à quatre ; la fusée gagne 50 à 61 % entre bots moyens, 44 à 62 % entre bots difficiles (équité : 50 %). Normale et Longue : règles inchangées.
 
 Version 11, trois voies mélangées au hasard, bots moyens et difficiles mêlés, 1500 parties par case : chaque voie gagne de 30 à 36 % du temps (équité : 33 %), pour toutes les durées et de 2 à 6 joueurs. Entre bots moyens seulement, à deux et à trois : de 22 à 42 %, le plus bas étant le Parrain en Express à trois. Parties estimées à 20, 29 et 40 minutes à deux, 22, 31 et 39 à trois ; bots difficiles : environ 6 minutes de moins
@@ -98,4 +103,5 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 ## Pas encore vérifié
 - Les réponses des 1393 dernières questions n'ont pas été relues une par une
 - Le jeu a été testé sur des téléphones simulés ; les retours de vraies parties priment sur les chiffres
-- Questions posées à Robin, sans réponse pour l'instant : la limite de 5 boîtes d'œufs entre deux de ses tours à 3 joueurs ou plus, et la difficulté à repérer les œufs périmés
+- La taille des boîtes d'œufs et la vitesse de ponte sont estimées, pas mesurées sur de vraies parties
+- Questions posées à Robin, sans réponse pour l'instant : la difficulté à repérer les œufs périmés

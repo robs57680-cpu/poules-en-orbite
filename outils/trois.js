@@ -5,6 +5,7 @@ const {partie,R}=require('./coop.js');const [N,len,lv,K]=process.argv.slice(2).m
 if(process.env.PL)R.PLUMES[N][len]=+process.env.PL;if(process.env.MEF)R.MEFIANCE[N][len]=+process.env.MEF;
 for(const [e,t] of[['RET','RETARD'],['PX','PRIXF'],['CX','COUT']])if(process.env[e])R[t][N][len]=+process.env[e];
 if(process.env.MAX)R.FORMATS[3].max[N]=+process.env.MAX;
+if(process.env.INS)R.INSISTE.fill(+process.env.INS);
 const g={},n={},via={};let r=0,mn=0;const T=[],pos=Array(N).fill(0);W.forEach(w=>g[w]=n[w]=0);
 for(let i=0;i<K;i++){let b;do b=Array.from({length:N},()=>W[Math.random()*3|0]);while(W.length>1&&new Set(b).size<2);
  const G=partie(Array(N).fill(lv),len,b);b.forEach(w=>n[w]++);g[b[G.winner]]++;via[G.via]=(via[G.via]||0)+1;r+=G.round;mn+=G.min;T.push(G.min);pos[G.p[G.winner].pos]++}T.sort((a,b)=>a-b);

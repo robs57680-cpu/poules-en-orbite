@@ -1,7 +1,7 @@
 /* Base des simulations : une partie complète entre bots, avec les réglages du jeu (R). */
 const fs=require('fs');globalThis.window=globalThis;eval(fs.readFileSync('questions.js','utf8'));
 const src=['engine.js','bots.js','progres.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
-const R=new Function(src+';return{niveau,seuil,newGame,act,owner,botsPlan,profilBot,bilan,profil,BOTS,SUCCES,appliquer,propre,PLUMES,MEFIANCE,PLACES,HAUSSE,COUT,PRIXF,MONTAGES,DUREE,RETARD,AVATARS,prixV,classement,places,FORMATS,BLITZ,BLITZMAX}')();
+const R=new Function(src+';return{niveau,seuil,newGame,act,owner,botsPlan,profilBot,bilan,profil,BOTS,SUCCES,appliquer,propre,PLUMES,MEFIANCE,PLACES,HAUSSE,COUT,PRIXF,ACHATS,DUREE,RETARD,AVATARS,prixV,classement,places,FORMATS,BLITZ,BLITZMAX,INSISTE,BOITEBOT,pick}')();
 R.AVATARS.neutre={l:1}; // avatar sans effet, pour comparer
 /* Secondes qu'aurait pris chaque action entre humains ; G.min donne la durée estimée de la partie, hors duels et mini-jeux joués à plusieurs en même temps */
 const SEC={ask:15,encore:13,double:15,build:15,repare:15,launch:5,rep:5,fin:20,ok:5,cadeau:8,cr:3,hen:3,bonus:3};
