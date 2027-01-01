@@ -49,7 +49,7 @@ const TOUT={vic:['fusee','poules','filou'],hens:Object.keys(POULES),cr:Object.ke
 const FORMATS=[
  {...TOUT,n:'Express',vic:['fusee','poules'],hens:['rousse','savante','ninja','disco','doree'],cr:['renard','pie','dindon','envers','coq','blaireau','cle']},
  {...TOUT,n:'Normale'},{...TOUT,n:'Longue'},
- {n:'Blitz',vic:['fusee'],hens:['rousse','savante','disco'],cr:['pie','dindon','envers','coq'],q:1,parts:2,max:{2:4,3:3,4:3},tour:40,duel:()=>false,mini:r=>r==3}];
+ {n:'Blitz',vic:['fusee'],hens:['rousse','savante','disco'],cr:['pie','dindon','envers','coq'],q:1,parts:2,max:{2:6,3:5,4:5},tour:40,duel:()=>false,mini:r=>r==3}];
 /* anc : partie Express commencée avant la version 12, terminée avec toutes les règles */
 const format=G=>G.anc?TOUT:FORMATS[G.len],gagnable=(G,w)=>format(G).vic.includes(w),manches=G=>format(G).max?format(G).max[G.p.length]:0;
 const COLLECTIF=.75; // une crasse collective coûte les trois quarts du prix simple, par adversaire
@@ -219,7 +219,7 @@ const actifs=G=>G.p.map((_,i)=>i).filter(i=>!G.p[i].out);
 function newGame({mode,len,sec,pf,dids}){const N=pf.length;if(!FORMATS[len]||(len==BLITZ&&N>BLITZMAX))len=0;const F=FORMATS[len],first=rnd(N),oe=mode=='net'||pf.filter(f=>!f.bot).length<2;
  const J=(f,i)=>{const pos=(i-first+N)%N;return{id:f.id,name:f.name,eq:f.eq||{},lv:f.lv,xp0:f.xp,g:20+pos*RETARD[N][len],av:pos*RETARD[N][len],pos,hens:['rousse'],parts:F.parts||0,dent:false,dog:0,flip:false,fast:false,write:false,coq:false,cafe:false,streak:0,bec:1,swap:1,ok:0,tot:0,
   c:{coq:0,serie:0,vol:0,mini:0,duel:0,cr:0,dbl:0,maxg:0,chien:0,bo:0,n:[0,0,0]},th:{},...(f.bot?{bot:f.bot}:{}),bt:0,...distribue(oe,F),md:[],bo:'',mal:0,pl:[],at:avatar(f)}};
- const G={v:9,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
+ const G={v:10,oe,gid:Math.random().toString(36).slice(2,9),mode,len,sec,round:0,first,cur:first,ev:null,evT:null,deck:[],p:pf.map(J),winner:null,vol:rnd(N),done:0,n:1,qLeft:0,scr:{t:'vs'},ms:0};
  if(dids)G.dids=dids;
  G.p.forEach((p,i)=>{p.g+=fx(p,'g');p.dog+=fx(p,'d');p.bec+=fx(p,'j');p.swap+=fx(p,'s');const e=ecart(pf,i);p.mal=malus(e);const b=handicap(-e);if(b){p.g+=b.g;p.bec+=b.bec;if(b.chien)p.dog++;if(b.poule)p.hens.push(b.poule);p.bo=b.t}});
  return G}
@@ -359,6 +359,7 @@ function retirer(G,i){const p=G.p[i];if(!p||p.out||G.scr.t=='fin')return false;p
  if(s.t=='q'&&G.q.ph=='steal'&&G.q.by==i)wrong(G,-1);else if(s.t=='q'&&G.q.ph=='jury'&&G.q.jy==i)good(G,G.cur);else if(s.t=='dog'&&s.c==i)frappe(G,s.k,i);return true}
 
 /* ---------- Actions ---------- */
+const enchaine=G=>G.scr.t=='q'&&G.q.ph=='done'&&['turn','double'].includes(G.q.mode)&&G.qLeft>0&&Object.hasOwn(THEMES,G.tq);
 const cleTour=G=>G.gid+'-'+G.round+'-'+G.cur;
 const ACT={
  start:G=>G.scr.t=='vs'&&(newRound(G),1),
@@ -367,7 +368,9 @@ const ACT={
    if(G.ev=='pizza')L.forEach(p=>p.g+=15);if(G.ev=='impots'&&rich.g!=poor.g){const x=Math.round(rich.g*.15);rich.g-=x;poor.g+=x}if(G.ev=='ver')poor.g+=25;go(G,'turn');return 1}
   if(s.t=='turn'){const p=me_(G);p.jr=0;if(casse(G,p)){gagne(G,G.cur,'crasses');return 1}p.g+=income(G,p);if(p.cv)p.cv--;if(p.bot&&G.oe){const n=Math.min(BOITES,Math.round(p.hens.length*BOITEBOT[p.bot-1]*(.6+Math.random()*.8)));p.g+=2**n-1;p.c.bo+=n}G.qLeft=questionsParTour(G);G.cn=0;G.built=0;G.loto=G.dbl=false;G.ach=0;themes(G);G.round>1&&G.round%3==1?go(G,'cadeau',{L:colis(G)}):go(G,'hub');return 1}
   if(s.t=='msg'){s.next=='event'?event(G):s.next=='casse'?gagne(G,G.cur,'crasses'):go(G,'hub');return 1}},
- ask(G,i,v){const p=me_(G);if(G.scr.t!='hub'||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,v.t,l,'turn');return 1},
+ ask(G,i,v){const p=me_(G);if(G.scr.t!='hub'||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;G.tq=v.t;ask(G,v.t,l,'turn');return 1},
+ /* Question suivante du tour, sur le même thème, sans repasser par le poulailler : on choisit seulement le niveau */
+ encore(G,i,v){const p=me_(G);if(!enchaine(G)||!v||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,G.tq,l,'turn');return 1},
  rep(G,i,v){const q=G.q;if(G.scr.t!='q'||!['ask','steal'].includes(q.ph)||q.out.includes(v)||(q.w&&q.ph=='ask'))return;v>=0&&q.ans[v]==q.good?good(G,i):wrong(G,v>=0&&v<6?v:-1);return 1},
  txt(G,i,v){const q=G.q;v=String(v||'').trim().slice(0,60);if(G.scr.t!='q'||q.ph!='ask'||!q.w)return;if(!v)wrong(G,-1);else if(sansFaute(v,q.good))good(G,i);
   else{const w=me_(G).wby;q.jury=v;q.jy=Number.isInteger(w)&&w!=G.cur&&G.p[w]&&!G.p[w].out?w:actifs(G).find(x=>x!=G.cur);q.ph='jury';G.n++}return 1},
@@ -415,7 +418,8 @@ function convertir(S,ids){const st=S.stage;if(st=='end'||S.over)return null;
  G.p=N.p.map((n,i)=>{const o=S.p[i];return{...n,...Object.fromEntries(['g','hens','parts','dent','dog','flip','fast','write','coq','cafe','streak','bec','swap','ok','tot'].map(k=>[k,o[k]??n[k]])),dog:o.dog?1:0,c:{...n.c,cr:o.cr||0}}});
  if(st=='hub'&&G.themes)go(G,'hub');else if(st=='event'&&G.ev)go(G,'ev');else if(st=='duel')duelIntro(G);else if(st=='duelok')event(G);else go(G,'turn');return G}
 /* Partie commencée avec une version précédente du jeu */
-function monter(G,did,gt){G=monter8(G,did,gt);if(!G||G.v!==8)return G;G.v=9;if(G.len==0)G.anc=1;return G}
+function monter(G,did,gt){G=monter9(G,did,gt);if(!G||G.v!==9)return G;G.v=10;return G}
+function monter9(G,did,gt){G=monter8(G,did,gt);if(!G||G.v!==8)return G;G.v=9;if(G.len==0)G.anc=1;return G}
 function monter8(G,did,gt){G=monter7(G,did,gt);if(!G||G.v!==7)return G;G.v=8;G.built=+!!G.built;G.p.forEach(p=>p.at='cocotte');const s=G.scr,f=s.t=='fin';delete G.lun;delete G.fr;
  // Concours, Grand Casse et duel final n'existent plus : le tour reprend normalement
  if(!f&&(G.fd||(s.t=='duel'&&G.d&&G.d.cs)||(s.t=='q'&&G.q&&G.q.mode=='concours')||(s.t=='msg'&&['fin','turn','casse'].includes(s.next)))){G.q=G.d=null;go(G,'turn')}delete G.fd;return G}

@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 12.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 13.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (9) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (10) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -26,8 +26,9 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 ## Règles voulues par Robin
 - 6 réponses par question ; difficulté au choix ; durées voulues : Blitz 10 minutes, Express 20, Normale 30, Longue 40 (annoncé : Blitz 10 à 13 selon les joueurs, Express 25 à cinq et 28 à six)
 - **Quatre formats (v12, `FORMATS` dans `engine.js`)**, lus par `format(G)`. Indices : 0 Express, 1 Normale, 2 Longue, 3 Blitz. Blitz : fusée seulement, 3 poules, 4 crasses. Express : fusée et poulailler, 5 poules, 7 crasses. Normale et Longue : tout. Demandé par Robin : victoires par format, moins de types dans les formats courts. Choisi par Claude, à confirmer : la liste exacte des poules et des crasses
-- **Blitz** : 2 à 4 joueurs, 1 question par tour, un seul mini-jeu (manche 3), pas de duel ordinaire. Limite de manches (4 à deux, 3 à trois ou quatre) et 2 pièces déjà posées au départ : choix de Claude, pour tenir la durée. Chrono de 40 s par tour, arrêté pendant les questions (`chrono` dans `ui.js`, action `temps`, mesuré sur le téléphone de celui qui joue)
+- **Blitz** : 2 à 4 joueurs, 1 question par tour, un seul mini-jeu (manche 3), pas de duel ordinaire. Limite de manches : 6 à deux, 5 à trois ou quatre (Robin, v13). 2 pièces déjà posées au départ : choix de Claude, pour tenir la durée. Chrono de 40 s par tour, arrêté pendant les questions (`chrono` dans `ui.js`, action `temps`, mesuré sur le téléphone de celui qui joue)
 - **Fin du Blitz** (`limite`, `rangBlitz`), règle de Robin : à deux, pas de duel, le plus avancé gagne : pièces de fusée, puis valeur des poules, puis graines. La valeur des poules est leur prix de base, le même pour tous. À trois ou quatre : duel final entre les deux premiers (`G.fd`)
+- Les deux questions du tour s'enchaînent sur le même thème (Robin, v13) : après la première, on choisit seulement le niveau de la suivante (action `encore`, `enchaine`, `G.tq`). Repasser par le poulailler reste possible, avec de nouveaux thèmes
 - Même téléphone : 4 joueurs au plus (`MEME`), pas de récolte, mini-jeux chacun son tour avec scores secrets jusqu'à la fin
 - `G.anc` : partie Express commencée avant la v12, qui se termine avec toutes les règles
 - Ordre des tours fixe, avec un bonus de graines pour ceux qui jouent après
@@ -57,7 +58,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
 
 ## Équilibre mesuré
-Version 12, bots moyens puis difficiles, 400 à 500 parties par case. Blitz : 10 et 8 minutes à deux, 12 et 10 à trois, 14 et 12 à quatre ; entre bots moyens, la limite de manches décide environ une partie sur trois à deux, une sur cinq à trois, une sur huit à quatre (rarement entre bots difficiles, qui décollent avant). À quatre bots difficiles, le dernier de la manche gagne moins souvent (18 %). Express : 17 à 23 minutes de deux à quatre ; la fusée gagne 50 à 61 % entre bots moyens, 44 à 62 % entre bots difficiles (équité : 50 %). Normale et Longue : règles inchangées.
+Version 13, bots moyens puis difficiles, 500 parties par case. Blitz : 11 et 9 minutes à deux, 12 et 10 à trois, 14 et 12 à quatre ; les bots décollent presque toujours avant la limite de manches (elle décide 3 % des parties à deux, aucune au-delà). Version 12, non remesuré en détail depuis. Express : 17 à 23 minutes de deux à quatre ; la fusée gagne 50 à 61 % entre bots moyens, 44 à 62 % entre bots difficiles (équité : 50 %). Normale et Longue : règles inchangées.
 
 Version 11, trois voies mélangées au hasard, bots moyens et difficiles mêlés, 1500 parties par case : chaque voie gagne de 30 à 36 % du temps (équité : 33 %), pour toutes les durées et de 2 à 6 joueurs. Entre bots moyens seulement, à deux et à trois : de 22 à 42 %, le plus bas étant le Parrain en Express à trois. Parties estimées à 20, 29 et 40 minutes à deux, 22, 31 et 39 à trois ; bots difficiles : environ 6 minutes de moins
 

@@ -49,6 +49,7 @@ button:disabled{opacity:.45;cursor:default}
 input[type=text]{width:100%;font:800 17px Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--c);border-radius:12px;padding:10px 12px}
 .seg{display:flex;background:var(--paper2);border-radius:12px;padding:3px;margin-top:4px}
 .seg button{flex:1;border-radius:9px;font-size:14px;font-weight:800;padding:4px;line-height:1.15}
+.seg.suite{gap:6px}.seg.suite button{background:var(--ink);color:#fff;padding:9px 4px;font-size:16px}.seg.suite button:disabled{opacity:.35}
 .seg .on{background:var(--ink);color:#fff}
 .lab{font-weight:800;margin-top:10px;font-size:14px}
 #ov{position:absolute;inset:0;background:var(--paper);display:none;flex-direction:column;overflow-y:auto;z-index:5}

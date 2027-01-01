@@ -27,7 +27,7 @@ async def main():
    await p.click('[data-v=shop]');await S(p,'c3');await p.evaluate("sub='crasses';render()");await S(p,'c4');await p.evaluate("sub='missions';render()");await S(p,'c5');await p.evaluate("sub=null;render()")
    await p.evaluate("CH.ms=20000");await p.click('[data-v=choix]');await p.click('[data-g=ask] >> nth=0');x=await p.evaluate('CH.ms');await p.wait_for_timeout(1500);print('en question, le chrono est arrêté :',await p.evaluate('CH.ms')==x,await p.evaluate("$('#chrono').className==''"))
    await p.evaluate("jeu('rep',G.q.ans.indexOf(G.q.good));jeu('suite');CH.ms=31000;render()");await p.wait_for_timeout(200);await S(p,'c6');await p.evaluate("CH.ms=39500");await p.wait_for_timeout(900);print('à zéro, tour suivant :',await p.evaluate('G.cur')!=a,await p.evaluate('G.scr.t'));await S(p,'c7')
-   await p.evaluate("G=newGame({mode:'local',len:3,sec:30,pf:__I.slice(0,3).map(k=>({id:k,name:P[k].name,lv:1,xp:0,eq:{}}))});G.round=3;G.done=2;G.cur=(G.first+2)%3;G.p[0].parts=4;G.p[1].parts=3;G.scr={t:'hub'};act(G,G.cur,'fin');render()");await S(p,'c8')
+   await p.evaluate("G=newGame({mode:'local',len:3,sec:30,pf:__I.slice(0,3).map(k=>({id:k,name:P[k].name,lv:1,xp:0,eq:{}}))});G.round=5;G.done=2;G.cur=(G.first+2)%3;G.p[0].parts=4;G.p[1].parts=3;G.scr={t:'hub'};act(G,G.cur,'fin');render()");await S(p,'c8')
    await p.evaluate("G.d.pts=[2,0,0];G.scr.ph='res';duelNext(G);change()");await p.wait_for_timeout(200);await S(p,'c9')
    await p.evaluate("A.va('regles');G=null;ecran='regles';render()");await S(p,'cr')
   if 'net' in Q:
