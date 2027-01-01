@@ -37,12 +37,14 @@ function change(leger){const n=Date.now();G.ms+=Math.min(n-tick,120000);tick=n;
  store(KG,G.scr.t=='fin'?null:{G,role,ak:cfg.ak});sauverC();if(role=='host')publier({st:'host',g:pubG(),ak:cfg.ak});render();if(!leger)faireJouer()}
 /* Programme les actions des bots ; seul l'appareil qui arbitre la partie s'en occupe */
 let tourBot=0;const prevus={};
-function faireJouer(){if(role=='guest')return;tourBot++;const L=G&&G.p.some(p=>p.bot)?botsPlan(G,tourBot):[],g=G;for(const k in prevus)if(!L.some(x=>x.cle==k)){clearTimeout(prevus[k]);delete prevus[k]}
- for(const x of L)if(!prevus[x.cle])prevus[x.cle]=setTimeout(()=>{delete prevus[x.cle];if(G!==g)return;if(act(G,x.i,x.a,x.v)||(G.scr.t=='hub'&&act(G,x.i,'fin')))change()},x.d*RYTHME)}
+function faireJouer(){if(role=='guest'||enPause())return;tourBot++;const L=G&&G.p.some(p=>p.bot)?botsPlan(G,tourBot):[],g=G;for(const k in prevus)if(!L.some(x=>x.cle==k)){clearTimeout(prevus[k]);delete prevus[k]}
+ for(const x of L)if(!prevus[x.cle])prevus[x.cle]=setTimeout(()=>{delete prevus[x.cle];if(G!==g||enPause())return;if(act(G,x.i,x.a,x.v)||(G.scr.t=='hub'&&act(G,x.i,'fin')))change()},x.d*RYTHME)}
 let RYTHME=1;
+/* Seul contre des bots, tout attend pendant une explication */
+const enPause=()=>!!(G&&G.mode=='solo'&&tutoOuvert());
 /* Ajoute le résultat aux profils connus de ce téléphone */
 function ranger(){G.p.forEach((p,i)=>{const a=P[p.id];if(!a)return;const b=appliquer(a,G,i,G.rec[i]);if(b!==a){P[p.id]=b;DB.ecrire(p.id)}});sauverP()}
-function lancer(mode,pf,dids){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,dids,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.xp,lv:p.lv||niveau(p.xp),bot:p.bot}))});change()}
+function lancer(mode,pf,dids){role=mode=='net'?'host':'local';sub=null;tick=Date.now();G=newGame({mode,len:cfg.len,sec:cfg.sec,dids,pf:pf.map(p=>({id:p.id,name:p.name,eq:p.eq,xp:p.xp,lv:p.lv||niveau(p.xp),bot:p.bot})),premier:mode=='solo'?pf.findIndex(p=>!p.bot&&!p.n):-1});change()}
 function revanche(){const A=G.p.map((_,i)=>i).filter(i=>!G.p[i].out&&!separe().includes(i));if(A.length<2)return bulle('Personne d\'autre n\'est connecté pour la revanche.');lancer(G.mode,A.map(i=>G.p[i].bot?{...G.p[i],xp:0}:P[G.p[i].id]||{...profil(G.p[i].name),id:G.p[i].id}),G.dids&&A.map(i=>G.dids[i]))}
 
 /* ---------- Peinture : on ne touche au document que si le contenu change ---------- */
@@ -69,7 +71,7 @@ const moitie=()=>Math.floor(places(G)/2),demi=()=>Math.floor(plumes(G)/2);
 const plu=t=>`<small class="plu" role="img" aria-label="Plumes volées : ${esc(t)}">${box(IC.plume)}${esc(t)}</small>`;
 /* ---------- Écran principal d'une partie ---------- */
 let sonCle='',toastN='',criT={};
-function render(){$('#snd').innerHTML=SON(cfg.son);$('#pause').hidden=!G||G.scr.t=='fin';if(!G)return menus();
+function render(){$('#snd').innerHTML=SON(cfg.son);$('#pause').hidden=!G||G.scr.t=='fin';if(!G){menus();if(window.tutoVoir)tutoVoir();return}
  const s=G.scr,m=moi(),v=loc()&&!recolte()?G.cur:m;
  peint('top',G.p.map((p,i)=>`<div class="sc c${i} ${i==G.cur?'cur':''} ${p.out?'parti':''}"><b><span>Niv. ${esc(p.lv)}</span>${avatarI(p.at)}${esc(p.name)}</b><div><span class="f">${box(IC.grain).replace('<svg','<svg width="20" height="20"')}${i==v||s.t=='fin'||p.g<=SECRET?esc(p.g):SECRET+'+'}</span>${i==v||s.t=='fin'?`<span class="dots" role="img" aria-label="Fusée : ${esc(p.parts)} pièces sur 5">${PIECES.map((_,k)=>`<i class="${k<p.parts?'on':''}"></i>`).join('')}</span><span class="esp" role="img" aria-label="${esc(especes(p))} espèces de poules sur ${nbe()}">${format(G).hens.map(h=>`<i class="${p.hens.includes(h)?'on':''}"></i>`).join('')}<small>${esc(p.hens.length)}/${places(G)}</small>${parrain()?plu(p.pl.length+'/'+plumes(G)):''}</span>`
   :`<span class="dots" role="img" aria-label="Fusée : ${p.parts<2?esc(p.parts)+' pièce':'2 pièces ou plus'}">${[0,1].map(k=>`<i class="${k<p.parts?'on':''}"></i>`).join('')}<em>${p.parts<2?'':'?'}</em></span><span class="esp"><small>${p.hens.length<moitie()?esc(p.hens.length)+' poule'+(p.hens.length>1?'s':''):moitie()+'+ poules'}</small>${parrain()?plu(p.pl.length<demi()?p.pl.length:demi()+'+'):''}</span>`}</div></div>`).join(''),'on n'+G.p.length);
@@ -79,7 +81,7 @@ function render(){$('#snd').innerHTML=SON(cfg.son);$('#pause').hidden=!G||G.scr.
   if(recolte()&&G.cur!=m){if(s.t=='msg'&&!s.sec)bulle(s.h+' : '+s.x);if(s.t=='ev')bulle(EVENTS[G.ev][0]+'. '+evTxt(G))}}
  if(G.toast&&G.toast.n!=toastN){toastN=G.toast.n;bulle(G.toast.x&&G.toast.i!=v?`${G.p[G.toast.i].name} a accompli une mission secrète.`:`${G.p[G.toast.i].name} · ${G.toast.t}`)}
  if(s.t!='duel'||s.ph=='intro')peint('duel','','');
- (VUES[s.t]||(()=>{}))(s,m);horloge()}
+ (VUES[s.t]||(()=>{}))(s,m);horloge();tutoVoir()}
 let bulleT;function bulle(t){const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(bulleT);bulleT=setTimeout(()=>e.className='',3800)}
 
 const attend=t=>`<p class="grave">${t}</p>`;
@@ -187,14 +189,14 @@ let CH={k:'',ms:0,av:0,f:0};
 const CHR=()=>G&&format(G).tour&&main()?' <span class="chr"></span>':'';
 function chrono(){const e=$('#chrono');if(!e)return;const s=G&&G.scr,D=G&&format(G).tour,t=Date.now();
  if(!D||!main()||G.p[G.cur].bot||!(s.t=='hub'||s.t=='cadeau'||(s.t=='turn'&&!loc())||(s.t=='msg'&&s.next=='hub'))){if(e.className)e.className='';CH.av=t;return}
- const k=cleTour(G);if(CH.k!=k)CH={k,ms:0,av:t,f:0};if(!separe().length)CH.ms+=Math.min(1500,t-CH.av);CH.av=t;
+ const k=cleTour(G);if(CH.k!=k)CH={k,ms:0,av:t,f:0};if(!separe().length&&!tutoOuvert())CH.ms+=Math.min(1500,t-CH.av);CH.av=t;
  const r=Math.max(0,D-CH.ms/1000),n=Math.ceil(r),c='on'+(r<=10?' vite':'');if(e.className!==c)e.className=c;e.firstChild.style.width=r/D*100+'%';
  document.querySelectorAll('.chr').forEach(x=>{const y=n+' s';if(x.textContent!==y)x.textContent=y});
  if(r<=10&&!CH.b){CH.b=1;bulle('Plus que 10 secondes pour finir ton tour !')}
  if(!r&&t-CH.f>2000){if(!CH.f)bulle('Temps écoulé : au suivant !');CH.f=t;jeu('temps',k,G.cur,1)}}
 /* Une seule horloge pour les questions, les duels et les tours du Blitz */
 function horloge(){chrono();if(!G)return;const s=G.scr;
- if(s.t=='q'&&G.q.ph!='done'&&G.q.ph!='jury'){const r=1-(Date.now()-T.t0)/T.d,b=$('#bar i');if(b){b.style.width=Math.max(0,r*100)+'%';b.style.background=r<.3?'var(--red)':''}if(r<=0&&main()&&T.fini!=T.k&&!T.f){T.f=1;G.q.w&&G.q.ph=='ask'?jeu('txt',val,null,1):jeu('rep',-1,null,1)}}
+ if(s.t=='q'&&!tutoOuvert()&&G.q.ph!='done'&&G.q.ph!='jury'){const r=1-(Date.now()-T.t0)/T.d,b=$('#bar i');if(b){b.style.width=Math.max(0,r*100)+'%';b.style.background=r<.3?'var(--red)':''}if(r<=0&&main()&&T.fini!=T.k&&!T.f){T.f=1;G.q.w&&G.q.ph=='ask'?jeu('txt',val,null,1):jeu('rep',-1,null,1)}}
  if(s.t=='duel')duelTic()}
 setInterval(()=>{horloge();const L=G&&G.scr.t!='fin'?separe():[],e=$('#lien');if(!L.length){absent=0;if(lienVu){lienVu='';e.className='';e.textContent=''}return}
  absent=absent||Date.now();if(Date.now()-absent<3500)return;const k=L.join();if(k==lienVu)return;lienVu=k;e.className='on';
@@ -258,33 +260,22 @@ const ECR={
  train(p){const k=cible,M=MINI[k];if(!rapportFin)return ov(`<h2 style="font-size:30px">${M.n}</h2><p>${M.t}</p>${p&&p.rec[k]?`<p>Ton record : <b>${p.rec[k]} ${M.u}</b></p>`:''}${B('Jouer','jouer',k)}${B('Retour','va','stade','alt')}`,null,1,'train');
   if(rapportFin.s==null){const id='tr'+rapportFin.id;if(ov(`<div id="mini" data-k="${id}"></div>`,null,0,id))jouer($('#mini'),k,rnd(1e9),false,finTrain);return}
   ov(`<h2 style="font-size:52px">${rapportFin.s}</h2><p>${M.u}</p><p><b>${rapportFin.t}</b></p>${B('Rejouer','jouer',k)}${B('Retour','va','stade','alt')}`,null,1,'trainfin')},
- regles(){ov(tete('Règles du poulailler','menu')+`<ol>
- <li><b>Quatre formats.</b> Blitz : la fusée seulement. Express : la fusée ou le poulailler. Normale et Longue : les trois victoires. Plus la partie est courte, moins il y a d'espèces de poules (3, 5 ou 7) et de crasses (4, 7 ou 12).</li>
- <li><b>Le Blitz</b> se joue de 2 à 4. Deux pièces de fusée sont déjà posées, il y a une question par tour, et 40 secondes par tour en dehors des questions : à zéro, le tour s'arrête. La partie compte 6 manches au plus à deux, 5 à trois ou quatre. Si personne n'a décollé, on compare les pièces de fusée, puis la valeur des poules à leur prix de base (le même pour tous), puis les graines. À deux, le plus avancé gagne. À trois ou quatre, les deux plus avancés jouent un duel final.</li>
- <li>De 2 à 6 joueurs (4 au plus sur un même téléphone), et trois façons de gagner selon le format. <b>La fusée :</b> assembler ses 5 pièces puis réussir le décollage. <b>Le poulailler :</b> le remplir avec au moins une poule de chaque espèce du format, puis acheter sa victoire d'un seul coup. <b>Le Parrain :</b> réunir toutes ses plumes avec des crasses. Dès qu'un joueur y arrive, il gagne et la partie s'arrête. Les autres sont classés selon leur objectif le plus avancé.</li>
- <li>Le prix de la victoire dépend du nombre de joueurs et de poules à réunir. Il dépasse toujours celui d'une poule aux œufs d'or achetée en dernier.</li>
- <li>Chaque type de crasse réussi rapporte une plume, une seule fois : il faut varier les coups. Il en faut de 6 à 9 selon la durée et le nombre de joueurs, et chaque plume renchérit les suivantes.</li>
- <li>Entre deux tours de son propriétaire, un poulailler complet ne peut recevoir qu'un seul renard, qu'il réussisse ou non. Les pies, elles, ne sont pas limitées.</li>
- <li>Pour le poulailler, il faut de 8 à 13 poules selon la durée choisie et le nombre de joueurs. Chaque poule renchérit la suivante. Dans un même tour, la deuxième coûte deux fois plus, la troisième trois fois. En Blitz, en Express ou à plusieurs, quand deux montages sont permis par tour, la hausse commence à la troisième poule. Si c'est plein mais qu'une espèce manque, la nouvelle poule remplace une poule en double.</li>
- <li>Pendant le tour des autres, récolte tes œufs, si chacun a son téléphone ou si tu joues seul contre des bots. Une boîte contient 4 œufs à deux joueurs, puis 6, 8, 10 et 12 à six. Les boîtes rapportent 1, 2, 4, 8 puis 16 graines, cinq au plus entre deux de tes tours. Un œuf périmé dans une boîte, et toute la boîte est perdue. Si tu jettes un œuf frais, la poule vexée ne pond plus pendant 10 secondes.</li>
- <li>On joue toujours dans le même ordre. Plus tu joues tard dans la manche, plus tu démarres avec des graines.</li>
- <li>À chaque tour, tu as 2 questions, ou une seule à partir de 4 joueurs et en Blitz. Tu choisis le thème et la difficulté : 10, 22 ou 40 graines. Quand il y en a deux, elles s'enchaînent sur le même thème : tu choisis juste le niveau de la deuxième. Tu peux aussi repasser par le poulailler, avec de nouveaux thèmes.</li>
- <li>Bonne réponse ? Une fois par tour, tu peux tenter le quitte ou double sur une question de même niveau.</li>
- <li>Si tu te trompes, un adversaire peut chiper la moitié des graines en trouvant la réponse. Il découvre la question avec ses six réponses, sans savoir laquelle tu as choisie. À plusieurs, chacun a sa chance à tour de rôle ; s'il passe, le suivant peut tenter. Pendant les deux premières secondes, l'écran ne réagit pas, pour éviter les clics perdus.</li>
- <li>Tes graines achètent des poules, des bonus, des crasses et des pièces de fusée.</li>
- <li>Quand un chien de garde aboie, l'auteur de la crasse et sa victime s'affrontent dans un défi éclair tiré au sort. La crasse passe seulement si son auteur fait mieux ; sinon, il perd une plume s'il en a. Tu peux avoir plusieurs chiens : chacun sert une fois, et le prix double pour chaque chien que tu as déjà. Une poule ninja a 10 % de chances d'esquiver la crasse avant même qu'il aboie : dans ce cas, aucune plume gagnée ni perdue.</li>
- <li>Une pièce se monte en réussissant une question. Un seul montage par tour, ou deux en Blitz, en Express et dans les parties à plusieurs. Boulon dévissé : il faut réussir une question et payer pour réparer, à la place d'un montage.</li>
- <li>Tu peux jouer autant de crasses que tu veux dans un tour, mais chacune augmente le prix de la suivante de 25 %. Le prix redevient normal au tour suivant.</li>
- <li>Jean-Renard vole une poule au hasard chez tes adversaires. Maître Goupil, bien plus cher, va chez la victime choisie et prend une fois sur deux sa poule la plus chère. En Normale et en Longue, à partir de 3 joueurs, certaines crasses touchent tout le monde : elles coûtent plus cher, et les chiens ne les arrêtent pas.</li>
- <li>Une manche sur trois, à partir de la quatrième, chacun reçoit un colis et choisit en secret un bonus parmi deux ou trois, selon les victoires possibles.</li>
- <li>Les autres ne voient pas tout : au-delà de 100 graines, de 2 pièces de fusée, de la moitié du poulailler ou de la moitié des plumes, ton avancée reste cachée. Seule alerte : un poulailler complet est annoncé à tout le monde.</li>
- <li>La pie voleuse prend 25 % des graines de sa victime, la nuée 15 % à chacun, sans limite. De quoi vider celui qui économise pour acheter sa victoire.</li>
- <li>Un événement change les règles à chaque manche. Un mini-jeu ou un duel de rapidité s'invite deux manches sur trois. En Blitz, un seul mini-jeu, à la troisième manche.</li>
- <li>Trois missions personnelles te poussent vers une stratégie : pièces, poules à moitié prix ou crasses gratuites (jusqu'à 50 graines), plus de l'XP.</li>
- <li>Tout ce que tu réussis rapporte de l'XP : bonnes réponses (2 en Poussin, 4 en Poule, 8 en Coq), pièces de fusée (8), plumes (5), espèces de poules, boîtes d'œufs, questions chipées, mini-jeux, duels, missions et victoire. Les succès, en bronze, argent et or, se gagnent sur plusieurs parties.</li>
- <li>Tu peux ajouter des bots. Si tu ne joues que contre eux, l'XP est multipliée par 0,4 en facile, 0,7 en moyen et 1 en difficile.</li>
- <li>Fusée complète : deux bonnes réponses sur trois, tu décolles et tu gagnes.</li>
- <li>L'XP fait monter de niveau et débloque avatars, décors, toits, chapeaux et fusées. Ton avatar donne un petit avantage à chaque partie : choisis-le dans « Profil et style ». Si vous n'avez pas le même niveau, les moins expérimentés démarrent avec un coup de pouce, et les plus forts gagnent un peu moins de graines sur les questions.</li></ol>`,null,0,'regles')}};
+ /* Les règles : l'essentiel d'abord, le détail replié par sujet */
+ regles(){const D=(i,t,L)=>`<details class="carte reg"><summary>${ic(i)}<b class="f">${t}</b></summary><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+  ov(tete('Règles','menu')+`<div class="carte"><b class="f" style="font-size:20px">L'essentiel</b><ol style="margin-top:8px">
+ <li>À ton tour, <b>réponds à des questions</b> pour gagner des graines.</li>
+ <li><b>Dépense-les</b> : pièces de fusée, poules qui pondent, ou crasses contre les autres.</li>
+ <li><b>Le premier qui réussit une victoire gagne</b>, et la partie s'arrête.</li></ol></div>
+ ${Object.keys(P).length?B('Revoir les explications en jouant','tutorevoir',null,'alt'):''}
+ <p class="sm">Le détail, si tu en as besoin :</p>
+ ${D('coupe','Les façons de gagner',['<b>La fusée :</b> monte ses 5 pièces, puis réussis le décollage (deux bonnes réponses sur trois).','<b>Le poulailler :</b> remplis toutes ses places, de 8 à 13 selon la partie, avec au moins une poule de chaque espèce. Puis achète ta victoire.','<b>Le Parrain :</b> réunis toutes tes plumes, de 6 à 9. Chaque type de crasse réussi en donne une, une seule fois.','Les autres joueurs sont classés selon leur objectif le plus avancé.'])}
+ ${D('stade','Les quatre formats',['<b>Blitz :</b> la fusée seulement, avec 2 pièces déjà posées. De 2 à 4 joueurs, 40 secondes par tour hors questions. 6 manches au plus à deux, 5 à trois ou quatre.','Si personne n\'a décollé en Blitz, on compare les pièces, puis la valeur des poules, puis les graines. À deux, le plus avancé gagne. Sinon, les deux premiers jouent un duel.','<b>Express :</b> la fusée ou le poulailler.','<b>Normale et Longue :</b> les trois victoires, toutes les poules et toutes les crasses.'])}
+ ${D('quiz','Questions et graines',['Tu as 2 questions par tour, sur le même thème. Une seule en Blitz ou à partir de 4 joueurs.','Elles rapportent 10, 22 ou 40 graines selon le niveau.','Une fois par tour, tente le quitte ou double après une bonne réponse.','Si tu te trompes, un adversaire peut chiper la moitié en trouvant la réponse. L\'écran se fige 2 secondes pour éviter les clics perdus.','Plus tu joues tard dans la manche, plus tu démarres avec des graines.'])}
+ ${D('h:rousse','Poules et œufs',['Chaque poule pond des graines, et renchérit la suivante. Plusieurs achats dans le même tour coûtent encore plus cher.','Poulailler plein, mais une espèce manque ? La nouvelle poule remplace une poule en double.','Pendant le tour des autres, range les œufs frais dans la boîte : 1, 2, 4, 8 puis 16 graines, cinq boîtes au plus entre deux tours.','Un œuf périmé fait perdre la boîte. Un œuf frais jeté vexe la poule pendant 10 secondes.','Pas de récolte quand plusieurs joueurs partagent un téléphone.'])}
+ ${D('fusee','La fusée',['Une pièce se paie en graines et demande une bonne réponse. Ratée, tu gardes tes graines.','Un montage par tour, ou deux en Blitz, en Express et dans certaines parties à plusieurs.','Boulon dévissé : réussis une question et paie la réparation, à la place d\'un montage.'])}
+ ${D('renard','Crasses et protections',['Autant de crasses que tu veux, mais chacune augmente la suivante de 25 % jusqu\'à la fin du tour. Les nouvelles plumes coûtent de plus en plus cher.','<b>Chien de garde :</b> toi et l\'auteur de la crasse jouez un défi éclair. S\'il ne fait pas mieux, la crasse est bloquée et il perd une plume. Chaque chien sert une fois.','<b>Poule ninja :</b> 10 % de chances d\'esquiver.','<b>La pie</b> prend 25 % des graines, la nuée 15 % à chacun.','<b>Jean-Renard</b> vole une poule au hasard. <b>Maître Goupil</b> vise qui tu veux et prend sa plus chère une fois sur deux.','À partir de 3 joueurs, en Normale et en Longue, certaines crasses touchent tout le monde, et les chiens n\'y peuvent rien.','Un poulailler complet ne peut recevoir qu\'un renard entre deux tours de son propriétaire.'])}
+ ${D('mission','Missions, surprises et secrets',['Trois missions te donnent des bonus et de l\'XP.','Un événement change les règles à chaque manche. Mini-jeux et duels s\'invitent souvent. En Blitz, un seul mini-jeu, à la manche 3.','Une manche sur trois, à partir de la quatrième, tu choisis un bonus dans un colis.','Au-delà de 100 graines, de 2 pièces, de la moitié du poulailler ou des plumes, ton avancée est cachée aux autres. Un poulailler complet est annoncé à tous.'])}
+ ${D('style','Niveaux et avatars',['Tout ce que tu réussis rapporte de l\'XP. Elle débloque avatars, décors, toits, chapeaux et fusées.','Ton avatar donne un petit avantage : touche ton nom sur l\'accueil pour le changer.','Contre des bots seulement, l\'XP est réduite : × 0,4 en facile, × 0,7 en moyen, entière en difficile.','Niveaux différents ? Les moins expérimentés ont un coup de pouce, les plus forts gagnent un peu moins de graines sur les questions.'])}`,null,0,'regles')}};
 const ajouts=(a,ok)=>ok?`<div><div class="lab" style="margin-top:0">Ajouter un bot</div><div class="seg">${['Facile','Moyen','Difficile'].map((t,k)=>`<button data-a="${a}" data-v="${k}">+ ${t}</button>`).join('')}</div></div>`:'';
 /* Sur un même téléphone : quatre joueurs au plus dès qu'il y a deux humains. Seul contre des bots, on peut aller jusqu'à six. */
 const MEME=4;

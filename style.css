@@ -232,3 +232,12 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .qui{margin:auto 0;display:grid;gap:14px;text-align:center}.qui h2{font-size:30px}.qui .pop{width:150px;margin:auto}.qui #nv{font-size:22px;text-align:center;padding:14px}
 @media (max-height:700px){.logo h1{font-size:30px}.logo br{display:none}#tag.logo{left:14px;top:10px}}
 .deux .btn{display:flex;align-items:center;gap:8px;text-align:left;font-size:17px;padding:10px}.deux svg{width:40px;height:40px;margin:0;flex:none}
+
+/* ---------- Tutos ---------- */
+#tuto{position:absolute;inset:0;z-index:11;display:none;overflow:hidden}#tuto.on{display:block}
+.trou{position:absolute;border-radius:16px;border:3px solid var(--moon);box-shadow:0 0 0 2000px #1a0f0ecc;pointer-events:none}.trou.non{inset:0;border:0;border-radius:0;background:#1a0f0ecc;box-shadow:none}
+.bulle{position:absolute;left:12px;right:12px;background:var(--paper);border-radius:18px;padding:14px;display:grid;gap:10px;max-height:calc(100% - 16px);overflow-y:auto;box-shadow:0 6px 0 #0005}
+.bulle h2{font-size:23px;flex:1}.td{width:46px;flex:none}.td svg{display:block;width:46px;height:46px}.tt{font-size:17px;line-height:1.35}
+.tl{display:flex;gap:9px;align-items:center;margin-bottom:8px;font-size:16px;line-height:1.25}.tl svg{width:34px;height:34px;flex:none}.tl>span{flex:1}
+.bulle .lienb{justify-self:center;min-height:36px;padding:2px 8px;font-size:14px}
+.reg summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:36px}.reg summary::-webkit-details-marker{display:none}.reg summary svg{width:32px;height:32px;flex:none}.reg summary b{flex:1;font-size:19px}.reg summary::after{content:"+";font:400 24px "Lilita One","Arial Black",sans-serif}.reg[open] summary::after{content:"–"}.reg ul{margin:10px 0 2px;padding-left:20px;display:grid;gap:7px}

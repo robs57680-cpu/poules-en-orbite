@@ -6,7 +6,7 @@ async def main():
  async with async_playwright() as pw:
   b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));errs=[]
   async def pg(c,init=None):
-   p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
+   p=await c.new_page();await p.add_init_script('window.SANS_TUTO=1');p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
    if init:await p.add_init_script(init)
    await p.goto('file:///home/claude/poules/index.html');await p.wait_for_timeout(200);return p
   c=await b.new_context(viewport={'width':390,'height':760});p=await pg(c);S=lambda q,n:q.screenshot(path=f'outils/b{n}.png')

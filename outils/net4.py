@@ -6,7 +6,7 @@ async def main():
  async with async_playwright() as pw:
   b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));errs=[]
   async def tel(url):
-   c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text));await p.goto(url);await p.wait_for_timeout(600);return c,p
+   c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();await p.add_init_script('window.SANS_TUTO=1');p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text));await p.goto(url);await p.wait_for_timeout(600);return c,p
   async def nom(p,n):
    await p.click('[data-a=choisir]');await p.fill('#nv',n);await p.click('[data-a=creerp]')
   U='http://localhost:8099/';ch,h=await tel(U)

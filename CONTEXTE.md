@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 13.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 14.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -18,7 +18,7 @@ JavaScript simple, sans compilation ; les scripts partagent des variables global
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
-- `reseau.js` : liaison entre téléphones ; `pont.js` : la relie à Firebase ; `ui.js` : affichage ; `version.js` : version et mise à jour
+- `reseau.js` : liaison entre téléphones ; `pont.js` : la relie à Firebase ; `ui.js` : affichage ; `version.js` : version et mise à jour ; `tuto.js` : explications en cours de partie, chargé après `ui.js`
 - `outils/` : simulations et tests
 
 Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres envoient des actions numérotées. Pour les duels, chaque téléphone mesure son propre temps. Dans l'artefact, l'état doit rester sous 4 Ko (3 joueurs à distance au maximum) ; sur le site, 6.
@@ -31,6 +31,8 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Les deux questions du tour s'enchaînent sur le même thème (Robin, v13) : après la première, on choisit seulement le niveau de la suivante (action `encore`, `enchaine`, `G.tq`). Repasser par le poulailler reste possible, avec de nouveaux thèmes
 - Même téléphone : 4 joueurs au plus (`MEME`), pas de récolte, mini-jeux chacun son tour avec scores secrets jusqu'à la fin
 - `G.anc` : partie Express commencée avant la v12, qui se termine avec toutes les règles
+- **Accueil (v14)** : un gros bouton unique, selon la situation : rejoindre, reprendre, entrer dans le poulailler (lien reçu, aucun profil) ou « Jouer ». Pour un nouveau profil, « Jouer » demande le prénom puis lance un Blitz contre un bot facile, sans réglages (`A.debut`, `demande`) ; il commence alors la partie (`premier` dans `newGame`)
+- **Tutos (v14, `TUTOS` dans `tuto.js`)**, demandés par Robin : chaque élément est expliqué la première fois que le joueur le rencontre, quel que soit le format. Retenu par profil sur le téléphone (`cfg.tu`). Le temps s'arrête pour celui qui lit, sans bloquer les autres téléphones. Un profil qui a déjà fini une partie ne les voit pas, sauf avec « Revoir les explications en jouant » dans les règles
 - Ordre des tours fixe, avec un bonus de graines pour ceux qui jouent après
 - Écart de niveau : coup de pouce au plus faible, moins de graines sur les questions pour le plus fort
 - **Trois victoires équilibrées entre elles** : la fusée (5 pièces puis décollage), le poulailler (rempli avec toutes les espèces du format, puis victoire achetée d'un coup, action `victoire`), le Parrain (toutes les plumes). **La première arrête la partie tout de suite** (`gagne`) : plus de dernière chance pour les suivants, ni question du jury, ni duel du Grand Casse, ni duel final. Les autres sont classés selon leur objectif le plus avancé (`avances`, `classement`)
@@ -72,7 +74,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 1. Modifier, puis lancer les tests utiles (voir plus bas)
 2. Augmenter le même numéro à trois endroits : `VERSION` et `VDATE` dans `version.js`, `version.txt`, tous les `?v=` d'`index.html`
 3. Si le contenu de `G` ou les règles changent, augmenter `G.v` (dans `engine.js` et `reseau.js`) et compléter `monter()`
-4. Mettre à jour les règles affichées dans `ui.js` (`regles()`)
+4. Mettre à jour les règles affichées dans `ui.js` (`regles()`, l'essentiel puis le détail replié) et, si besoin, `tuto.js`
 5. Pousser sur `main`. Le site suit en une minute environ, et le menu du jeu propose « Mettre à jour »
 6. Mettre à jour l'artefact avec les mêmes fichiers communs, mais avec `outils/index-artefact.html` comme `index.html` (sans `config.js`, `pont.js`, `firebase/`)
 
@@ -83,6 +85,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/regler.js 2 1` : cherche les prix (`PRIXF`, `COUT`, `MEFIANCE`) qui équilibrent les trois victoires et donnent la bonne durée (joueurs, durée 1 ou 2, celles où les trois victoires existent). À relancer pour chaque case après un changement de règles
 - `node outils/trois.js 2 1 1 250` : mesure seule des victoires, de la durée et de l'avantage de place (joueurs, durée 0 à 3, niveau des bots, parties)
 - `python3 outils/formats.py` : les quatre formats dans un navigateur, avec le chrono et le duel final du Blitz
+- `python3 outils/tuto.py` : tutos à deux téléphones et sur un téléphone partagé. Les autres tests les coupent avec `window.SANS_TUTO`
 - `node outils/avatars.js hibou 8000` : valeur d'un avatar ; `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour
 - `node outils/bal.js out` : départs de joueurs en cours de partie
 - `node outils/suc.js` : rythme des succès ; `node outils/botsim.js` : force des bots

@@ -7,7 +7,7 @@ async def main():
  async with async_playwright() as pw:
   b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));errs=[];S=lambda q,n:q.screenshot(path=f'outils/f{n}.png')
   async def pg(init=None,c=None):
-   c=c or await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
+   c=c or await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();await p.add_init_script('window.SANS_TUTO=1');p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
    if init:await p.add_init_script(init)
    await p.goto('file:///home/claude/poules/index.html');await p.evaluate("cfg.son=false;RYTHME=.01;for(const n of['Robin','Léa','Hugo','Inès','Zoé']){const q=profil(n);P[q.id]=q}cfg.me=Object.keys(P)[0];sauverP();window.__I=Object.keys(P)");return p
   async def fin(p,nom,t=90000):

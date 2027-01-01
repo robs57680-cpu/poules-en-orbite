@@ -24,7 +24,7 @@ async def main():
   b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));c=await b.new_context(viewport={'width':390,'height':760})
   errs=[]
   async def page(init=None,ctx=c):
-   p=await ctx.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append('C '+m.text))
+   p=await ctx.new_page();await p.add_init_script('window.SANS_TUTO=1');p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append('C '+m.text))
    if init:await p.add_init_script(init)
    await p.goto('file:///home/claude/poules/index.html');await p.wait_for_timeout(300);return p
   # migration v1
