@@ -215,3 +215,20 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #chrono{position:absolute;left:0;right:0;top:0;height:7px;z-index:7;background:#0003;display:none;pointer-events:none}#chrono.on{display:block}
 #chrono i{display:block;height:100%;background:#2c7a3a}#chrono.vite i{background:var(--red)}
 .chr{display:inline-block;font-size:17px;background:var(--ink);color:#fff;border-radius:9px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
+
+/* ---------- Accueil ---------- */
+#tag.logo{left:18px;right:60px;top:16px;animation:pop .45s ease-out}
+.logo h1{font-size:50px;line-height:.92;color:#fff4dc;letter-spacing:.5px;text-shadow:-3px 0 var(--ink),3px 0 var(--ink),0 -3px var(--ink),0 3px var(--ink),-2px -2px var(--ink),2px -2px var(--ink),-2px 2px var(--ink),2px 2px var(--ink),0 7px 0 var(--ink)}
+.moi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;line-height:1.25}
+.moi .avi{width:52px;height:52px;flex:none}.moi>span{flex:1}.moi b{font:400 20px "Lilita One","Arial Black",sans-serif;display:block}.moi small{font-size:14px;display:block}.moi .xp{height:8px;margin-top:4px}.fl{width:10px;height:18px;flex:none}
+.but1{text-align:center;font-size:17px;line-height:1.35;text-wrap:balance}
+.jouer{display:grid;gap:10px;margin-top:12px}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;line-height:1.1}
+.go small,.gros small{display:block;font:800 14px/1.25 Nunito,system-ui,sans-serif;margin-top:3px}
+.go svg{width:46px;height:46px;flex:none}.go:has(svg){font-size:30px;padding:12px 16px}
+.amis{font-size:18px;margin:14px 0 8px}
+.bas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.bas button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15px}.bas svg{width:26px;height:26px}
+.pied{text-align:center;font-size:13px}.pied .lienb{padding:0 4px;min-height:44px}
+.qui{margin:auto 0;display:grid;gap:14px;text-align:center}.qui h2{font-size:30px}.qui .pop{width:150px;margin:auto}.qui #nv{font-size:22px;text-align:center;padding:14px}
+@media (max-height:700px){.logo h1{font-size:30px}.logo br{display:none}#tag.logo{left:14px;top:10px}}
+.deux .btn{display:flex;align-items:center;gap:8px;text-align:left;font-size:17px;padding:10px}.deux svg{width:40px;height:40px;margin:0;flex:none}
