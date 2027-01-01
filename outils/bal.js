@@ -1,6 +1,6 @@
 const fs=require('fs');globalThis.window=globalThis;eval(fs.readFileSync('questions.js','utf8'));
-const R=(()=>{const src=fs.readFileSync('engine.js','utf8')+`;return {actifs,retirer,RETARD,fait,newGame,act,owner,ACT,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick,sansFaute}`;return new Function(src)()})();
-const {newGame,act,owner,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick}=R;
+const R=(()=>{const src=fs.readFileSync('engine.js','utf8')+`;return {format,actifs,retirer,RETARD,fait,newGame,act,owner,ACT,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick,sansFaute}`;return new Function(src)()})();
+const {format,newGame,act,owner,POULES,CRASSES,henCost,crCost,crNon,partCost,rnd,pick}=R;
 const P=[.85,.62,.42];
 function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({id:'a'+i,name:'J'+i,lv:l,xp:0}))});const first=G.first;const N=lv.length;let k=0,c={q:0,m:0,scr:0,max:0};
  const A=(i,a,v)=>{const r=act(G,i,a,v);if(!r)throw Error('refus '+a+' '+JSON.stringify(G.scr)+JSON.stringify(G.q));c.max=Math.max(c.max,JSON.stringify({...G,deck:0,mb:0}).length)};
@@ -21,7 +21,7 @@ function play(len,lv,mode){const G=newGame({mode,len,sec:30,pf:lv.map((l,i)=>({i
   if(G.qLeft){A(i,'ask',{t:G.themes[0],l:pick([0,1,1,2])});continue}
   if(p.parts==5&&!R.fait(G)&&!p.dent){A(i,'launch');continue}
   if(p.parts<5&&!p.dent&&!R.fait(G)&&p.g>=partCost(G)){A(i,'build');continue}
-  if(G.round<=(N>3?5:7)&&p.hens.length<6&&(G.ach||0)<2&&Math.random()<.7){const h=['doree','disco','savante','banquiere','ninja','rousse'].find(h=>p.g>=henCost(G,h)+5);if(h){A(i,'hen',h);continue}}
+  if(G.round<=(N>3?5:7)&&p.hens.length<6&&(G.ach||0)<2&&Math.random()<.7){const h=['doree','disco','savante','banquiere','ninja','rousse'].find(h=>format(G).hens.includes(h)&&p.g>=henCost(G,h)+5);if(h){A(i,'hen',h);continue}}
   if(!p.dog&&p.g>70&&Math.random()<.2){A(i,'bonus','chien');continue}
   if(G.ev!='gentil'&&Math.random()<.5){const t=pick(R.actifs(G).filter(x=>x!=i)),h=Object.keys(CRASSES).filter(h=>p.g>=crCost(G,h)&&!crNon(G,h,t));if(h.length){A(i,'cr',{k:pick(h),c:t});continue}}
   A(i,'fin')}
@@ -30,4 +30,4 @@ const med=a=>a.sort((x,y)=>x-y)[a.length>>1];let OUT=0;
 const cmd=process.argv[2];
 if(cmd=='retard')for(const N of[2,3,4,6])for(const x of process.argv.slice(3).map(Number)){R.RETARD[N]=[x,x,x];const K=1200,o=Array.from({length:K},()=>play(1,Array(N).fill(1),'net')),w=Array(N).fill(0);o.forEach(g=>w[g.pos]++);console.log(N,'joueurs, +'+x+' par place :',w.map(y=>(y/K*100).toFixed(1)).join(' | '))}
 if(cmd=='duree')for(const mode of['net'])for(const N of[3,4,5,6])console.log(mode,N,[0,1,2].map(l=>{const o=Array.from({length:40},()=>play(l,Array(N).fill(1),mode));return med(o.map(x=>x.r))+' manches '+med(o.map(x=>x.min)).toFixed(0)+' min, '+Math.max(...o.map(x=>x.max))+' o'}).join('  ;  '));
-if(cmd=='out'){OUT=.004;for(const N of[2,3,4,6])for(const m of['net'])for(let i=0;i<1500;i++)play(rnd(3),Array(N).fill(0).map(()=>1+rnd(12)),m);console.log('départs ok')}
+if(cmd=='out'){OUT=.004;for(const N of[2,3,4,6])for(const m of['net'])for(let i=0;i<1500;i++)play(rnd(N>4?3:4),Array(N).fill(0).map(()=>1+rnd(12)),m);console.log('départs ok')}

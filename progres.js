@@ -42,6 +42,8 @@ const profil=n=>({id:Math.random().toString(36).slice(2,10),name:n,xp:0,eq:{},te
 
 /* Ce que rapporte chaque action, en XP */
 const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,espece:3,plume:5,boite:1,vol:4,dbl:5,mini:8,duel:8,chien:5,mission:15};
+/* Les pièces offertes au départ du Blitz ne comptent pas */
+const posees=(G,p)=>Math.max(0,p.parts-(format(G).parts||0));
 const victoire=n=>20+10*n;
 /* Contre des bots seulement, l'XP est multipliée selon leur difficulté */
 const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?1:A.reduce((s,p)=>s+BOTS[p.bot-1].x,0)/A.length};
@@ -49,7 +51,7 @@ const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?
 function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
  const o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,n=p.c.n||[0,0,0],co=coefBots(G,i),L=[],A=(k,un,pl,x)=>{if(k)L.push([`${k} ${k>1?pl:un}`,k*x])};
  A(n[0],'bonne réponse Poussin','bonnes réponses Poussin',XPA.poussin);A(n[1],'bonne réponse Poule','bonnes réponses Poule',XPA.poule);A(n[2],'bonne réponse Coq','bonnes réponses Coq',XPA.coq);
- A(p.parts,'pièce de fusée posée','pièces de fusée posées',XPA.piece);A(especes(p),'espèce de poule au poulailler','espèces de poules au poulailler',XPA.espece);A(p.pl.length,'plume volée','plumes volées',XPA.plume);if(w)L.push([G.via=='poules'?'Victoire achetée':G.via=='crasses'?'Parrain de la basse-cour':G.via=='fusee'?'Décollage réussi':'Victoire',victoire(G.p.length)]);
+ A(posees(G,p),'pièce de fusée posée','pièces de fusée posées',XPA.piece);A(especes(p),'espèce de poule au poulailler','espèces de poules au poulailler',XPA.espece);A(p.pl.length,'plume volée','plumes volées',XPA.plume);if(w)L.push([G.via=='poules'?'Victoire achetée':G.via=='crasses'?'Parrain de la basse-cour':G.via=='fusee'?'Décollage réussi':G.via=='duel'?'Duel final gagné':G.via=='avance'?'Le plus avancé':'Victoire',victoire(G.p.length)]);
  A(p.c.bo,'boîte d\'œufs','boîtes d\'œufs',XPA.boite);A(p.c.vol,'question chipée','questions chipées',XPA.vol);A(p.c.dbl,'quitte ou double réussi','quittes ou doubles réussis',XPA.dbl);A(p.c.mini,'mini-jeu gagné','mini-jeux gagnés',XPA.mini);A(p.c.duel,'duel gagné','duels gagnés',XPA.duel);
  A(p.c.chien,'crasse bloquée','crasses bloquées',XPA.chien);A(p.md.length,'mission réussie','missions réussies',XPA.mission);if(!p.out)L.push(['Partie terminée',XPA.fin]);
  let xp=L.reduce((s,l)=>s+l[1],0);const c=Math.round(co*100);if(c<100){const m=Math.round(xp*co);L.push([`Contre des bots : × ${(c/100).toString().replace('.',',')}`,m-xp]);xp=m}
@@ -58,7 +60,7 @@ function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
  if(ac.length){const x=ac.reduce((t,k)=>t+XPS[+k.at(-1)],0);L.push([ac.length+(ac.length>1?' succès débloqués':' succès débloqué'),x]);xp+=x}return{L,ac,xp}}
 /* Compteurs du profil une fois la partie ajoutée. Contre des bots faciles seulement, les cumuls des succès n'avancent pas. */
 function apres(pr,G,i){const p=G.p[i],w=G.winner==i,cu={...cumul0(),...pr.cu},c=p.c,o=G.p.filter((_,k)=>k!=i),plus=(k,x)=>cu[k]+=+x||0;
- if(coefBots(G,i)>=.7){plus('vf',w&&G.via=='fusee');plus('vp',w&&G.via=='poules');plus('vc',w&&G.via=='crasses');plus('pf',p.parts);plus('po',c.po);plus('bo',c.bo);plus('coq',c.coq);plus('ser',c.serie>=6);plus('tet',p.tot>=12&&p.ok/p.tot>=.75);plus('paix',w&&!c.cr);plus('md',p.md.length);plus('mag',c.maxg>=250);
+ if(coefBots(G,i)>=.7){plus('vf',w&&G.via=='fusee');plus('vp',w&&G.via=='poules');plus('vc',w&&G.via=='crasses');plus('pf',posees(G,p));plus('po',c.po);plus('bo',c.bo);plus('coq',c.coq);plus('ser',c.serie>=6);plus('tet',p.tot>=12&&p.ok/p.tot>=.75);plus('paix',w&&!c.cr);plus('md',p.md.length);plus('mag',c.maxg>=250);
   plus('dav',w&&o.some(x=>!x.bot&&x.lv>p.lv));plus('rob',w&&o.some(x=>x.bot==3));for(const k of['vol','mini','duel','chien','cr','dbl'])plus(k,c[k])}
  return{...pr,n:pr.n+1,w:pr.w+(w?1:0),th:ajout(pr.th,p.th),cu}}
 const ajout=(a,b)=>{const r={...a};for(const t in b){const x=r[t]||[0,0];r[t]=[x[0]+b[t][0],x[1]+b[t][1]]}return r};

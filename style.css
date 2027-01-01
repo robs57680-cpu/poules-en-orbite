@@ -209,3 +209,8 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 /* Trois chiffres de graines tiennent à côté des cinq pièces de fusée */
 #top.n3 .sc .f,#top.n5 .sc .f,#top.n6 .sc .f{gap:2px;font-size:17px}#top.n3 .sc .f svg,#top.n5 .sc .f svg,#top.n6 .sc .f svg{width:15px;height:15px}
 #top.n3 .dots,#top.n5 .dots,#top.n6 .dots{gap:2px}#top.n3 .dots i,#top.n5 .dots i,#top.n6 .dots i{width:6px}
+
+/* Blitz : temps du tour, en barre tout en haut de l'écran et en secondes dans le titre */
+#chrono{position:absolute;left:0;right:0;top:0;height:7px;z-index:7;background:#0003;display:none;pointer-events:none}#chrono.on{display:block}
+#chrono i{display:block;height:100%;background:#2c7a3a}#chrono.vite i{background:var(--red)}
+.chr{display:inline-block;font-size:17px;background:var(--ink);color:#fff;border-radius:9px;padding:1px 8px;vertical-align:middle;white-space:nowrap}
