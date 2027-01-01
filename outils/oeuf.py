@@ -40,6 +40,11 @@ async def main():
   await p.wait_for_function("document.querySelector('.toile')");await p.wait_for_function("G.scr.t=='mini'&&G.scr.sc[1]!=null&&G.scr.sc[2]!=null",timeout=9000);await p.evaluate("miniStop();jeu('mini',50)");await ok('scores des bots valables',"G.scr.ph=='res'&&G.scr.sc.every(x=>x>0)||JSON.stringify(G.scr)");await S('17-scores')
   # chaque jeu jusqu'au bout, en normal et en défi éclair, sans toucher l'écran
   await p.evaluate("G=null;role=null;ecran='menu';render();window.__f={};for(const c of[0,3])for(const k of LEGS){const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:300px;height:420px;display:flex;flex-direction:column';document.body.append(e);const api={d:0,s:0};const M=MINI[k];let L=[],t0=performance.now();M.run(e,graine(5),c?M.cd:M.dur,{pts(n){api.s=n},boucle(f){L.push(f)},apres(s,f){api.d=s;api.f=f},fin(s){window.__f[k+c]=s;e.remove()}},c);let t=0;while(t<api.d){t+=1/30;L.forEach(f=>f(t))}api.f()}")
+  R=[]
+  for d,but,vise in(("va('surprise');document.querySelector('.legc').click()",'surprise','legende'),("va('stade');document.querySelector('.legc').click()",'stade','legende'),("va('surprise');A.va('boutique')",'surprise','boutique'),("va('boutique');A.objet(Object.keys(OBJETS).find(k=>!OBJETS[k].leg))",'boutique','objet')):
+   await p.evaluate("G=null;role=null;A."+d);a=await p.evaluate('ecran');await p.click('#ov .hd [data-a]:last-child',force=True);z=await p.evaluate('ecran');R.append(a==vise and z==but or f'{a} vers {z}')
+  print('ok ' if all(x is True for x in R) else 'RATÉ','boutons Retour',[x for x in R if x is not True] or '')
+  await ok('boutons tous reliés à une action',"(()=>{const M=[];for(const[e,c]of[['surprise',0],['boutique',0],['stade',0],['objet',Object.keys(OBJETS)[0]],...LEGS.map(k=>['legende',k])]){ecran=e;if(c)cible=c;rapportFin=null;render();document.querySelectorAll('#ov [data-a]').forEach(b=>A[b.dataset.a]||M.push(e+':'+b.dataset.a))}return !M.length||M.join()})()")
   await ok('les trois jeux vont au bout',"Object.keys(window.__f).length==6&&Object.values(window.__f).every(x=>Number.isFinite(x)&&x>=0)||JSON.stringify(window.__f)")
   print('ERREURS',errs) if errs else print('aucune erreur');await b.close()
 asyncio.run(main())

@@ -5,7 +5,7 @@ const BOTS=[
  {n:'Bot moyen',noms:['Bernadette','Gonzague','Gertrude','Marcel','Huguette'],p:[.88,.71,.5],ms:[3500,8000],mini:.86,chien:.9,x:.7,eq:{h:'viking',d:'automne',f:'pasteque'}},
  {n:'Bot difficile',noms:['Dr Ergot','Einsteck','Mme Plumeau','Général Coq','Pythagoque'],p:[.96,.86,.68],ms:[2300,5200],mini:1,chien:1.06,x:1,eq:{h:'cosmo',d:'galaxie',f:'or',r:'dore'}}];
 /* Scores typiques d'un très bon joueur, par mini-jeu */
-const FORT={taupe:19,oeufs:31,saut:14,pile:84,intruse:13,course:62,reflexe:2250,memoire:20,tri:18,compte:10,file:22,jet:130,tour:60,lame:140};
+const FORT={taupe:19,oeufs:31,saut:14,pile:84,intruse:13,course:62,reflexe:2250,memoire:20,tri:18,compte:10,file:22,jet:130,tour:50,lame:140};
 /* Même chose pour le défi éclair du chien, en facile, moyen et difficile */
 const FORTX={taupe:[9,12,14],oeufs:[12,17,19],saut:[5,6,7],pile:[42,44,46],intruse:[6,6,6],course:[34,37,40],reflexe:[690,690,690],memoire:[9,10,11],tri:[9,10,11],compte:[5,5,5],file:[12,13,13],jet:[55,55,52],tour:[28,27,26],lame:[38,36,36]};
 /* Scores qu'un humain ne dépasse guère : [mini-jeu, défi] */

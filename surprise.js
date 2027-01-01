@@ -64,7 +64,7 @@ addEventListener('DOMContentLoaded',()=>{Object.assign(ECR,ECRO);
    OE_.ph='';const q=P[p.id];if(r=='ok'&&q){/* le gain est enregistré avant l'animation : fermer l'appli ne fait rien perdre */const x=ouvrirOeuf(q,i);if(x){garde(x.p);OE_.g=x.g;OE_.coups=0;OE_.ph='coque'}}
    else OE_.msg=r=='non'?'Il faut regarder la pub jusqu\'au bout pour ouvrir l\'œuf.':'Pas de pub disponible pour l\'instant. Réessaie dans un moment.';if(!G){if(r=='ok')ecran='surprise';render()}},
   casse(){if(OE_.ph!='coque')return;OE_.coups++;snd('tap');if(navigator.vibrate)navigator.vibrate(18);if(OE_.coups>2){OE_.ph='gain';snd(OE_.g=='l'?'win':'ok')}render()},
-  finoeuf(){A.va('surprise')},versboutique(){A.va('boutique')},
+  surprise(){A.va('surprise')},boutique(){A.va('boutique')},stade(){A.va('stade')},/* boutons Retour */finoeuf(){A.va('surprise')},versboutique(){A.va('boutique')},
   objet(k){const o=Object.hasOwn(OBJETS,k)&&OBJETS[k];if(!o)return;if(o.leg)return A.legende(o.leg);cfg.me=ecran=='perso'&&P[cible]?cible:cfg.me;cible=k;ecran='objet';net_();render()},
   legende(k){cible=k;rapportFin=null;ecran='legende';net_();render()},
   acheter(k){const p=P[cfg.me],o=Object.hasOwn(OBJETS,k)&&OBJETS[k];if(!p||!o||possede(p,o.t,o.k)||solde(p)[o.r==2?'l':'f']<OEUF.prix)return;garde({...p,su:{...p.su,o:[...p.su.o,k]},eq:{...p.eq,[o.t]:o.k},te:Date.now()});snd('win');cible=k;ecran='obtenu';render()},

@@ -90,7 +90,7 @@ const jetpoule=(r,dur,E,court)=>{const al=1/allure(court),O=[],FL=[];let y=260,v
 
 /* ---------- 2. La tour infernale : empiler les étages au bon moment ---------- */
 const HE=38,COULT=[['#c93a1e','#8d2411'],['#e8a22b','#a86a10'],['#3f9a4c','#22602c'],['#2f86c4','#174b87'],['#8a63c9','#553690'],['#d6458b','#8d1f58']],LOC=['rousse','savante','disco','voyante','banquiere','ninja','poussin','doree'];
-const PALT=[[10,'Dans les nuages !'],[20,'Dans l\'espace !'],[30,'La Lune !']];
+const PALT=[[8,'Dans les nuages !'],[16,'Dans l\'espace !'],[25,'La Lune !']];
 const tour=(r,dur,E,court)=>{const v=allure(court);let T=[],ch=[],cur=null,vue=0,haut=0,serie=0,pause=0,ph=0,n=0,atteint=0,onde=null;
  const sol=H-70,base=()=>{T=[{x:W/2,w:170,c:0}]},nouvel=()=>{const p=T.at(-1),k=T.length;cur={w:p.w,c:n%6,amp:118+r()*26,per:Math.max(1.05,2.5-k*.065)*v,ph:r()<.5?-Math.PI/2:Math.PI/2,t:0,y:null,x:0,i:n++};place(cur)},place=c=>{c.x=W/2+c.amp*Math.sin(c.ph+c.t/c.per*PI2)};
  base();nouvel();
@@ -155,7 +155,7 @@ const lame=(r,dur,E,court)=>{const v=allure(court),gr=720/(v*v),O=[],M=[],TR=[],
 const faire=f=>(el,r,dur,api,court)=>lance(el,f,r,dur,api,court);
 Object.assign(MINI,{
  jet:{n:'Jetpoule',leg:1,t:'Maintiens pour voler, relâche pour descendre. Suis le fromage, évite les cailloux, et attrape le piment pour passer en turbo.',u:'pts',dur:30,cd:11,f:jetpoule,run:faire(jetpoule)},
- tour:{n:'La tour infernale',leg:1,t:'Touche pour lâcher l\'étage pile au-dessus du précédent. Ce qui dépasse est perdu. Enchaîne les « Parfait » et monte jusqu\'à la Lune.',u:'pts',dur:30,cd:11,f:tour,run:faire(tour)},
+ tour:{n:'La tour infernale',leg:1,t:'Touche pour lâcher l\'étage pile au-dessus du précédent. Ce qui dépasse est perdu. Enchaîne les « Parfait » et monte jusqu\'à la Lune.',u:'pts',dur:25,cd:11,f:tour,run:faire(tour)},
  lame:{n:'Fromage ninja',leg:1,t:'Tranche les fromages du bout du doigt. Trois d\'un seul geste font un combo. Surtout, ne touche pas les poules !',u:'pts',dur:30,cd:11,f:lame,run:faire(lame)}});
 window.lanceTest=lance; // pour outils/legendes.py
 /* Aperçu animé : le jeu se joue tout seul, sans son, tant que l'élément est à l'écran */
