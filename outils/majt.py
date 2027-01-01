@@ -1,3 +1,4 @@
+import os
 import asyncio,shutil,http.server,threading,os
 from playwright.async_api import async_playwright
 W='outils/site';shutil.rmtree(W,ignore_errors=True);shutil.copytree('.',W,ignore=shutil.ignore_patterns('.git'))
@@ -10,7 +11,7 @@ def sub(f,a,b):
  s=open(f'{W}/{f}').read();assert a in s;open(f'{W}/{f}','w').write(s.replace(a,b))
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();p=await b.new_page(viewport={'width':390,'height':760});errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));p=await b.new_page(viewport={'width':390,'height':760});errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
   U='http://localhost:8111/#abcdefghijkl2345';await p.goto(U);await p.wait_for_timeout(800)
   await p.evaluate("cfg.son=false;const q=profil('Robin');q.xp=700;P[q.id]=q;cfg.me=q.id;sauverP();sauverC();render()")
   await p.click('[data-a=vermaj]');await p.wait_for_timeout(500);print(await p.evaluate("[VERSION,MAJ.dispo,MAJ.etat]"));await p.screenshot(path='outils/r1.png')

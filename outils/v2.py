@@ -1,3 +1,4 @@
+import os
 import asyncio
 from playwright.async_api import async_playwright
 MOCK=r'''(()=>{const id='p'+Math.random().toString(36).slice(2);const ch=new BroadcastChannel('room');const peers={[id]:{peer:id,sameTab:true,isMe:true,presence:{}}};let cb=[];const lat=()=>80+Math.random()*120;
@@ -15,12 +16,12 @@ BOT=r'''()=>{window.__c=0;const ok=e=>e&&!e.disabled&&e.offsetParent!==null;wind
  const ed=document.querySelector('#ed');if(ed){val=Math.random()<.5?G.q.good:'patatras';ed.value=val;document.querySelector('[data-a=ecrit]').click();return}
  const root=document.querySelector('#ov.on')||document.querySelector('#pan');let b=[...root.querySelectorAll('[data-g],[data-a=sub],[data-a=pret]')].filter(ok);if(!b.length)return;
  if(s.t=='hub'&&!sub){const f=b.filter(x=>x.dataset.g=='fin'),o=b.filter(x=>x.dataset.v&&x.dataset.a=='sub');const c=o.find(x=>x.dataset.v=='choix');if(c)return c.click();const p=G.p[G.cur];
-   if((p.dent&&!G.built&&p.g>=40)||(!p.dent&&!G.built&&(p.parts==5||p.g>=partCost(G))))return o.find(x=>x.dataset.v=='fusee').click();if(Math.random()<.35)return pick(o).click();return f[0].click()}
+   const V=b.find(x=>x.dataset.g=='victoire');if(V)return V.click();if((p.dent&&!fait(G)&&p.g>=40)||(!p.dent&&!fait(G)&&(p.parts==5||p.g>=partCost(G))))return o.find(x=>x.dataset.v=='fusee').click();if(Math.random()<.35)return pick(o).click();return f[0].click()}
  if(s.t=='q'&&G.q.ph=='ask'){const r=b.filter(x=>x.dataset.g=='rep'),g=r.find(x=>x.textContent==G.q.good);return(Math.random()<.65?g:pick(b)).click()}
  pick(b).click()},SPD)}'''
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();c=await b.new_context(viewport={'width':390,'height':760})
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));c=await b.new_context(viewport={'width':390,'height':760})
   errs=[]
   async def page(init=None,ctx=c):
    p=await ctx.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append('C '+m.text))
@@ -30,7 +31,7 @@ async def main():
   p=await page();await p.evaluate("""()=>{localStorage.clear();localStorage.setItem('poules-en-orbite-cfg',JSON.stringify({n:['Robin','Léa'],len:1,sec:30,son:true,face:true}));localStorage.setItem('poules-en-orbite',JSON.stringify({len:1,sec:30,round:4,first:0,cur:1,ev:'lune',evT:'geo',deck:['pizza'],p:[{name:'Robin',g:88,hens:['disco','rousse'],parts:2,bec:1,swap:0,ok:5,tot:8,cr:1,streak:1},{name:'Léa',g:40,hens:['ninja'],parts:1,dent:true,bec:0,swap:1,ok:4,tot:8,cr:0,streak:0}],ms:600000,over:false,stage:'hub',done:0,qLeft:1,themes:['geo','art','pop']}));window.onpagehide=null}""")
   await p.reload();await p.wait_for_timeout(300);S=lambda q,n:q.screenshot(path=f'outils/v{n}.png')
   await S(p,'01menu');await p.click('[data-a=reprendre]');await p.wait_for_timeout(200);print('migré',await p.evaluate("[G.scr.t,G.p.map(p=>[p.name,p.g,p.parts,p.hens.length]),G.round]"));await S(p,'02hub')
-  await p.click('[data-a=pause]');await p.click('[data-a=profil]');await S(p,'03profil');await p.evaluate("P[cfg.me].xp=4200;A.va('perso')");await S(p,'04perso');await p.click('[data-v=bonbon]');await p.click('[data-a=onglet][data-v=h]');await p.click('[data-v=viking]');await p.click('[data-a=onglet][data-v=f]');await p.click('[data-v=vache]');await p.wait_for_timeout(100);await S(p,'05perso2')
+  await p.click('[data-a=pause]');await p.click('[data-a=profil]');await S(p,'03profil');await p.evaluate("P[cfg.me].xp=4200;A.va('perso');A.onglet('d')");await S(p,'04perso');await p.click('[data-v=bonbon]');await p.click('[data-a=onglet][data-v=h]');await p.click('[data-v=viking]');await p.click('[data-a=onglet][data-v=f]');await p.click('[data-v=vache]');await p.wait_for_timeout(100);await S(p,'05perso2')
   await p.evaluate("A.menu();A.va('local')");await S(p,'06local');await p.click('[data-a=golocal]');await S(p,'07vs')
   # parties locales
   for k in range(1):

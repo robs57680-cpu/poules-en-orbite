@@ -1,9 +1,10 @@
+import os
 import asyncio,re
 from playwright.async_api import async_playwright
 BOT=re.search(r"BOT=r'''(.*?)'''",open('outils/v2.py').read(),re.S).group(1)
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();errs=[]
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));errs=[]
   async def tel(url):
    c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text));await p.goto(url);await p.wait_for_timeout(600);return c,p
   async def nom(p,n):

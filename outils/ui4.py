@@ -1,9 +1,10 @@
+import os
 import asyncio,re
 from playwright.async_api import async_playwright
 v=open('outils/v2.py').read();BOT=re.search(r"BOT=r'''(.*?)'''",v,re.S).group(1);MOCK=re.search(r"MOCK=r'''(.*?)'''",v,re.S).group(1)
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();errs=[]
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));errs=[]
   async def pg(c,init=None):
    p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and 'ERR_' not in m.text and errs.append(m.text))
    if init:await p.add_init_script(init)

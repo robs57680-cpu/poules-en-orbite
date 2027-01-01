@@ -1,8 +1,9 @@
+import os
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();p=await b.new_page(viewport={'width':390,'height':760});errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));p=await b.new_page(viewport={'width':390,'height':760});errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
   S=lambda n:p.screenshot(path=f'outils/o{n}.png')
   await p.goto('file:///home/claude/poules/index.html');await p.evaluate("cfg.son=false;RYTHME=1e6;for(const n of['Robin']){const q=profil(n);P[q.id]=q;cfg.me=q.id}cfg.loc=[cfg.me,'bot:1','bot:1','bot:2'];A.golocal();window.H=G.p.findIndex(p=>!p.bot);window.Bt=(H+1)%4;act(G,H,'start');G.round=4;G.ev=null;G.cur=H;G.scr={t:'turn'};G.done=0;G.p[H].hens=['rousse','savante','disco'];G.p[H].parts=3;G.p[Bt].parts=4;G.p[Bt].hens=['rousse','rousse','disco','ninja','disco','rousse'];act(G,H,'ok');render()")
   await S(1);await p.click('[data-g=cadeau]');await p.wait_for_timeout(200);await S(2)

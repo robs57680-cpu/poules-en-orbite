@@ -1,8 +1,9 @@
+import os
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
  async with async_playwright() as pw:
-  b=await pw.chromium.launch();c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();e=[];p.on('pageerror',lambda x:e.append(str(x)))
+  b=await pw.chromium.launch(executable_path=os.environ.get('CHROME'));c=await b.new_context(viewport={'width':390,'height':760});p=await c.new_page();e=[];p.on('pageerror',lambda x:e.append(str(x)))
   # partie commencée avec la version en ligne actuelle, reprise avec la nouvelle
   await p.goto('file://outils/avant/index.html')
   for t in ('hub','q','dog','mini','duel'):

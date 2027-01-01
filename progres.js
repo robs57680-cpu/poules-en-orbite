@@ -10,8 +10,8 @@ const SUCCES={
  fidele:['Pilier du poulailler','Terminer % parties',x=>x.n,[5,25,100]],
  lune:['Abonné à la Lune','Gagner % parties',x=>x.w,[3,15,50]],
  fusee:['Ingénieur en chef','Gagner % parties en décollant',x=>x.cu.vf,[2,10,30]],
- ferme:['Médaille du concours agricole','Gagner % parties avec un poulailler complet',x=>x.cu.vp,[2,8,25]],
- parrain:['Parrain de la basse-cour','Gagner % parties avec un Grand Casse',x=>x.cu.vc,[2,8,25]],
+ ferme:['Médaille du concours agricole','Gagner % parties en achetant ta victoire',x=>x.cu.vp,[2,8,25]],
+ parrain:['Parrain de la basse-cour','Gagner % parties en réunissant toutes les plumes',x=>x.cu.vc,[2,8,25]],
  pieces:['Mécano de basse-cour','Poser % pièces de fusée',x=>x.cu.pf,[12,60,200]],
  poules:['Couveuse industrielle','Acheter % poules',x=>x.cu.po,[25,120,400]],
  coqs:['Cinq cents cocoricos','Réussir % questions Coq',x=>x.cu.coq,[15,100,500]],
@@ -49,7 +49,7 @@ const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?
 function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
  const o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,n=p.c.n||[0,0,0],co=coefBots(G,i),L=[],A=(k,un,pl,x)=>{if(k)L.push([`${k} ${k>1?pl:un}`,k*x])};
  A(n[0],'bonne réponse Poussin','bonnes réponses Poussin',XPA.poussin);A(n[1],'bonne réponse Poule','bonnes réponses Poule',XPA.poule);A(n[2],'bonne réponse Coq','bonnes réponses Coq',XPA.coq);
- A(p.parts,'pièce de fusée posée','pièces de fusée posées',XPA.piece);A(especes(p),'espèce de poule au poulailler','espèces de poules au poulailler',XPA.espece);A(p.pl.length,'plume volée','plumes volées',XPA.plume);if(w)L.push([G.via=='poules'?'Concours agricole gagné':G.via=='crasses'?'Grand Casse réussi':G.via=='fusee'?'Décollage réussi':'Victoire',victoire(G.p.length)]);
+ A(p.parts,'pièce de fusée posée','pièces de fusée posées',XPA.piece);A(especes(p),'espèce de poule au poulailler','espèces de poules au poulailler',XPA.espece);A(p.pl.length,'plume volée','plumes volées',XPA.plume);if(w)L.push([G.via=='poules'?'Victoire achetée':G.via=='crasses'?'Parrain de la basse-cour':G.via=='fusee'?'Décollage réussi':'Victoire',victoire(G.p.length)]);
  A(p.c.bo,'boîte d\'œufs','boîtes d\'œufs',XPA.boite);A(p.c.vol,'question chipée','questions chipées',XPA.vol);A(p.c.dbl,'quitte ou double réussi','quittes ou doubles réussis',XPA.dbl);A(p.c.mini,'mini-jeu gagné','mini-jeux gagnés',XPA.mini);A(p.c.duel,'duel gagné','duels gagnés',XPA.duel);
  A(p.c.chien,'crasse bloquée','crasses bloquées',XPA.chien);A(p.md.length,'mission réussie','missions réussies',XPA.mission);if(!p.out)L.push(['Partie terminée',XPA.fin]);
  let xp=L.reduce((s,l)=>s+l[1],0);const c=Math.round(co*100);if(c<100){const m=Math.round(xp*co);L.push([`Contre des bots : × ${(c/100).toString().replace('.',',')}`,m-xp]);xp=m}
@@ -74,7 +74,7 @@ function fusion(a,b){if(!a)return b;if(!b)return a;const [h,l]=a.n>b.n||(a.n==b.
 /* Un profil venu d'ailleurs est vérifié champ par champ */
 const N=x=>Number.isFinite(+x)?Math.max(0,Math.floor(+x)):0,net=s=>String(s??'').replace(/[<>"&]/g,'').slice(0,40);
 function propre(x){if(!x||typeof x!='object')return null;const p=profil(net(x.name).slice(0,12)||'Poule');p.id=/^[a-z0-9]{4,12}$/.test(x.id)?x.id:p.id;p.xp=N(x.xp);p.n=N(x.n);p.w=N(x.w);p.te=N(x.te);
- for(const k of['d','r','h','f'])if(x.eq&&typeof x.eq[k]=='string')p.eq[k]=net(x.eq[k]);
+ for(const k of['a','d','r','h','f'])if(x.eq&&typeof x.eq[k]=='string')p.eq[k]=net(x.eq[k]);
  for(const t in THEMES)if(Array.isArray(x.th?.[t]))p.th[t]=[N(x.th[t][0]),N(x.th[t][1])];
  for(const k of MINIS)if(x.rec?.[k])p.rec[k]=N(x.rec[k]);
  p.ac=Array.isArray(x.ac)?x.ac.filter(k=>typeof k=='string'&&/-[012]$/.test(k)&&Object.hasOwn(SUCCES,k.slice(0,-2))):[];for(const k of CUMUL)p.cu[k]=N(x.cu?.[k]);p.dg=Array.isArray(x.dg)?x.dg.map(net).slice(-12):[];

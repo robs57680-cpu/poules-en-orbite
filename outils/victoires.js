@@ -1,0 +1,26 @@
+/* Vérifie les règles cas par cas : plumes, chien, prix, achat de la victoire, classement, avatars, départs, anciennes parties. */
+const fs=require('fs'),A=require('assert');globalThis.window=globalThis;eval(fs.readFileSync('questions.js','utf8'));
+const R=new Function(fs.readFileSync('engine.js','utf8')+';return{newGame,act,crCost,henCost,partCost,plumes,casse,retirer,monter,places,CRASSES,POULES,prixV,classement,complet,AVATARS,PLACES,temps,income}')();
+const neuf=(N=2,mode='net',at={},len=1)=>{const G=R.newGame({mode,len,sec:30,pf:Array.from({length:N},(_,i)=>({id:'a'+i,name:'J'+i,lv:30,xp:0,eq:{a:at[i]}}))});R.act(G,0,'start');while(G.scr.t!='hub')R.act(G,G.cur,'ok');G.ev=null;G.p.forEach(p=>{p.g=999;p.ms=[];p.hens=['rousse','disco']});return G};
+const plein=(G,i)=>{G.p[i].hens=[...Object.keys(R.POULES),...Array(R.places(G)-7).fill('rousse')]};
+const sans=f=>{const r=Math.random;Math.random=()=>.99;try{f()}finally{Math.random=r}};
+const T={
+ plume(){sans(()=>{const G=neuf(),i=G.cur,c=1-i,p=G.p[i];A.equal(R.crCost(G,'dindon'),12);R.act(G,i,'cr',{k:'dindon',c});A.deepEqual(p.pl,['dindon']);R.act(G,i,'ok');A.equal(R.crCost(G,'dindon'),15)})},
+ pies(){sans(()=>{const G=neuf(),i=G.cur,c=1-i;G.p[c].g=800;const a=G.p[i].g,x=R.crCost(G,'pie');R.act(G,i,'cr',{k:'pie',c});A.equal(G.p[c].g,600);A.equal(G.p[i].g,a-x+200);
+  const H=neuf(3),j=H.cur;H.p.forEach((p,k)=>{if(k!=j)p.g=1000});R.act(H,j,'cr',{k:'pies'});H.p.forEach((p,k)=>{if(k!=j)A.equal(p.g,850)})})},
+ chien(al){sans(()=>{const G=neuf(),i=G.cur,c=1-i,p=G.p[i];p.pl=['pie','coq'];p.al=al?1:0;G.p[c].dog=1;R.act(G,i,'cr',{k:'dindon',c});A.equal(G.scr.t,'dog');[0,1].forEach(x=>R.act(G,x,'pret'));[0,1].forEach(x=>R.act(G,x,'mini',5));A.equal(p.pl.length,al?2:1);A.equal(G.p[c].dog,0)})},
+ alibi(){T.chien(1)},
+ parrain(){for(const N of[2,3,6])sans(()=>{const G=neuf(N),i=G.cur,p=G.p[i],c=(i+1)%N;plein(G,c);G.p[c].parts=5;p.pl=['renard','goupil','pie','envers','coq','blaireau','cle','pies','junte'].slice(0,R.plumes(G)-1);R.act(G,i,'cr',{k:'dindon',c});A(R.casse(G,p));R.act(G,i,'ok');A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'crasses')})},
+ // Le cas de Robin : à trois, un adversaire est lui aussi prêt à gagner plus tard dans la manche ; la partie s'arrête quand même
+ achat(){const G=neuf(3),i=G.cur,p=G.p[i],o=(i+1)%3;G.first=i;G.done=0;G.p[o].parts=5;plein(G,o);plein(G,i);const c=R.prixV(G);p.g=c-1;A(!R.act(G,i,'victoire'));A(!R.act(G,o,'victoire'));p.g=c;p.hens.pop();A(!R.act(G,i,'victoire'));p.hens.push('rousse');A(R.act(G,i,'victoire'));A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'poules');A.equal(p.g,0);A.deepEqual(R.classement(G),[i,o,(i+2)%3])},
+ fusee(){const G=neuf(3),i=G.cur,o=(i+1)%3;G.first=i;G.done=0;plein(G,o);G.p[i].parts=5;G.p[i].b2=9;R.act(G,i,'launch');while(G.scr.t=='q'){R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));R.act(G,i,'suite')}A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'fusee')},
+ prix(){for(const N of[2,3,4,5,6])for(const len of[0,1,2]){const G=neuf(N,'net',{},len),i=G.cur;G.p[i].hens=Array(R.places(G)-1).fill('rousse');G.ach=0;A(R.prixV(G)>R.henCost(G,'doree'),`${N} ${len}`);A(R.prixV(G)>100)}},
+ plein(){const G=neuf(),i=G.cur,p=G.p[i];plein(G,i);p.hens[p.hens.indexOf('ninja')]='disco';p.g=9999;A(!R.complet(G,p));A(!R.act(G,i,'hen','rousse'));const n=p.hens.length;A(R.act(G,i,'hen','ninja'));A.equal(p.hens.length,n);A(R.complet(G,p));A.equal(G.scr.h,'Poulailler complet !')},
+ montages(){for(const [N,len,m] of[[2,1,1],[2,0,2],[4,1,2]]){const G=neuf(N,'net',{},len),i=G.cur;G.p[i].g=9999;let k=0;while(R.act(G,i,'build')){R.act(G,i,'rep',G.q.ans.indexOf(G.q.good));R.act(G,i,'suite');R.act(G,i,'ok');k++}A.equal(k,m)}},
+ avatars(){const ref=neuf(2,'net',{0:'hibou',1:'hibou'}),t=(k,f)=>{const G=neuf(2,'net',{0:k,1:k});A.equal(G.p[0].at,k);f(G,G.p[G.cur])};t('castor',G=>A(R.partCost(G)<R.partCost(ref)));t('canard',G=>A(R.henCost(G,'doree')<R.henCost(ref,'doree')));t('renardeau',G=>A(R.crCost(G,'goupil')<R.crCost(ref,'goupil')));t('medor',(G,p)=>A.equal(p.dog,1));t('perroquet',(G,p)=>A.equal(p.bec,3));t('maman',(G,p)=>A.equal(R.income(G,p),R.income(ref,ref.p[0])+3));
+  const G=R.newGame({mode:'net',len:1,sec:30,pf:[{id:'a',name:'A',lv:5,xp:0,eq:{a:'licorne'}},{id:'b',name:'B',lv:5,xp:0,eq:{a:'__proto__'}}]});A.deepEqual(G.p.map(p=>p.at),['cocotte','cocotte'])},
+ chiper(){const G=neuf();G.q={ph:'steal'};A.equal(R.temps(G),22)},
+ depart(){const G=neuf(3),i=G.cur;G.p[(i+1)%3].parts=4;R.retirer(G,(i+1)%3);A.equal(R.classement({...G,winner:i}).at(-1),(i+1)%3);R.retirer(G,(i+2)%3);A.equal(G.scr.t,'fin');A.equal(G.winner,i);A.equal(G.via,'')},
+ ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,8);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
+  let H=m(()=>{});A.equal(H.scr.t,'hub');A.equal(H.built,1);H=m(G=>{G.q={mode:'concours',ph:'ask'};G.scr={t:'q'}});A.equal(H.scr.t,'turn');H=m(G=>{G.lun=[0];G.scr={t:'msg',next:'fin'}});A.equal(H.scr.t,'turn');H=m(G=>{G.fd=true;G.d={j:[0,1]};G.scr={t:'duel',ph:'intro'}});A.equal(H.scr.t,'turn');A(R.act(H,H.cur,'ok'))}};
+for(const k in T){for(let i=0;i<20;i++)T[k]();console.log('ok',k)}

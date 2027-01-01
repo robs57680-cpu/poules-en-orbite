@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 10.
+À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 11.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -14,7 +14,7 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
-- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (7) ; `monter()` convertit les anciennes sauvegardes
+- `engine.js` : règles et réglages d'équilibre, tout en haut. L'état complet est l'objet `G` ; `act(G, joueur, action, valeur)` le fait avancer. `G.v` = format de partie (8) ; `monter()` convertit les anciennes sauvegardes
 - `bots.js` : trois niveaux de bots, trois stratégies (`p.voie` : `fusee`, `poules`, `filou`, une par victoire)
 - `questions.js` : 2017 questions, 16 thèmes, 3 niveaux. Une ligne = `Question|bonne|5 mauvaises` ; `~` en tête = jamais en mode écrit. Ajouter seulement en fin de bloc, car les questions déjà vues sont repérées par leur position
 - `mini.js` : 11 mini-jeux, qui servent aussi de défis du chien ; `oeufs.js` : récolte ; `progres.js` : XP, niveaux, succès ; `art.js` : dessins et objets à débloquer
@@ -24,14 +24,18 @@ JavaScript simple, sans compilation ; les scripts partagent des variables global
 Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres envoient des actions numérotées. Pour les duels, chaque téléphone mesure son propre temps. Dans l'artefact, l'état doit rester sous 4 Ko (3 joueurs à distance au maximum) ; sur le site, 6.
 
 ## Règles voulues par Robin
-- 6 réponses par question ; difficulté au choix ; parties de 30 minutes ou plus
+- 6 réponses par question ; difficulté au choix ; durées voulues : Express 20 minutes, Normale 30, Longue 40 (à 5 ou 6 joueurs, Express est annoncée à 25)
 - Ordre des tours fixe, avec un bonus de graines pour ceux qui jouent après
 - Écart de niveau : coup de pouce au plus faible, moins de graines sur les questions pour le plus fort
-- **Trois victoires équilibrées entre elles** : le Parrain (ligne suivante), la fusée (5 pièces puis décollage), ou le poulailler rempli avec les 7 espèces gardé complet jusqu'au tour suivant, puis question du jury réussie (ratée : une poule au hasard s'en va). Un seul renard peut viser un poulailler complet entre deux passages du jury (`p.jr`). L'équilibre se règle d'abord par le **nombre de poules à acheter** (`PLACES`), pas par la taille à l'écran
-- Le Parrain (v10) : chaque type de crasse réussi donne une plume, une seule fois (`p.pl`). Avec `PLUMES` plumes, le Grand Casse est annoncé ; au tour suivant, duel contre le joueur le mieux placé (`casseDuel`). Gagné : victoire. Perdu ou égalité : 2 plumes en moins (`AMENDE`). Crasse bloquée par un chien : une plume en moins. Esquive ninja : ni gagnée ni perdue. Crasse collective : une seule plume
+- **Trois victoires équilibrées entre elles** : la fusée (5 pièces puis décollage), le poulailler (rempli avec les 7 espèces, puis victoire achetée d'un coup, action `victoire`), le Parrain (toutes les plumes). **La première arrête la partie tout de suite** (`gagne`) : plus de dernière chance pour les suivants, ni question du jury, ni duel du Grand Casse, ni duel final. Les autres sont classés selon leur objectif le plus avancé (`avances`, `classement`)
+- Prix de la victoire (`prixV`) : places du poulailler × `PRIXV`, et toujours plus qu'une poule aux œufs d'or achetée en dernier. Un seul renard peut viser un poulailler complet entre deux tours de son propriétaire (`p.jr`) ; les pies ne sont pas limitées
+- Poulailler plein sans toutes les espèces : une espèce manquante remplace une poule en double (`accueille`)
+- `MONTAGES` : un ou deux montages par tour selon les joueurs et la durée ; la surcote des poules commence après autant d'achats
+- Avatars (v11, `AVATARS` et `fx` dans `engine.js`, dessins `AVD` dans `art.js`) : douze, débloqués du niveau 1 au niveau 27, un seul actif (`p.at`, choisi dans `eq.a`), chacun avec un bonus léger. Les bots en tirent un de leur niveau
+- Le Parrain : chaque type de crasse réussi donne une plume, une seule fois (`p.pl`). Avec `PLUMES` plumes, la partie est gagnée. Crasse bloquée par un chien : une plume en moins. Esquive ninja : ni gagnée ni perdue. Crasse collective : une seule plume
 - Nombre de crasses libre par tour, +25 % à chaque crasse du même tour (`RAFALE`, compteur `G.cn`). Les crasses qui rapporteraient une nouvelle plume coûtent plus cher à chaque plume déjà prise (`MEFIANCE`, levier d'équilibre)
-- Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`)
-- Au-delà de 2 pièces de fusée, de la moitié du poulailler ou de la moitié des plumes, l'avancée est cachée aux autres. Un poulailler complet et un Grand Casse sont annoncés
+- Le prix des poules monte à chaque achat ; dans un même tour, la 2e coûte le double, la 3e le triple (`SURCOTE`), sauf si deux montages par tour sont permis : la hausse part alors de la 3e
+- Au-delà de 100 graines (`SECRET`), de 2 pièces de fusée, de la moitié du poulailler ou de la moitié des plumes, l'avancée est cachée aux autres. Seul un poulailler complet est annoncé
 - Pendant le tour de l'autre : récolte des œufs, à la place de l'écran de question. 4 œufs par boîte à deux, puis 6, 8, 10 et 12 à six joueurs, 1-2-4-8-16 graines, 5 boîtes au maximum, œufs périmés à repérer. Œuf frais jeté : la poule boude 10 secondes
 - Question ratée : l'adversaire la reçoit avec ses six réponses, sans savoir laquelle a été cliquée
 - Crasse « écrire la réponse » : en cas de faute, c'est l'adversaire qui juge
@@ -41,15 +45,20 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Crasses collectives à partir de 3 joueurs (`z:'t'`), 75 % du prix simple par adversaire ; les chiens n'y peuvent rien, la ninja esquive
 - Une crasse gratuite l'est jusqu'à 50 graines
 - Bots jugés trop faciles par Robin en version 8, renforcés en version 9
-- Poule ninja : 15 % d'esquive
+- Poule ninja : 10 % d'esquive. Pies : 25 % des graines (15 % pour la nuée), sans plafond
+- Question à chiper ou réponse à juger : l'écran ne réagit pas pendant 2 secondes (`PAUSE`, `fige`), pour éviter les clics perdus pendant la récolte
 - Missions et colis qui orientent vers l'une des trois victoires
 - XP selon les actions ; contre des bots seulement, × 0,4 / 0,7 / 1
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
 
 ## Équilibre mesuré
-Part de victoires du poulailler, bots moyens puis difficiles, 260 parties par case, version 9 : à deux, Express 40 et 58 %, Normale 43 et 46 %, Longue 55 et 52 %. De 3 à 6 joueurs : Normale 41 à 48 % puis 59 à 68 %, Longue 44 à 57 % puis 54 à 69 %. Point faible connu : Express à 3 joueurs ou plus entre bots difficiles, 70 à 78 %.
+Version 11, trois voies mélangées au hasard, bots moyens et difficiles mêlés, 1500 parties par case : chaque voie gagne de 30 à 36 % du temps (équité : 33 %), pour toutes les durées et de 2 à 6 joueurs. Entre bots moyens seulement, à deux et à trois : de 22 à 42 %, le plus bas étant le Parrain en Express à trois. Parties estimées à 20, 29 et 40 minutes à deux, 22, 31 et 39 à trois ; bots difficiles : environ 6 minutes de moins
 
-Version 10, trois voies mélangées au hasard, 150 à 250 parties par case, part de chaque voie (équité : 33 %), bots moyens puis difficiles. À deux : Parrain 31 et 34 % en Express, 40 et 36 % en Normale, 35 et 35 % en Longue. De 3 à 6 joueurs : Parrain de 24 à 38 %. Points faibles : Express à 3 joueurs ou plus entre bots difficiles, la fusée ne fait que 15 à 21 % et le poulailler 45 à 48 %. Les chiffres de la version 9 ci-dessus ne comptent que deux voies.
+Durées : estimées par `coop.js` (15 s par question, 20 s par tour, etc.), pas mesurées sur de vraies parties. Un joueur qui ne suit aucune voie met plus longtemps (`node outils/bal.js duree`).
+
+Avatars : entre 52 et 55 % de victoires contre un adversaire sans avatar (équité : 50 %), 8000 parties chacun.
+
+Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent que le dernier, malgré `RETARD`.
 
 ## Sortir une version
 1. Modifier, puis lancer les tests utiles (voir plus bas)
@@ -62,12 +71,13 @@ Version 10, trois voies mélangées au hasard, 150 à 250 parties par case, part
 ## Tests
 À lancer depuis la racine du dépôt :
 
-- `node outils/eq.js 2 300 1` : équilibre des deux victoires (joueurs, parties, niveau des bots de 0 à 2, puis durées au choix, par exemple `02`)
-- `node outils/trois.js 2 1 1 250` : équilibre des trois victoires (joueurs, durée, niveau des bots, parties) ; `node outils/mefiance.js 2 1` : cherche la `MEFIANCE` qui convient
-- `node outils/casse.js` : vérifie les règles du Parrain cas par cas
-- `node outils/nombre.js 2 1` : essaie plusieurs nombres de poules (joueurs, durée 0 à 2)
+- `node outils/victoires.js` : vérifie les règles cas par cas
+- `node outils/regler.js 2 1` : cherche les prix (`PRIXF`, `COUT`, `MEFIANCE`) qui équilibrent les trois victoires et donnent la bonne durée (joueurs, durée 0 à 2). À relancer pour chaque case après un changement de règles
+- `node outils/trois.js 2 1 1 250` : mesure seule des trois victoires (joueurs, durée, niveau des bots, parties)
+- `node outils/avatars.js hibou 8000` : valeur d'un avatar ; `node outils/places.js 3 1 1500` : avantage selon l'ordre du tour
+- `node outils/bal.js out` : départs de joueurs en cours de partie
 - `node outils/suc.js` : rythme des succès ; `node outils/botsim.js` : force des bots
-- Les fichiers `.py` jouent des parties complètes dans un navigateur (Playwright). Ils attendent une copie du jeu dans `/home/claude/poules/`, avec `index-artefact.html` renommé en `index.html`. `net4.py` demande en plus `srv.js` et le paquet npm `firebase-server` (avec `firebase` bloqué en 7.24.0)
+- Les fichiers `.py` jouent des parties complètes dans un navigateur (Playwright). La variable `CHROME` donne le navigateur à utiliser. Ils attendent une copie du jeu dans `/home/claude/poules/`, avec `index-artefact.html` renommé en `index.html`. `net4.py` demande en plus `srv.js` et le paquet npm `firebase-server` (avec `firebase` bloqué en 7.24.0)
 
 ## Pas encore vérifié
 - Les réponses des 1393 dernières questions n'ont pas été relues une par une

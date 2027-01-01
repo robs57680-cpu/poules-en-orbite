@@ -198,3 +198,14 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 
 .esp small.plu{margin-left:8px;display:flex;align-items:center;gap:1px;flex:none}.plu svg{width:14px;height:14px}
 #top.n3 .esp,#top.n4 .esp,#top.n5 .esp,#top.n6 .esp{gap:2px}#top.n3 .esp i,#top.n4 .esp i,#top.n5 .esp i,#top.n6 .esp i{width:4px;height:4px;border-width:1px}#top.n3 .esp small,#top.n4 .esp small,#top.n5 .esp small,#top.n6 .esp small{font-size:11px}#top.n3 .plu,#top.n4 .plu,#top.n5 .plu,#top.n6 .plu{margin-left:3px}#top.n3 .plu svg,#top.n4 .plu svg,#top.n5 .plu svg,#top.n6 .plu svg{width:11px;height:11px}
+
+/* ---------- Version 11 : avatars, classement, pause avant de chiper ---------- */
+.avi{border-radius:13px}
+.sc b .avi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;border-radius:6px}
+.duo .carte .avi{width:74px;height:74px}
+.avt.on{background:var(--moon);outline:3px solid var(--ink)}
+.lig .avi{width:30px;height:30px}
+#ov.fige .an,#ov.fige .btn{opacity:.4;pointer-events:none}
+/* Trois chiffres de graines tiennent à côté des cinq pièces de fusée */
+#top.n3 .sc .f,#top.n5 .sc .f,#top.n6 .sc .f{gap:2px;font-size:17px}#top.n3 .sc .f svg,#top.n5 .sc .f svg,#top.n6 .sc .f svg{width:15px;height:15px}
+#top.n3 .dots,#top.n5 .dots,#top.n6 .dots{gap:2px}#top.n3 .dots i,#top.n5 .dots i,#top.n6 .dots i{width:6px}

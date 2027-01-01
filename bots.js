@@ -22,11 +22,15 @@ function botTour(G,i){const p=G.p[i],N=p.bot-1,B=BOTS[N],h=G.p.length,tot=G.roun
   if(G.qLeft){if(N&&!p.cafe&&p.g>70&&Math.random()<.25*N)return['bonus','cafe'];
   const t=[...G.themes].sort((a,b)=>gainFor(G,b,1,p)-gainFor(G,a,1,p))[0];
   const l=N==2?[0,1,2].sort((a,b)=>gainFor(G,t,b,p)*B.p[b]-gainFor(G,t,a,p)*B.p[a])[0]:N?pick([0,1,1,2]):pick([0,0,1,1,2]);return['ask',{t,l}]}
- if(p.dent&&!G.built&&p.g>=REPARE)return['repare'];
+ if(complet(G,p)&&p.g>=prixV(G))return['victoire'];
+ if(p.dent&&!fait(G)&&p.g>=REPARE)return['repare'];
  // Un poulailler complet en face : à deux, le renard ordinaire suffit ; à plusieurs, mieux vaut celui qui vise
  if(G.ev!='gentil'){const c=actifs(G).find(x=>x!=i&&complet(G,G.p[x])&&!crBloc(G,'goupil',x)),k=c==null?null:(actifs(G).length>2?['goupil','renard']:['renard','goupil']).find(k=>p.g>=crCost(G,k)&&!crNon(G,k,c));
   if(k&&Math.random()<[.5,.85,1][N])return['cr',{k,c}]}
- if(p.voie=='filou'&&p.parts<5){const x=botFilou(G,p,i);if(x)return x}else if(p.voie=='poules'&&p.parts<5){const x=botPoules(G,p);if(x)return x}else if(!p.dent&&(!G.built||(p.bm&&p.parts<5))){if(p.parts==5)return['launch'];if(p.g>=partCost(G))return['build']}
+ // La pie vise celui qui économise pour acheter sa victoire ; sinon, le bot ne connaît que ce qui est affiché
+ if(N&&G.ev!='gentil'){const vaut=x=>G.p[x].dog&&!p.gv?0:.25*(complet(G,G.p[x])?G.p[x].g:Math.min(G.p[x].g,SECRET+20)),c=actifs(G).filter(x=>x!=i&&!crBloc(G,'pie',x)).sort((a,b)=>vaut(b)-vaut(a))[0];
+  if(c!=null&&p.g>=crCost(G,'pie')&&vaut(c)>crCost(G,'pie')*(complet(G,G.p[c])?.7:1.1)&&Math.random()<[0,.5,.8][N])return['cr',{k:'pie',c}]}
+ if(p.voie=='filou'&&p.parts<5){const x=botFilou(G,p,i);if(x)return x}else if(p.voie=='poules'&&p.parts<5){const x=botPoules(G,p);if(x)return x}else if(!p.dent&&(!fait(G)||(p.bm&&p.parts<5))){if(p.parts==5)return['launch'];if(p.g>=partCost(G))return['build']}
  const reste=p.g-(N?0:10);
  if(p.voie!='poules'&&tot<=(h>3?3:4)+G.len&&(G.ach||0)<2&&p.hens.length<[4,5,6][N]&&Math.random()<[.6,.75,.9][N]){const L=N==2?['doree','disco','savante','rousse']:N?['disco','banquiere','savante','ninja','rousse']:['disco','ninja','rousse'],k=L.find(k=>reste>=henCost(G,k));if(k)return['hen',k]}
  if(N&&p.dog<N&&p.g>60+bonCost(p,'chien')&&Math.random()<.3*N)return['bonus','chien'];
@@ -36,7 +40,6 @@ function botTour(G,i){const p=G.p[i],N=p.bot-1,B=BOTS[N],h=G.p.length,tot=G.roun
 
 /* Bot parrain : quelques poules pour les graines, puis une plume après l'autre, en commençant par les plus chères */
 function botFilou(G,p,i){const N=p.bot-1;
- if(casse(G,p))return p.g>150&&!p.dent&&!G.built&&p.g>=partCost(G)?['build']:null;
  if(G.round<=3+G.len&&(G.ach||0)<2&&p.hens.length<[3,4,5][N]){const k=(N?['doree','disco','savante','rousse']:['disco','rousse']).find(k=>p.g>=henCost(G,k));if(k)return['hen',k]}
  if(G.ev=='gentil')return null;
  const V=actifs(G).filter(x=>x!=i).sort((a,b)=>(G.p[a].dog&&!p.gv)-(G.p[b].dog&&!p.gv)||avance(G,b)-avance(G,a)),vise=k=>V.find(c=>!crNon(G,k,c));
@@ -45,9 +48,10 @@ function botFilou(G,p,i){const N=p.bot-1;
 
 /* Bot éleveur : vise le poulailler complet plutôt que la fusée */
 function botPoules(G,p){const L=places(G)-p.hens.length,M=Object.keys(POULES).filter(k=>!p.hens.includes(k)).sort((a,b)=>POULES[b].c-POULES[a].c);
- if(L<1){if(p.dog<Math.max(1,N)&&p.g>=bonCost(p,'chien'))return['bonus','chien'];return p.dent||G.built||p.g<partCost(G)+40?null:['build']}
+ // Complet : deux chiens au plus pour protéger poules et économies, puis tout pour la victoire
+ if(complet(G,p))return p.dog<N&&p.g>=bonCost(p,'chien')?['bonus','chien']:['fin'];
  const C=L>M.length?[...M,...(G.round<6?['disco']:[]),'rousse']:M,k=C.find(k=>p.g>=henCost(G,k));if(!k)return null;
- if(L==1&&!p.dog){if(p.g<henCost(G,k)+BONUS.chien.c)return null;return['bonus','chien']}
+ if(L<=1&&!p.dog){if(p.g<henCost(G,k)+BONUS.chien.c)return null;return['bonus','chien']}
  return['hen',k]}
 
 /* Ce que les bots ont à faire maintenant : liste de {cle, i, a, v, d}, d étant le délai en millisecondes */
