@@ -3,7 +3,7 @@
    - liste/<chef> : l'annonce du lobby, tant que la partie n'a pas commencé ;
    - publics/<chef>/presence/<joueur> : la partie, où chacun ne peut écrire que sa propre place ;
    - signalements : chacun peut en ajouter, personne ne peut les lire dans l'appli ;
-   - bannis/<joueur> : à remplir à la main dans la console Firebase. */
+   - bannis/<joueur> : {n: prénom, m: motifs, t: date}, rempli par moderation.js. Effacer la ligne dans la console Firebase lève le bannissement. */
 {const MAXI=150000,NIVS=[1,3,5,10,15,20],MOTIFS={nom:'Prénom choquant',triche:'Triche',autre:'Autre comportement'};
  const pub=()=>lobby()[0]=='@',chef=()=>lobby().slice(1),moiu=()=>ANON.uid(),esp=()=>PONT.base();
  let L=[],etat='',stop=null,decal=0,cherche='',filtre='',QUI={},salon='',EX=new Set(),seul=0,motif='',annonce='',quand=0,plie=true;

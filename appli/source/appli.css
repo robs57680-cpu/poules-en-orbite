@@ -28,3 +28,4 @@ input{-webkit-user-select:text;user-select:text}
 .pubg{padding:8px 0;display:grid;gap:6px}.pubg+.pubg{border-top:1px solid #0001}.pubg .row{flex-wrap:wrap}
 #pan>.carte:has(>[data-a=pubplie]){margin-top:12px}
 a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.num{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
