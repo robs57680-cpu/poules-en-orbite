@@ -37,3 +37,7 @@
 @keyframes conf{0%{transform:rotate(var(--a)) translateX(10px);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--d)*1.500)) rotate(200deg);opacity:0}}
 .etin{transform-box:fill-box;transform-origin:center;animation:etin 1.9s ease-in-out infinite}@keyframes etin{50%{transform:scale(.2);opacity:.3}}
 .legt{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffe9a0;border-radius:12px;padding:6px 12px;font-weight:800;max-width:360px}.legt svg{width:28px;height:28px;flex:none}
+/* Les joueurs avant la partie */
+.volee .carte{padding:0 0 8px;overflow:hidden;display:flex;flex-direction:column}.duo.volee .carte .posej{display:block;width:100%;height:auto;aspect-ratio:1.042}
+.volee.n1{grid-template-columns:1fr}.volee .qui2{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 8px 0;min-width:0;text-align:left}.volee .qui2>span{min-width:0}.volee .qui2 b{display:block;font-size:19px;line-height:1.1;overflow-wrap:anywhere}
+.duo.volee .carte .avi{width:36px;height:36px;flex:none}.volee .plus{align-items:center;justify-content:center;padding:12px;min-height:150px}.volee .plus b{font-size:18px}.volee .bas2{padding:2px 8px 0}.volee .btn.pt{margin:8px auto 0}

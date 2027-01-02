@@ -81,16 +81,19 @@ function appliquer(pr,G,i,b){if(pr.dg.includes(G.gid))return pr;const w=G.winner
    su : f et l = fragments normaux et légendaires gagnés depuis toujours, n = œufs ouverts, s = œufs d'affilée sans légendaire,
    o = objets achetés (clés d'objets.js), e = mini-jeux légendaires déjà essayés, d = ceux déjà sortis dans une partie depuis leur obtention, b = [jour, œufs déjà ouverts ce jour-là, un bit par place].
    Les compteurs ne font que monter et le solde se calcule : réunir deux copies ne peut donc pas rendre des fragments déjà dépensés. */
-const OEUF={boite:6,frag:.60,leg:.05,garanti:25,prix:3,xp:10}; // le reste des chances, 35 %, donne de l'XP
+const OEUF={boite:6,frag:.60,leg:.05,garanti:25,prix:5,prixl:3,xp:10}; // le reste des chances, 35 %, donne de l'XP
 const su0=()=>({f:0,l:0,n:0,s:0,o:[],e:[],d:[],b:['',0]});
 const jourO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
 /* Œufs déjà ouverts aujourd'hui. Reculer la date du téléphone ne redonne pas de boîte. */
 const ouverts=(p,j=jourO())=>{const b=(p.su||su0()).b;return j>b[0]?0:b[1]};
 const oeufLa=(p,i,j)=>i>=0&&i<OEUF.boite&&!(ouverts(p,j)>>i&1),nbOeufs=(p,j)=>Array.from({length:OEUF.boite},(_,i)=>i).filter(i=>oeufLa(p,i,j)).length;
 const estLeg=k=>typeof LEGO!='undefined'&&Object.values(LEGO).includes(k);
-const solde=p=>{const S=p.su||su0(),l=S.o.filter(estLeg).length;return{f:Math.max(0,S.f-OEUF.prix*(S.o.length-l)),l:Math.max(0,S.l-OEUF.prix*l)}};
+/* Un objet normal coûtait 3 fragments jusqu'à la version 21, et 5 depuis. Ceux payés 5 ont en plus une marque dans su.o (« x-hcactus » pour « h-cactus ») :
+   les anciens achats restent à 3, rien n'est repris, et les versions d'avant gardent la marque sans la comprendre. */
+const marque=k=>'x-'+k[0]+k.slice(2);
+const solde=p=>{const S=p.su||su0(),m=S.o.filter(k=>k[0]=='x').length,l=S.o.filter(estLeg).length;return{f:Math.max(0,S.f-3*(S.o.length-l-m)-(OEUF.prix-3)*m),l:Math.max(0,S.l-OEUF.prixl*l)}};
 /* Ce qu'il reste à gagner : on ne donne plus de fragments devenus inutiles */
-const resteA=p=>{const S=p.su||su0(),L=Object.keys(OBJETS).filter(k=>!S.o.includes(k)),l=L.filter(estLeg).length,q=solde(p);return{f:(L.length-l)*OEUF.prix-q.f,l:l*OEUF.prix-q.l}};
+const resteA=p=>{const S=p.su||su0(),L=Object.keys(OBJETS).filter(k=>!S.o.includes(k)),l=L.filter(estLeg).length,q=solde(p);return{f:(L.length-l)*OEUF.prix-q.f,l:l*OEUF.prixl-q.l}};
 /* Ouvre l'œuf de la place i. Renvoie le nouveau profil et le gain ('l', 'f' ou 'x'), ou rien si la place est vide */
 function ouvrirOeuf(p,i,j=jourO(),h=Math.random()){if(!oeufLa(p,i,j))return null;const S={...su0(),...p.su},R=resteA(p);let g='x';S.b=[j>S.b[0]?j:S.b[0],ouverts(p,j)|1<<i];S.n++;
  if(R.l>0&&(S.s+1>=OEUF.garanti||h<OEUF.leg)){S.l++;S.s=0;g='l'}else{if(R.l>0)S.s++;if(R.f>0&&h<OEUF.leg+OEUF.frag){S.f++;g='f'}}
