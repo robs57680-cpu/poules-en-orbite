@@ -30,22 +30,6 @@ const DEMAIN='Les poules pondent, reviens demain !';
 window.oeufCarte=p=>{if(!oeufActif()||!p||!p.n)return'';const n=nbOeufs(p),x=achetable(p,2)?'Tu peux débloquer un mini-jeu légendaire !':achetable(p,1)?'Tu peux débloquer un objet !':n==OEUF.boite?'Ta boîte du jour est prête':n?`Encore ${plur(n,'œuf')} aujourd'hui`:DEMAIN;
  return `<button class="oeufc" data-a="va" data-v="surprise"><span class="${n?'oeu':''}">${ic('oeuf')}</span><span><b class="f">Œufs surprise</b><small>${x}</small></span>${n||achetable(p,1)||achetable(p,2)?'<i class="pastille"></i>':''}${FLECHE}</button>`};
 
-/* ---------- Les joueurs avant la partie : chacun sa poule, devant son décor, avec tout ce qu'il porte ---------- */
-const PLUMAGE=['rousse','savante','banquiere','doree','voyante','disco']; // couleurs des plumes, sans leurs accessoires
-PLUMAGE.forEach((k,i)=>HC['j'+i]=HC[k]);
-const poseJ=(p,i)=>`<svg class="posej" viewBox="26 8 348 334" preserveAspectRatio="xMidYMid slice" role="img" aria-label="La poule de ${esc(p.name)}">${sceneSVG({hens:[],parts:5,eq:p.eq||{}},i)}${hen('j'+i%6,202,340,2.75,0,i,eqOf(p.eq,'h'),eqOf(p.eq,'g'))}</svg>`;
-/* L : [{p:profil, t:ligne sous le prénom, x:bouton}] ; attend : une place vide à la fin */
-const joueursV=(L,attend)=>`<div class="duo volee n${L.length+(attend?1:0)}">${L.map(({p,t,x},i)=>`<div class="carte c${i%6}">${poseJ(p,i%6)}<span class="qui2">${p.eq&&!p.bot?av(p):''}<span><b class="f">${esc(p.name)}</b><span class="sm">${t}</span></span></span>${x||''}</div>`).join('')}${attend?`<div class="carte plus"><b class="f">${attend}</b></div>`:''}</div>`;
-/* Côté invité : chaque téléphone publie déjà son profil, et l'hôte la liste de ceux qu'il a acceptés (inv). Une version plus ancienne envoie la même chose. */
-function volee(v,moi){const L=[],la=NET.voisins.filter(x=>x.st=='join'&&x.to===v.did&&x.did!==cfg.did).map(x=>propre(x.pf)).filter(Boolean),h=propre(v.pf),lv=p=>'Niveau '+niveau(p.px);let vu=false;
- L.push(h?{p:{...h,name:net(v.nm)},t:`${lv(h)}, chef`}:{p:{name:net(v.nm),bot:1},t:'chef'});
- for(const n of(Array.isArray(v.inv)?v.inv:[]).slice(0,5).map(net)){const k=la.findIndex(p=>p.name==n);if(k>=0){const[p]=la.splice(k,1);L.push({p,t:lv(p)})}else if(moi&&!vu){vu=true;L.push({p:moi,t:'C\'est toi'})}else L.push({p:{name:n,bot:1},t:''})}
- if(moi&&!vu)L.push({p:moi,t:'C\'est toi'});
- /* Dans un lobby de l'appli, le chef annonce aussi le nombre total : le reste, ce sont des bots */
- for(let b=Math.min(JMAX,+(v.lb&&v.lb.n)||0)-L.length;b>0;b--)L.push({p:{name:'Bot',bot:1},t:''});return joueursV(L)}
-/* Côté hôte : lui, ceux qui l'ont rejoint, puis les bots */
-const voleeH=(p,S,B_)=>joueursV([{p,t:`Niveau ${niveau(p.px)}, chef`},...S.map(x=>({p:x.pf,t:'Niveau '+niveau(x.pf.px)})),...B_.map((k,i)=>({p:{name:BOTS[k].n,eq:BOTS[k].eq,bot:1},t:'',x:`<button class="btn alt pt" data-a="netmoins" data-v="${i}">Enlever</button>`}))],S.length||B_.length?'':'On attend les autres…');
-
 /* Une carte par mini-jeu légendaire, avec le jeu qui tourne tout seul */
 const legCarte=(p,k)=>{const a=aLeg(p,k),q=solde(p).l,M=MINI[k],r=p&&p.rec[k];return `<button class="legc ${a?'a':''}" data-a="legende" data-v="${k}"><span class="ap" data-ap="${k}"></span><b class="f">${M.n}</b>${a?`<small>${r?`Record : ${r}`:'Débloqué !'}</small>`:`<span class="trois3">${[0,1,2].map(i=>`<i class="${i<q?'':'non'}">${ic('fragl')}</i>`).join('')}</span>`}</button>`};
 const legCartes=p=>`<div class="legs"><div class="row sp"><h3>Mini-jeux légendaires</h3><span class="sm">${LEGS.filter(k=>aLeg(p,k)).length} sur 3</span></div><div class="leg3">${LEGS.map(k=>legCarte(p,k)).join('')}</div></div>`;

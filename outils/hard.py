@@ -16,7 +16,7 @@ async def main():
   c=await b.new_context(viewport={'width':390,'height':760});h=await pg(c,MOCK);g=await pg(c,MOCK)
   await h.evaluate("P.robin1={...profil('Robin'),id:'robin1',n:5,px:3000};cfg.me='robin1';cfg.did='hhh';NET.moi.did='hhh';publier({did:'hhh'});cfg.len=3;A.online()");await g.evaluate("P.lea123={...profil('Léa'),id:'lea123',n:5};cfg.me='lea123';cfg.did='ggg';NET.moi.did='ggg';publier({did:'ggg'});A.online()")
   await h.click('[data-a=creer]');await g.click('[data-a=rejoindre]',timeout=8000);await h.wait_for_selector('[data-a=lancernet]:not([disabled])');await h.click('[data-a=lancernet]');await g.wait_for_function('G')
-  await h.click('.mode .seg button >> nth=1');await g.wait_for_function("G.p[0].hd=='?'");ok("l'invitée voit le choix de l'hôte",await g.locator('.hdr').count()==1);await S(h,'1-choix')
+  await h.click('.mode .seg button >> nth=1');await g.wait_for_function("G.p[0].hd=='?'");ok("l'invitée voit le choix de l'hôte",await g.locator('.enclos .pj text:has-text("Poule hard")').count()==1);await S(h,'1-choix')
   await h.click('[data-g=start]');await S(h,'2-attente');ok('on attend',await h.evaluate("G.scr.t+(G.scr.ph||'')")=='vs')
   await g.click('.mode .seg button >> nth=1');await h.wait_for_function("G.p[1].hd");await g.click('.mode .seg button >> nth=0');await h.wait_for_function("!G.p[1].hd");await g.click('[data-g=start]');await g.wait_for_function("G.scr.ph=='tir'");await S(g,'3-tirage')
   ok('seul celui qui a choisi a un malus',await g.evaluate("!!MALUS[G.p[0].hd]&&!G.p[1].hd"))
