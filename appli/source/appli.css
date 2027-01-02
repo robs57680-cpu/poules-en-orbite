@@ -1,0 +1,30 @@
+/* Réglages propres à l'appli : encoche, barre d'accueil, polices embarquées */
+@font-face{font-family:"Lilita One";src:url(polices/lilita-one.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Nunito;src:url(polices/nunito-600.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Nunito;src:url(polices/nunito-800.woff2) format("woff2");font-weight:800;font-display:block}
+:root{--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}
+/* iOS oublie parfois ces marges après une pub plein écran : pubs.js garde les dernières valeurs connues */
+@media(orientation:portrait){:root{--haut:max(env(safe-area-inset-top,0px),var(--h0,0px));--bas:max(env(safe-area-inset-bottom,0px),var(--b0,0px))}}
+/* Bouton collé en bas : il couvre lui-même la marge de la barre d'accueil, sans la compter deux fois en fin de défilement */
+#ov .colle{padding-bottom:calc(10px + var(--bas));margin-bottom:calc(-18px - var(--bas))}
+#pan{padding-bottom:calc(14px + var(--bas))}#ov .in{padding-bottom:calc(18px + var(--bas))}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
+#app{padding-top:var(--haut)}
+/* Une bordure transparente prend la couleur de l'écran, mais le contenu qui défile n'y passe pas */
+#ov,#duel{border-top:var(--haut) solid transparent}
+#duel{padding-bottom:var(--bas)}
+#chrono{top:var(--haut)}
+#toast{top:calc(76px + var(--haut))}
+#cri{top:calc(78px + var(--haut))}
+#top.n5~#toast,#top.n6~#toast,#top.n5~#cri,#top.n6~#cri{top:calc(128px + var(--haut))}
+#lien{padding-bottom:calc(10px + var(--bas))}
+.btn.apple,.btn.goog{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:18px}
+.btn.apple{background:#000;color:#fff;box-shadow:0 4px 0 #444}.btn.goog{background:#fff;color:#1f1f1f;box-shadow:0 4px 0 #c9a25a,inset 0 0 0 2px #747775;text-shadow:none}
+.btn.apple svg,.btn.goog svg{width:22px;height:22px;flex:none}
+.cptm{margin:10px 0}.cptm .row{margin-top:6px}
+#charge{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:8px;background:#0a3b44;color:#fff4dd;font-weight:800}#charge .f{font-size:40px}
+.publ{display:grid;gap:8px;width:100%}.pubc{text-align:left;display:grid;gap:2px;min-height:44px}.pubc .f{font-size:20px;overflow-wrap:anywhere}.pubc:disabled{opacity:.6}
+.pubg{padding:8px 0;display:grid;gap:6px}.pubg+.pubg{border-top:1px solid #0001}.pubg .row{flex-wrap:wrap}
+#pan>.carte:has(>[data-a=pubplie]){margin-top:12px}
+a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}

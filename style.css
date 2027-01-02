@@ -242,6 +242,10 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .tl{display:flex;gap:9px;align-items:center;margin-bottom:8px;font-size:16px;line-height:1.25}.tl svg{width:34px;height:34px;flex:none}.tl>span{flex:1}
 .bulle .lienb{justify-self:center;min-height:36px;padding:2px 8px;font-size:14px}
 .reg summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:36px}.reg summary::-webkit-details-marker{display:none}.reg summary svg{width:32px;height:32px;flex:none}.reg summary b{flex:1;font-size:19px}.reg summary::after{content:"+";font:400 24px "Lilita One","Arial Black",sans-serif}.reg[open] summary::after{content:"–"}.reg ul{margin:10px 0 2px;padding-left:20px;display:grid;gap:7px}
+/* Menu à deux modes et lobbys */
+.modes{margin-top:12px}
+.code{text-align:center;display:grid;gap:6px}.code>b{font:400 44px/1.1 "Lilita One","Arial Black",sans-serif;letter-spacing:.14em;margin-right:-.14em;-webkit-user-select:text;user-select:text}
+.codein{text-transform:uppercase;letter-spacing:.14em;text-align:center}.codein::placeholder{letter-spacing:.14em}
 
 /* ---------- Version 18 : scènes de la récolte ---------- */
 #oeufs{position:relative}#oeX{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}#oeX:empty{display:none}#oeX svg{width:min(62%,210px);max-height:96%;overflow:visible;filter:drop-shadow(0 3px 5px #0006)}#oeX g{transform-box:fill-box;transform-origin:center}

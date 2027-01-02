@@ -11,6 +11,41 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 - Une copie existe en artefact Claude privé, intitulé « Poules en orbite »
 - Le lien « poulailler » contient un code secret après `#` : ne jamais l'écrire dans le dépôt
 
+## Appli iPhone et Android (branche `appli`)
+Projet Capacitor 9 dans `appli/`, mode d'emploi dans `appli/LISEZMOI.md`. Le jeu reste commun au site et à l'appli ; seul ajout dans `ui.js` : le champ pour coller le lien d'un poulailler (`window.APPLI`, absent du site). Le site reste sur `main`.
+
+### En ligne et lobbys privés (branche `appli`)
+- L'accueil mène à « Hors ligne » (bots, ou plusieurs joueurs sur un seul téléphone, 4 au maximum) et « En ligne ». « Jouer » reste en premier pour un nouveau profil.
+- Lobby privé : code de 6 caractères sans I, L, O, 0 ni 1, rangé dans Firebase sous `poulaillers/lobby<code>`. Seule la présence y est écrite, donc rien ne reste quand tout le monde est parti. `PONT.aller(code)` y entre sans recharger la page, `PONT.aller('')` revient au poulailler. Logique à la fin de `reseau.js` (`LOB`, `lobPublie`, `lobTrouve`, `lobArret`).
+- Le chef publie `lb` : version, durée, temps par question, places. Même version obligatoire.
+- Les profils des amis d'un lobby restent dans `NET.amis` et ne sont jamais enregistrés sur les autres téléphones ; `fiche(id)` lit les deux.
+- Ami absent 60 s : `p.bot=2` et `p.rb=1`, retirés à son retour. Chef absent 120 s : chaque ami calcule lui-même son XP et quitte. Ces règles ne valent que dans un lobby, pas dans le poulailler.
+
+### Compte et sauvegarde en ligne (branche `appli`)
+- Facultatif (Robin) : on joue sans compte, puis l'accueil propose une fois de sauvegarder, en reprenant la progression du téléphone. Google et Apple seulement, pas d'adresse mail.
+- `appli/source/compte.js`, absent du site. Connexion par le module natif `@capacitor-firebase/authentication`, puis lecture et écriture de `comptes/<uid>` par l'API REST de Firebase. Le téléphone reste la référence ; les copies se réunissent avec `fusion()`.
+- Un compte = un profil et ses questions vues. Suppression du compte dans l'écran Profil, exigée par Apple.
+- Règles dans `regles-firebase.json` (`comptes`), publiées le 1er janvier 2027. Google et Apple sont activés dans Firebase ; adresse d'assistance visible des joueurs : le groupe `poules-en-orbite@googlegroups.com`.
+- Sur Android, Apple est masqué tant que la clé Apple n'existe pas (`ICI` dans `compte.js`).
+- Sans `GoogleService-Info.plist`, l'appli iPhone se ferme au démarrage : le module l'exige.
+
+### Lobbys publics (branche `appli`)
+- `appli/source/publics.js` (liste, recherche, partie rapide, niveau minimum, prénoms filtrés, signaler, bloquer) et `appli/source/anonyme.js` (identité anonyme Firebase, créée seulement à la première ouverture). Absents du site.
+- Nom interne d'un lobby public : `@` + identité du chef. Annonce dans `liste/<chef>`, effacée au lancement ou au départ ; partie dans `publics/<chef>/presence/<joueur>`, où chacun n'écrit que sa place.
+- Réponse écrite : corrigée par le jeu, sans jury, dans un lobby public seulement.
+- Signalements dans `signalements`, à lire dans la console Firebase. Pour bannir : ajouter `bannis/<identité>` = `true` à la main.
+- Connexion « Anonyme » activée et règles de `regles-firebase.json` publiées dans Firebase le 1er janvier 2027. Elles ne changent rien aux poulaillers du site.
+- L'appli et le site jouent ensemble dans le poulailler tant que `VERSION` et `G.v` sont les mêmes (testé en version 20, dans les deux sens).
+
+### Pubs (branche `appli`)
+- Décision de Robin : toutes les questions sont libres, et pas de pub pour gagner plus d'XP en fin de partie. La seule pub récompensée ouvre un œuf surprise, 6 par jour au maximum (Robin, 1er janvier 2027).
+- `APPLI.cadeau()` montre cette pub et rend `'ok'`, `'non'` (fermée trop tôt) ou `'rien'` (aucune disponible). Absent du site : n'afficher le bouton que si elle existe.
+- `appli/source/pubs.js`, absent du site, avec `@capacitor-community/admob`. Une pub en quittant les scores (l'XP est déjà enregistrée), une au lancement à partir du niveau 3. Jamais d'attente si la pub n'est pas prête.
+- Consentement européen puis suivi Apple posés en quittant les scores de la première partie, qui n'a donc pas de pub. Bouton « Mes choix pour les pubs » en bas des règles, exigé par Google.
+- Identifiants de test de Google pour l'instant. Avant la sortie : ceux du compte AdMob de Robin dans `pubs.js` (et `TEST=false`), `Info.plist` et `AndroidManifest.xml`, plus la liste `SKAdNetworkItems` complète de Google.
+- `APPLI.pause()` : pub courte de l'entraînement, même pub plein écran que les scores, chargée dès l'onglet des mini-jeux. Rend `'rien'` tout de suite si aucune n'est prête.
+- iOS perd les marges de l'encoche après une pub plein écran : `pubs.js` garde les dernières valeurs (`--h0`, `--b0`).
+
 ## Fichiers
 JavaScript simple, sans compilation ; les scripts partagent des variables globales.
 
@@ -68,7 +103,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 ## Œuf surprise et salle d'attente (en ligne depuis la v21, objets à 5 fragments et enclos depuis la v22)
 - Demandé par Robin : 6 œufs par jour, une pub récompensée par œuf ; un œuf ouvert quitte la boîte ; boîte vide = « les poules pondent, reviens demain ». 5 fragments normaux = 1 objet décoratif (3 jusqu'à la v21 ; les anciens achats restent comptés 3, ceux à 5 ont une marque `x-…` dans `su.o`), 3 légendaires = 1 objet qui ouvre un mini-jeu
 - Taux d'obtention : réglages `OEUF` en haut de `progres.js` (60 % fragment, 35 % de 10 XP, 5 % légendaire, légendaire garanti au 25e œuf ; validés par Robin le 01/01/2027). Choix de Claude, à confirmer avec Robin : un mini-jeu débloqué est joué par toute la partie ; carte au menu après la première partie finie
-- Demandé par Robin : un mini-jeu légendaire pas encore débloqué s'essaie une fois gratuitement, puis contre une pub récompensée par essai (`APPLI.cadeau()`, hors des 6 œufs). À l'entraînement, jamais en partie : une pub courte à l'ouverture d'un mini-jeu, puis toutes les 5 tentatives, avec 3 minutes au moins entre deux (`APPLI.pause()`, promesse qui se termine quand le jeu peut reprendre et rend `'rien'` si aucune pub n'est passée ; absente, ou sans pub, l'entraînement continue)
+- Demandé par Robin : un mini-jeu légendaire pas encore débloqué s'essaie une fois gratuitement, puis contre une pub récompensée par essai (`APPLI.cadeau()`, hors des 6 œufs). À l'entraînement, jamais en partie : une pub courte après la première tentative d'un mini-jeu (une fois le score affiché, jamais à l'appui sur « Jouer », que Google déconseille), puis toutes les 5 tentatives, avec 3 minutes au moins entre deux (`APPLI.pause()`, promesse qui se termine quand le jeu peut reprendre et rend `'rien'` si aucune pub n'est passée ; absente, ou sans pub, l'entraînement continue)
 - Un mini-jeu débloqué sort en premier dans la partie qui suit, puis au hasard comme les autres (Robin). `G.ln` : ceux à faire passer en premier ; `p.su.d` : ceux déjà sortis, noté en fin de partie
 - Salle d'attente (`enclos.js`), demandée par Robin : une seule scène, l'intérieur du poulailler, où les poules de 1 à 6 joueurs sont ensemble sur la paille avec chapeau, accessoire et prénom. Décor, lune, poulailler et fusée de chacun sont dans un cadre au mur, à sa couleur. Une poule entre quand un joueur rejoint. Sert à l'attente à distance (`volee` chez l'invité, `voleeH` chez l'hôte) et à « Prêts au décollage ? » (`enclosG`). Rien de nouveau n'est envoyé : chaque téléphone publiait déjà son profil (`pf`), et l'hôte la liste `inv`. Compatible avec un téléphone en v21. Test : `outils/volee.py`
 - La tour infernale dure 25 s (30 au départ, un peu long selon Robin), les deux autres 30 s
@@ -80,6 +115,8 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - Demandé par Robin (01/01/2027), pour que sa copine puisse gagner même avec moins de culture : avant le départ, chacun choisit « Normal » ou « Poule hard ». Un malus tiré au sort gêne toute la partie celui qui l'a choisi, contre 25 % d'XP en plus (`HARDXP`, hors succès). Idées de Robin : temps de réponse divisé par deux ; renard rôdeur, qu'un chien arrête une fois sur deux, sans mini-jeu et quel que soit le nombre de chiens
 - Sept malus (`MALUS`, réglages `HARD`, `b` pour le Blitz) : sablier, rodeur, poche, flemme (absent du Blitz), inflation, miettes, plume. Les cinq autres sont des choix de Claude, comme les points suivants, à confirmer avec Robin : malus visible par tous (écran de tirage et flamme près du nom) ; le chien n'est pas usé par le renard rôdeur ; choix remis à « Normal » à chaque partie ; pas proposé pour la toute première partie d'un profil ; en Blitz, le renard prend aussi 30 % des graines
 - `p.hd` : '?' une fois choisi, puis le nom du malus. Actions `hard` (choisir) et `start` (être prêt). À distance, la partie démarre quand tous les humains sont prêts, pour le choix puis après le tirage (`G.scr.ph=='tir'`)
+- En ligne, un joueur absent remplacé par un bot ne bloque plus l'écran de départ. Dans un lobby public, un inconnu inactif non plus : départ 45 s après que le chef est prêt
+- Réuni à `appli` en version 21, `G.v` 16. L'appli et le site doivent sortir ensemble : la version 20 et la 21 ne jouent pas l'une avec l'autre
 - Le renard rôdeur et la poche trouée frappent dans `debutTour(G)`, appelé à chaque début de tour ; le texte est dans `G.scr.rx`
 - Poids mesuré à deux (`outils/malus.js`, environ 1000 parties par malus, marge de 3 points), part de victoires de celui qui subit le malus :
   - entre bots moyens, 50 % sans malus : sablier 34, rodeur 33, poche 28, flemme 22 (sans Blitz), inflation 24, miettes 24, plume 36
@@ -139,7 +176,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/conversion.js` échoue sur « partie reprise » depuis la v20 au moins, avant l'œuf surprise
 
 ## Pas encore vérifié
-- Les réponses des 1393 dernières questions n'ont pas été relues une par une
+- Questions relues une par une par Claude le 02/01/2027 (les 2017) : 20 lignes corrigées, aucune bonne réponse changée. Seuls les points douteux ou susceptibles d'avoir changé ont été vérifiés en ligne
 - Le jeu a été testé sur des téléphones simulés ; les retours de vraies parties priment sur les chiffres
 - La taille des boîtes d'œufs et la vitesse de ponte sont estimées, pas mesurées sur de vraies parties
 - Questions posées à Robin, sans réponse pour l'instant : la difficulté à repérer les œufs périmés

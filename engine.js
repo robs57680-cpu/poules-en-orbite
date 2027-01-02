@@ -128,7 +128,7 @@ const MALUS={
  flemme:{si:p=>!p.bz,n:'Poules flemmardes',i:'h:rousse',t:()=>'Tes poules ne pondent plus aucune graine.'},
  inflation:{n:'Prix de touriste',i:'shop',t:p=>`Pièces, poules, crasses et bonus te coûtent ${pct(dur(p,'prix')-1)} de plus.`},
  miettes:{n:'Bec qui fuit',i:'quiz',t:p=>`Tes bonnes réponses rapportent ${pct(1-dur(p,'gain'))} de graines en moins.`},
- plume:{n:'Devoir d\'écriture',i:'mission',t:()=>'Une question sur deux, tu dois écrire la réponse au lieu de la choisir. En cas de faute, un adversaire juge.'}};
+ plume:{n:'Devoir d\'écriture',i:'mission',t:()=>'Une question sur deux, tu dois écrire la réponse au lieu de la choisir. '+(typeof lobbyPublic=='function'&&lobbyPublic()?'Une petite faute passe quand même.':'En cas de faute, un adversaire juge.')}};
 const taxe=p=>p.hd=='inflation'?dur(p,'prix'):1;
 const fx=(p,k)=>{const a=AVATARS[p.at];return(a&&(p.bz&&a.b&&a.b[k]!=null?a.b[k]:a[k]))||0};
 const esquive=o=>o.hens.filter(x=>x=='ninja').length*NINJA+fx(o,'e');
@@ -420,6 +420,8 @@ const ACT={
  ask(G,i,v){const p=me_(G);if(!['hub','choix'].includes(G.scr.t)||G.qLeft<1||!v||!G.themes.includes(v.t)||![0,1,2].includes(v.l))return;G.qLeft--;const l=p.coq?2:v.l;p.coq=false;ask(G,v.t,l,'turn');return 1},
  rep(G,i,v){const q=G.q;if(G.scr.t!='q'||!['ask','steal'].includes(q.ph)||q.out.includes(v)||(q.w&&q.ph=='ask'))return;v>=0&&q.ans[v]==q.good?good(G,i):wrong(G,v>=0&&v<6?v:-1);return 1},
  txt(G,i,v){const q=G.q;v=String(v||'').trim().slice(0,60);if(G.scr.t!='q'||q.ph!='ask'||!q.w)return;if(!v)wrong(G,-1);else if(sansFaute(v,q.good))good(G,i);
+  /* Dans un lobby public, le jeu corrige lui-même : personne ne lit ni ne juge le texte d'un inconnu */
+  else if(typeof lobbyPublic=='function'&&lobbyPublic())fautes(v,q.good)<=(q.good.length>8?2:1)?good(G,i):wrong(G,-3);
   else{const w=me_(G).wby;q.jury=v;q.jy=Number.isInteger(w)&&w!=G.cur&&G.p[w]&&!G.p[w].out?w:actifs(G).find(x=>x!=G.cur);q.ph='jury';G.n++}return 1},
  juge(G,i,v){if(G.scr.t!='q'||G.q.ph!='jury')return;v?good(G,G.cur,`Validé par ${G.p[i].name}, quelle élégance !`):wrong(G,-2);return 1},
  bec(G){const q=G.q,p=me_(G);if(G.scr.t!='q'||q.ph!='ask'||!p.bec||q.out.length||q.hint)return;p.bec--;

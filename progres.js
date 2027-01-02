@@ -53,7 +53,7 @@ const XPA={fin:10,poussin:2,poule:4,coq:8,piece:8,espece:3,plume:5,boite:1,vol:4
 const posees=(G,p)=>Math.max(0,p.parts-posees0(format(G),G.p.length));
 const victoire=n=>20+10*n;
 /* Contre des bots seulement, l'XP est multipliée selon leur difficulté */
-const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot)?1:A.reduce((s,p)=>s+BOTS[p.bot-1].x,0)/A.length};
+const coefBots=(G,i)=>{const A=G.p.filter((_,k)=>k!=i);return A.some(p=>!p.bot||p.rb)?1:A.reduce((s,p)=>s+BOTS[p.bot-1].x,0)/A.length};
 /* Bilan de fin de partie pour le joueur i ; pr = son profil avant */
 function bilan(G,i,pr){const p=G.p[i];if(p.bot)return{L:[],ac:[],xp:0};
  const o=G.p.filter((_,k)=>k!=i).sort((a,b)=>b.lv-a.lv)[0],w=G.winner==i,n=p.c.n||[0,0,0],co=coefBots(G,i),L=[],A=(k,un,pl,x)=>{if(k)L.push([`${k} ${k>1?pl:un}`,k*x])};

@@ -1,0 +1,26 @@
+{
+  "name": "poules-en-orbite-appli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Poules en orbite pour iPhone et Android",
+  "scripts": {
+    "www": "node outils/www.mjs",
+    "sync": "npm run www && cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/nunito": "^6.0.2",
+    "sharp": "^0.35.6"
+  }
+}

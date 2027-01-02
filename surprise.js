@@ -5,7 +5,7 @@ const oeufActif=()=>!!(window.APPLI&&APPLI.cadeau);
 /* Entraînement : neuf = mini-jeu tout juste ouvert, n = tentatives depuis la dernière pub courte, t = son heure, pub = une pub est en cours,
    msg = pourquoi l'essai n'a pas eu lieu. APPLI.pause() montre une pub courte et se termine quand le jeu peut reprendre ; elle rend 'rien' si aucune
    pub n'est passée, et on réessaie alors à la tentative suivante. Absente du site. */
-const PAUSE_TOUS=5,PAUSE_MIN=180000,ENT={neuf:1,n:0,t:0,pub:0,msg:''};
+const PAUSE_TOUS=5,PAUSE_MIN=180000,PAUSE_APRES=1500,ENT={neuf:1,n:0,t:0,pub:0,msg:''};
 const reessai=(k,c)=>oeufActif()?`${ENT.msg?`<p role="status"><b>${ENT.msg}</b></p>`:''}${B(ENT.pub?'La pub arrive…':'Rejouer avec une pub','essai',k,c,ENT.pub)}`:'';
 const pc=x=>Math.round(x*100)+' %',plur=(n,t)=>`${n} ${t}${n>1?'s':''}`;
 const prixDe=q=>q==2?OEUF.prixl:OEUF.prix;
@@ -36,7 +36,7 @@ const legCartes=p=>`<div class="legs"><div class="row sp"><h3>Mini-jeux légenda
 window.legStade=p=>p&&(oeufActif()||LEGS.some(k=>aLeg(p,k)))?legCartes(p):'';
 /* Fin d'un essai ou d'une partie en solo d'un mini-jeu légendaire */
 window.legFin=(p,k)=>aLeg(p,k)?B('Rejouer','jouer',k)+B('Retour','legende',k,'alt'):`<p>Débloque-le pour y rejouer quand tu veux, et pour l'ajouter à toutes tes parties.</p>${solde(p).l>=OEUF.prixl?B('Débloquer maintenant','legende',k,'or'):B('Ouvrir un œuf surprise','va','surprise','or')}${reessai(k,'vert')}${B('Retour','legende',k,'alt')}`;
-const oeufRegles=()=>[`Chaque jour, une boîte de ${OEUF.boite} œufs. Touche un œuf : une pub passe, et il s'ouvre si tu la regardes jusqu'au bout.`,`Dans un œuf : ${pc(OEUF.frag)} de chances d'avoir un fragment normal, ${pc(1-OEUF.frag-OEUF.leg)} d'avoir ${OEUF.xp} XP, ${pc(OEUF.leg)} d'avoir un fragment légendaire.`,`Après ${OEUF.garanti-1} œufs sans fragment légendaire, le suivant en contient un à coup sûr.`,`${OEUF.prix} fragments normaux = un objet au choix. ${OEUF.prixl} fragments légendaires = un objet qui ouvre un mini-jeu.`,'Un mini-jeu débloqué rejoint toutes tes parties, et tout le monde y joue. Il sort en premier dans ta partie suivante, puis au hasard comme les autres.','Un mini-jeu légendaire s\'essaie une fois gratuitement, puis une pub par essai tant qu\'il n\'est pas débloqué.','Les objets décorent seulement : ils ne donnent aucun avantage.',...(APPLI.pause?[`À l'entraînement, une pub courte passe à l'ouverture d'un mini-jeu, puis toutes les ${PAUSE_TOUS} tentatives, avec ${PAUSE_MIN/60000} minutes au moins entre deux.`]:[])];
+const oeufRegles=()=>[`Chaque jour, une boîte de ${OEUF.boite} œufs. Touche un œuf : une pub passe, et il s'ouvre si tu la regardes jusqu'au bout.`,`Dans un œuf : ${pc(OEUF.frag)} de chances d'avoir un fragment normal, ${pc(1-OEUF.frag-OEUF.leg)} d'avoir ${OEUF.xp} XP, ${pc(OEUF.leg)} d'avoir un fragment légendaire.`,`Après ${OEUF.garanti-1} œufs sans fragment légendaire, le suivant en contient un à coup sûr.`,`${OEUF.prix} fragments normaux = un objet au choix. ${OEUF.prixl} fragments légendaires = un objet qui ouvre un mini-jeu.`,'Un mini-jeu débloqué rejoint toutes tes parties, et tout le monde y joue. Il sort en premier dans ta partie suivante, puis au hasard comme les autres.','Un mini-jeu légendaire s\'essaie une fois gratuitement, puis une pub par essai tant qu\'il n\'est pas débloqué.','Les objets décorent seulement : ils ne donnent aucun avantage.',...(APPLI.pause?[`À l'entraînement, une pub courte passe après ta première tentative d'un mini-jeu, puis toutes les ${PAUSE_TOUS} tentatives, avec ${PAUSE_MIN/60000} minutes au moins entre deux.`]:[])];
 /* Œuf fendu en trois coups */
 const FENTES=['<path d="M22 20L27 27L21 31L26 38" />','<path d="M9 27L16 30L21 26M39 26L33 30L27 27"/>','<path d="M14 15L20 21L26 15L32 21M12 38L20 34L30 39L37 35"/>'];
 const rayons=q=>`<span class="rayons r${q}"></span>`,confettis=(n,L)=>E_SOBRE()?'':`<span class="confs">${Array.from({length:n},(_,i)=>`<i style="--a:${Math.round(i*360/n+i*13%20)}deg;--d:${90+i*37%90}px;--c:${L[i%L.length]}"></i>`).join('')}</span>`,E_SOBRE=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -83,8 +83,10 @@ addEventListener('DOMContentLoaded',()=>{Object.assign(ECR,ECRO);
    else garde({...p,su:{...p.su,e:[...p.su.e,k]}});
    cible=k;ecran='train';rapportFin={id:alea(),s:null,essai:1};render()}});
  const jouer0=A.jouer,train0=A.train;A.train=k=>{ENT.neuf=1;train0(k)};
- /* Une pub courte à l'ouverture d'un mini-jeu, puis toutes les 5 tentatives, avec 3 minutes au moins entre deux. Jamais pendant une partie. */
- A.jouer=async()=>{const k=cible;if(ENT.pub||G||MINI[k]&&MINI[k].leg&&!aLeg(P[cfg.me],k))return;
-  if(window.APPLI&&APPLI.pause&&(ENT.neuf||ENT.n>=PAUSE_TOUS)&&Math.abs(Date.now()-ENT.t)>=PAUSE_MIN){const e=ecran;let x='rien';ENT.pub=1;try{x=await APPLI.pause()}catch(_){}ENT.pub=0;if(x!='rien'){ENT.n=0;ENT.t=Date.now()}if(G||cible!=k||ecran!=e)return}
-  ENT.neuf=0;ENT.n++;if(ecran=='legende')ecran='train';jouer0()};
+ /* Une pub courte après la première tentative d'un mini-jeu, puis toutes les 5 tentatives, avec 3 minutes au moins entre deux. Jamais pendant une partie.
+    Elle passe une fois le score affiché, jamais en réponse à « Jouer » : Google déconseille les pubs au démarrage d'un jeu. */
+ A.jouer=()=>{const k=cible;if(ENT.pub||G||MINI[k]&&MINI[k].leg&&!aLeg(P[cfg.me],k))return;if(ecran=='legende')ecran='train';jouer0()};
+ const fin0=finTrain;finTrain=s=>{fin0(s);const r=rapportFin;if(r.essai||!(window.APPLI&&APPLI.pause))return;ENT.n++;if(!ENT.neuf&&ENT.n<PAUSE_TOUS)return;if(Math.abs(Date.now()-ENT.t)<PAUSE_MIN){ENT.neuf=0;return}
+  /* Rejouer ou partir avant la pub l'annule : elle est alors due à la tentative suivante */
+  setTimeout(async()=>{if(G||ENT.pub||ecran!='train'||rapportFin!==r)return;let x='rien';ENT.pub=1;try{x=await APPLI.pause()}catch(_){}ENT.pub=0;if(x!='rien'){ENT.n=ENT.neuf=0;ENT.t=Date.now()}},PAUSE_APRES)};
  if(!G)render()});

@@ -1,0 +1,11 @@
+node_modules/
+www/
+.DS_Store
+*.apk
+
+*.jks
+*.p8
+*.aab
+android.properties
+google-services.json
+GoogleService-Info.plist
