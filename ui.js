@@ -1,4 +1,4 @@
-/* Affichage de Poules en orbite. Tout est redessiné à partir de G (partie) et de quelques variables locales. */
+/* Affichage de Quiz ma poule. Tout est redessiné à partir de G (partie) et de quelques variables locales. */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KEY='poules-en-orbite',KQ=KEY+'-vues',KP=KEY+'-profils',KG=KEY+'-partie',KC=KEY+'-reglages';
@@ -237,7 +237,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]')
 /* ---------- Menus ---------- */
 const sommes=p=>Object.values(p.th).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);
 const tri=()=>Object.values(P).sort((a,b)=>b.px-a.px||a.name.localeCompare(b.name));
-function menus(){peint('top','','');peint('duel','','');peint('tag',ecran=='menu'?'<h1>Poules <br>en orbite</h1>':'',ecran=='menu'?'logo':'');const p=P[ecran=='perso'||ecran=='profil'?cible:cfg.me];
+function menus(){peint('top','','');peint('duel','','');peint('tag',ecran=='menu'?'<h1>Quiz <br>ma poule</h1>':'',ecran=='menu'?'logo':'');const p=P[ecran=='perso'||ecran=='profil'?cible:cfg.me];
  peint('sv',sceneSVG({hens:['disco','savante','rousse','ninja'],parts:5,eq:p?p.eq:{}},0));(ECR[ecran]||ECR.menu)(p)}
 const carteP=(p,txt)=>`<div class="row"><span style="width:64px;flex:none">${av(p)}</span><span style="flex:1"><b class="f" style="font-size:21px;display:block">${esc(p.name)}</b><span class="sm">Niveau ${niveau(p.px)} · ${titre(niveau(p.px))}</span>${barreXp(p.px)}${txt||''}</span></div>`;
 const FLECHE='<svg class="fl" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18" stroke="#2a1a18" stroke-width="3" fill="none"/></svg>';
@@ -318,7 +318,7 @@ const A={son(){cfg.son=!cfg.son;sauverC();render();snd('tap')},
  va(v){ecran=v;rapportFin=null;render()},menu(){ecran='menu';cible=ensuite='';render()},
  /* Première partie : un Blitz contre un bot facile, sans passer par les réglages */
  debut(){const p=P[cfg.me];if(!p)return demande('debut');if(p.n||load(KG,null))return A.solo();cfg.len=BLITZ;cfg.loc=[p.id,'bot:0'];sauverC();A.golocal()},invite(){P[cfg.me]?A.online():demande('online')},online(){ecran='online';NET.refus='';maj();render()},
- poulailler(){window.PONT.creer()},async lien(){const url=window.PONT.lien();try{if(navigator.share)return await navigator.share({title:'Poules en orbite',text:'Rejoins mon poulailler !',url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);bulle('Lien copié : colle-le dans un message.')}catch(e){bulle(url)}},
+ poulailler(){window.PONT.creer()},async lien(){const url=window.PONT.lien();try{if(navigator.share)return await navigator.share({title:'Quiz ma poule',text:'Rejoins mon poulailler !',url})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);bulle('Lien copié : colle-le dans un message.')}catch(e){bulle(url)}},
  quitnet(){A.fermer();A.menu()},fermer(){role=null;G=null;cfg.ak={};file=[];salleVue='';publier({st:'la',g:null,ak:null,inv:null,to:null,pf:null,sn:null,a:null});render()},
  creer(){role='host';G=null;cfg.ak={};salleVue='';NET.refus='';sauverC();maj();publier({g:null,ak:null,inv:null,pf:P[cfg.me]});render()},lancernet(){netLancer()},viser(v){vise=+v;render()},
  retirer(v){if(role=='host'&&G&&retirer(G,+v))change()},

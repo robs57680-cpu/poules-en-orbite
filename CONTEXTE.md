@@ -1,6 +1,6 @@
-# Poules en orbite : contexte du projet
+# Quiz ma poule : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 2 janvier 2027, version 23.
+À lire en premier dans une nouvelle discussion. État au 2 janvier 2027, version 24.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -8,6 +8,8 @@ Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin
 - Site : https://robs57680-cpu.github.io/poules-en-orbite/ (GitHub Pages, branche `main`, racine)
 - Dépôt : `robs57680-cpu/poules-en-orbite`
 - Synchronisation : Firebase Realtime Database, projet `poules-en-orbite` (adresse dans `config.js`, règles dans `regles-firebase.json`, déjà publiées)
+- **Nom (v24)** : « Quiz ma poule », choisi par Robin, remplace « Poules en orbite » partout où le joueur le lit. L'ancien nom reste volontairement dans l'adresse du site, le dépôt, le projet Firebase et les clés de sauvegarde (`KEY` dans `ui.js`, `K` dans `pont.js`) : les changer effacerait les progressions et les poulaillers
+- `regles-firebase.json` est recopié de la branche `appli`, qui fait foi
 - Une copie existe en artefact Claude privé, intitulé « Poules en orbite »
 - Le lien « poulailler » contient un code secret après `#` : ne jamais l'écrire dans le dépôt
 

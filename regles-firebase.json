@@ -108,9 +108,21 @@
     },
     "bannis": {
       "$uid": {
-        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins/' + auth.uid).val() === true)",
         ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
-        ".validate": "newData.val() === true"
+        ".validate": "newData.val() === true || newData.hasChildren(['n', 'm', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length < 41"
+        },
+        "m": {
+          ".validate": "newData.isString() && newData.val().length < 30"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$autre": {
+          ".validate": false
+        }
       }
     }
   }

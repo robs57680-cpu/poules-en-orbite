@@ -1,4 +1,4 @@
-# Poules en orbite
+# Quiz ma poule
 
 Quiz de culture générale de 2 à 6 joueurs, sur un seul téléphone ou chacun sur le sien.
 

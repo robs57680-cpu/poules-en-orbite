@@ -1,4 +1,4 @@
-/* Dessins de Poules en orbite : poules, fusées, décors, icônes et objets à débloquer */
+/* Dessins de Quiz ma poule : poules, fusées, décors, icônes et objets à débloquer */
 const HC={rousse:['#c8652b','#8f3f17'],savante:['#f4ead6','#c9b48c'],ninja:['#3b3440','#1e1a22'],disco:['#d6458b','#8d1f58'],doree:['#f5b921','#b97c09'],voyante:['#7d5bb5','#4c3280'],banquiere:['#3f8f6a','#205a40'],poussin:['#ffd84a','#e0a51a'],coq:['#a8331d','#1f6b5c']};
 /* objets.js ajoute accessoires et lunes ; les outils qui lisent seulement ce fichier s'en passent */
 const OBJ_=()=>typeof ACCES!='undefined';
