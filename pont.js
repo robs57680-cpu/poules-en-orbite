@@ -20,6 +20,6 @@
   addEventListener('pagehide',()=>{moi.remove()});addEventListener('pageshow',e=>{if(e.persisted)ecrit()});
   const room={presence(x){etat={...etat,...x};for(const k in etat)if(etat[k]===null)delete etat[k];if(!prevu){prevu=true;setTimeout(ecrit,15)}return Promise.resolve()},onPeers(f){cb.push(f);setTimeout(crie,0)},onConnection(f){co.push(f);setTimeout(()=>f(ok),0)}};
   /* Profils : même interface que la version hébergée dans Claude */
-  const db={collection:n=>({onSnapshot(f,e){base.child(n).on('value',s=>{const docs=[];s.forEach(c=>{try{const d=JSON.parse(c.child('j').val());if(d)docs.push({id:c.key,exists:true,data:()=>d})}catch(x){}});f({docs,metadata:{fromCache:false}})},e)}}),doc:p=>({set:d=>base.child(p).set({j:JSON.stringify(d)})})};
+  const db={collection:n=>({onSnapshot(f,e){base.child(n).on('value',s=>{const docs=[];s.forEach(c=>{try{const d=JSON.parse(c.child('j').val());if(d)docs.push({id:c.key,exists:true,data:()=>d})}catch(x){}});f({docs,metadata:{fromCache:false}})},e)}}),doc:p=>({set:d=>base.child(p).set({j:JSON.stringify(d),t:firebase.database.ServerValue.TIMESTAMP}),vu:()=>base.child(p+'/t').set(firebase.database.ServerValue.TIMESTAMP)})};
   window.claude={use:n=>Promise.resolve(n=='room'?room:n=='db'?db:null)}}
 }

@@ -52,9 +52,10 @@ function netDemarrer(){const c=window.claude;if(!c||!c.use){NET.etat='absent';re
  c.use('db').then(db=>{if(!db)return;DB.db=db;db.collection('profils').onSnapshot(s=>{let ch=false;const la={},dus=[];
    for(const d of s.docs){const x=d.data();la[d.id]=1;if(x&&x.del){if(P[d.id]){delete P[d.id];ch=true}continue}const r=propre({...x,id:d.id});if(!r||r.id!=d.id)continue;const f=fusion(P[d.id],r);if(JSON.stringify(f)!=JSON.stringify(P[d.id])){P[d.id]=f;ch=true}
     if(!s.metadata.fromCache&&!DB.lu&&cle(f)!=cle(r))dus.push(d.id)}
-   if(!s.metadata.fromCache&&!DB.lu){DB.lu=true;for(const id in P)if(!la[id]||dus.includes(id))DB.ecrire(id)}
+   if(!s.metadata.fromCache&&!DB.lu){DB.lu=true;for(const id in P)if(!la[id]||dus.includes(id))DB.ecrire(id);else if(id==cfg.me)DB.vu(id)}
    if(ch){sauverP();if(!G)render()}},()=>{DB.db=null})}).catch(()=>{})}
 const cle=p=>JSON.stringify([p.px,p.n,p.w,p.te,p.rec,p.ac,p.ent,p.su]);
 /* Une seule écriture à la fois par profil */
-const DB={db:null,lu:false,occ:{},ecrire(id,del){if(!DB.db||!DB.lu)return;if(DB.occ[id]){DB.occ[id]=2;return}DB.occ[id]=1;
+const DB={db:null,lu:false,occ:{},
+ vu(id){const d=DB.db.doc('profils/'+id);if(d.vu)d.vu().catch(()=>{})},ecrire(id,del){if(!DB.db||!DB.lu)return;if(DB.occ[id]){DB.occ[id]=2;return}DB.occ[id]=1;
  DB.db.doc('profils/'+id).set(del?{id,del:true}:JSON.parse(JSON.stringify(P[id]))).catch(()=>{}).then(()=>{const re=DB.occ[id]==2;DB.occ[id]=0;if(re&&P[id])DB.ecrire(id)})}};

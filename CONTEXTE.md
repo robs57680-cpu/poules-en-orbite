@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 2 janvier 2027, version 22.
+À lire en premier dans une nouvelle discussion. État au 2 janvier 2027, version 23.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -21,6 +21,8 @@ JavaScript simple, sans compilation ; les scripts partagent des variables global
 - `reseau.js` : liaison entre téléphones ; `pont.js` : la relie à Firebase ; `ui.js` : affichage ; `version.js` : version et mise à jour ; `tuto.js` : explications en cours de partie, chargé après `ui.js`
 - `objets.js` : les 49 objets décoratifs et les 3 légendaires (chapeaux, accessoires, fusées, toits, décors, lunes) ; `legendes.js` : les 3 mini-jeux légendaires ; `surprise.js` et `surprise.css` : boîte d'œufs, écran des objets, aperçus animés
 - `outils/` : simulations et tests
+
+Profils partagés (v23) : chaque profil d'un poulailler porte une date `t`, mise par Firebase à chaque enregistrement et une fois à l'ouverture du poulailler, pour le profil choisi sur ce téléphone (`DB.vu`). Un enregistrement fait par un téléphone resté en v22 efface la date, remise à l'ouverture suivante en v23
 
 Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres envoient des actions numérotées. Pour les duels, chaque téléphone mesure son propre temps. Dans l'artefact, l'état doit rester sous 4 Ko (3 joueurs à distance au maximum) ; sur le site, 6.
 
