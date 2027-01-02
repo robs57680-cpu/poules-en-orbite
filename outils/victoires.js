@@ -37,6 +37,7 @@ const T={
 Object.assign(T,{
  // v21 : boulon à 80 graines en Blitz, 50 ailleurs ; victoire plus chère
  boulon(){for(const [len,x] of[[0,50],[3,80]]){const G=neuf(2,'net',{},len),i=G.cur,o=G.p[1-i];G.ev=null;G.qLeft=0;o.parts=3;o.neuf=0;o.dog=0;o.hens=[];G.p[i].g=x-1;A.equal(R.crCost(G,'cle'),x);A(!R.act(G,i,'cr',{k:'cle',c:1-i}));G.p[i].g=x;A(R.act(G,i,'cr',{k:'cle',c:1-i}));A(o.dent);A.equal(G.p[i].g,0)}},
+ ponte(){const G=neuf(2,'net',{},1),p=G.p[0];p.hens=['rousse','disco','doree'];G.ev=null;p.cv=0;const x=R.income(G,p);p.cv=2;A.equal(R.income(G,p),2*x);G.ev='omelette';A.equal(R.income(G,p),2*x);p.cv=0;A.equal(R.income(G,p),2*x)},
  prixVictoire(){A.deepEqual([0,1,2].map(len=>R.prixV({p:[0,0],len})),[310,380,480])},
  formats(){for(const len of[0,1,2,3])for(const N of[2,3,4]){const G=neuf(N,'net',{},len),F=R.FORMATS[len],i=G.cur,c=(i+1)%N,p=G.p[i];p.g=99999;
    A.equal(G.qLeft,F.q||(N>3?1:2));A.equal(p.parts,F.parts?F.parts[N]:0);

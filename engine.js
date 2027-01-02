@@ -227,7 +227,8 @@ const crCost=(G,k)=>{const o=CRASSES[k],p=G.p[G.cur],c=o.z=='t'?crBase(G,o.s)*CO
 const neuve=(G,p,k)=>gagnable(G,'filou')&&!casse(G,p)&&!p.pl.includes(k);
 const bonCost=(p,k)=>Math.round(BONUS[k].c*taxe(p)*(k=='chien'?2**p.dog:1));
 const estRenard=k=>k=='renard'||k=='goupil';
-const income=(G,p)=>G.ev=='greve'?0:Math.round((p.hens.reduce((s,h)=>s+POULES[h].p,0)+fx(p,'p')+(p.hens.includes('banquiere')?Math.min(12,Math.floor(p.g*.08)):0))*(G.ev=='omelette'?2:1)*(p.cv?2:1)*(p.hd=='flemme'?dur(p,'ponte'):1));
+// Concours de ponte et couvaison ne se multiplient pas : × 2 au plus (Robin, v21)
+const income=(G,p)=>G.ev=='greve'?0:Math.round((p.hens.reduce((s,h)=>s+POULES[h].p,0)+fx(p,'p')+(p.hens.includes('banquiere')?Math.min(12,Math.floor(p.g*.08)):0))*(G.ev=='omelette'||p.cv?2:1)*(p.hd=='flemme'?dur(p,'ponte'):1));
 const evTxt=G=>G.ev?EVENTS[G.ev][1].replace('%',THEMES[G.evT]):'';
 function gainFor(G,t,l,p){let g=GAIN[l];if(G.ev=='theme'&&G.evT==t)g*=2;if(G.ev=='lune'&&l==2)g*=1.5;g+=4*p.hens.filter(h=>h=='savante').length;if(p.streak>=2)g+=5;g+=fx(p,'q');if(p.cafe)g*=2;return Math.round(g*(1-(p.mal||0)/100)*(p.hd=='miettes'?dur(p,'gain'):1))}
 const prix=G=>Math.min(60,25+G.round*2);
