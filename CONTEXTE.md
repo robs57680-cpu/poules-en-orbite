@@ -139,7 +139,7 @@ Point faible : à 3 joueurs, le premier de la manche gagne un peu plus souvent q
 - `node outils/conversion.js` échoue sur « partie reprise » depuis la v20 au moins, avant l'œuf surprise
 
 ## Pas encore vérifié
-- Les réponses des 1393 dernières questions n'ont pas été relues une par une
+- Questions relues une par une par Claude le 02/01/2027 (les 2017) : 20 lignes corrigées, aucune bonne réponse changée. Seuls les points douteux ou susceptibles d'avoir changé ont été vérifiés en ligne
 - Le jeu a été testé sur des téléphones simulés ; les retours de vraies parties priment sur les chiffres
 - La taille des boîtes d'œufs et la vitesse de ponte sont estimées, pas mesurées sur de vraies parties
 - Questions posées à Robin, sans réponse pour l'instant : la difficulté à repérer les œufs périmés

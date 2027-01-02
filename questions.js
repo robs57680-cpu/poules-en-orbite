@@ -374,7 +374,7 @@ Quel instrument mesure la masse ?|La balance|Le rapporteur|Le chronomètre|Le si
 Quelle unité mesure le niveau sonore ?|Le décibel|Le kilogramme|L'octet|Le litre|Le newton|Le watt
 Quelle unité mesure la quantité de données informatiques ?|L'octet|Le litre|Le kilogramme|Le décibel|Le newton|Le watt
 Quelle unité mesure le volume d'une bouteille ?|Le litre|Le décibel|Le kilogramme|L'octet|Le newton|Le watt
-Quelle unité mesure le poids d'un sac de farine ?|Le kilogramme|Le litre|Le décibel|L'octet|Le newton|Le watt
+Quelle unité mesure la masse d'un sac de farine ?|Le kilogramme|Le litre|Le décibel|L'octet|Le newton|Le watt
 Combien font 7 fois 6 ?|42|49|40|51|34|39
 Combien font 100 moins 37 ?|63|70|53|55|64|54
 Combien font 25 fois 4 ?|100|90|99|105|102|108
@@ -446,7 +446,7 @@ Quel est l'élément le plus abondant de l'Univers ?|Hydrogène|Hélium|Oxygène
 Quel est le plus petit os du corps humain ?|L'étrier|Le marteau|L'enclume|Le coccyx|La rotule|La phalange
 Quelle planète tourne sur elle-même presque couchée sur le côté ?|Uranus|Neptune|Saturne|Mars|Jupiter|Vénus
 Quel nombre premier vient juste après 89 ?|97|91|93|95|99|101
-Quelle particule porte une charge négative ?|L'électron|Le proton|Le neutron|Le photon|Le quark|L'alpha
+Quelle particule porte une charge négative ?|L'électron|Le proton|Le neutron|Le photon|Le positon|L'alpha
 Qui a proposé le tableau périodique des éléments en 1869 ?|Mendeleïev|Lavoisier|Bohr|Rutherford|Dalton|Avogadro
 Titan est une lune de quelle planète ?|Saturne|Jupiter|Uranus|Neptune|Mars|Pluton
 Quelle couche de l'atmosphère contient l'essentiel de l'ozone ?|Stratosphère|Troposphère|Mésosphère|Thermosphère|Exosphère|Ionosphère
@@ -502,7 +502,7 @@ Combien font 35 % de 140 ?|49|40|42|41|61|46
 nat: [`
 Quel est l'animal terrestre le plus rapide ?|Le guépard|Le lion|Le cheval|L'antilope|Le lévrier|L'autruche
 Combien de pattes a une araignée ?|8|6|10|12|4|14
-Quel animal fabrique du miel ?|L'abeille|La fourmi|La libellule|La coccinelle|Le bourdon noir|Le papillon
+Quel animal fabrique du miel ?|L'abeille|La fourmi|La libellule|La coccinelle|Le frelon|Le papillon
 Comment s'appelle le petit de la vache ?|Le veau|Le poulain|L'agneau|Le faon|Le chevreau|Le marcassin
 Quel est le plus grand animal du monde ?|La baleine bleue|L'éléphant|Le requin-baleine|La girafe|Le cachalot|L'orque
 De quoi se nourrit surtout le panda géant ?|De bambou|De poisson|De miel|D'eucalyptus|D'insectes|D'algues
@@ -629,7 +629,7 @@ Quel oiseau peut voler à reculons ?|Le colibri|Le martinet|Le faucon pèlerin|L
 Comment appelle-t-on l'étude des oiseaux ?|Ornithologie|Entomologie|Herpétologie|Ichtyologie|Mammalogie|Conchyliologie
 Quel arbre ancien est surnommé l'arbre aux quarante écus ?|Le ginkgo|Le séquoia|Le baobab|L'if|Le platane|L'olivier
 Combien de vertèbres cervicales a une girafe ?|7|14|21|25|9|12
-Qu'est-ce qu'une hase ?|La femelle du lièvre|La femelle du blaireau|La femelle du furet|La femelle du cerf|La femelle du lapin|La femelle du chevreuil
+Qu'est-ce qu'une hase ?|La femelle du lièvre|La femelle du blaireau|La femelle du furet|La femelle du cerf|La femelle du renard|La femelle du chevreuil
 De quelle couleur est le sang d'une pieuvre ?|Bleu|Vert|Jaune|Noir|Rouge|Transparent
 Quel oiseau en piqué est l'animal le plus rapide du monde ?|Le faucon pèlerin|L'aigle royal|Le martinet noir|Le vautour fauve|L'albatros|La buse
 Quel mammifère est couvert d'écailles ?|Le pangolin|Le tatou|Le hérisson|Le porc-épic|L'échidné|Le tamanoir
@@ -688,7 +688,7 @@ Quel tournoi de tennis se joue à Paris sur terre battue ?|Roland-Garros|Wimbled
 Dans quel sport réalise-t-on un strike ?|Le bowling|Le golf|Le curling|La pétanque|Le billard|Les fléchettes
 Combien de joueurs par équipe sont sur le terrain au basket ?|5|6|7|11|4|8
 Combien de points marque-t-on avec un but au football ?|1|2|3|5|7|10
-Dans quel sport s'affrontent Nadal et Federer ?|Le tennis|Le golf|Le football|Le badminton|Le squash|L'escrime
+Dans quel sport Nadal et Federer se sont-ils affrontés ?|Le tennis|Le golf|Le football|Le badminton|Le squash|L'escrime
 Quel sport se pratique sur un tatami avec un kimono et des projections ?|Le judo|La boxe|L'escrime|La lutte|Le tir à l'arc|Le sumo
 Tous les combien d'années ont lieu les Jeux olympiques d'été ?|4 ans|2 ans|3 ans|5 ans|1 an|6 ans
 Quelle médaille reçoit le deuxième ?|Argent|Or|Bronze|Platine|Cuivre|Étain
@@ -1009,9 +1009,9 @@ Quel personnage de jeu vidéo est un plombier moustachu ?|Mario|Sonic|Link|Pac-M
 Dans Titanic, quel acteur joue Jack ?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp|Matt Damon|George Clooney
 Quel groupe a chanté Bohemian Rhapsody ?|Queen|The Beatles|ABBA|U2|The Rolling Stones|Genesis
 ~Quel est le métier d'Indiana Jones ?|Archéologue|Pilote|Policier|Médecin|Professeur de sport|Espion
-Quel film se passe dans un parc rempli de dinosaures ?|Jurassic Park|King Kong|Avatar|Alien|Un cyclope|Un gobelin
-Dans Star Wars, qui est le père de Luke ?|Dark Vador|Obi-Wan Kenobi|Yoda|Han Solo|Godzilla|Predator
-Quel genre de créature est Shrek ?|Un ogre|Un troll|Un lutin|Un géant|L'empereur Palpatine|Qui-Gon Jinn
+Quel film se passe dans un parc rempli de dinosaures ?|Jurassic Park|King Kong|Avatar|Alien|Godzilla|Predator
+Dans Star Wars, qui est le père de Luke ?|Dark Vador|Obi-Wan Kenobi|Yoda|Han Solo|L'empereur Palpatine|Qui-Gon Jinn
+Quel genre de créature est Shrek ?|Un ogre|Un troll|Un lutin|Un géant|Un cyclope|Un gobelin
 Quel chanteur est surnommé le King ?|Elvis Presley|Michael Jackson|Prince|Johnny Hallyday|Chuck Berry|Eddy Mitchell
 Quel est le Pokémon jaune qui accompagne Sacha ?|Pikachu|Salamèche|Miaouss|Psykokwak|Bulbizarre|Évoli
 Dans La Reine des neiges, comment s'appelle le bonhomme de neige ?|Olaf|Sven|Kristoff|Hans|Anna|Duc
@@ -1025,7 +1025,7 @@ Comment s'appelle le cow-boy de Toy Story ?|Woody|Buzz|Andy|Rex|Zigzag|Stinky Pe
 Quel hérisson bleu court très vite ?|Sonic|Crash|Tails|Knuckles|Rayman|Kirby
 Quel petit personnage vert s'exprime à l'envers dans Star Wars ?|Yoda|Chewbacca|Jabba|R2-D2|Jar Jar Binks|Greedo
 Quel jeu consiste à emboîter des blocs qui tombent ?|Tetris|Pac-Man|Pong|Snake|Candy Crush|Bomberman
-~Quelle chanteuse française a interprété La Vie en rose en premier ?|Édith Piaf|Barbara|Dalida|Mireille Mathieu|Françoise Hardy|Juliette Gréco
+~Quelle chanteuse française a écrit et rendu célèbre La Vie en rose ?|Édith Piaf|Barbara|Dalida|Mireille Mathieu|Françoise Hardy|Juliette Gréco
 Dans Friends, quel est le métier de Joey ?|Acteur|Cuisinier|Paléontologue|Avocat|Coiffeur|Pompier
 Dans quel film une bande-son annonce l'arrivée d'un requin géant ?|Les Dents de la mer|Le Grand Bleu|Piranhas|Abyss|Orca|Waterworld
 De quelle couleur est Shrek ?|Vert|Bleu|Rouge|Jaune|Gris|Marron
@@ -1035,7 +1035,7 @@ Qui a réalisé Les Temps modernes ?|Charlie Chaplin|Luc Besson|James Cameron|St
 Qui a réalisé Bienvenue chez les Ch'tis ?|Dany Boon|Luc Besson|James Cameron|Steven Spielberg|Charlie Chaplin|Christopher Nolan
 Qui a réalisé Titanic ?|James Cameron|Luc Besson|Dany Boon|Steven Spielberg|Charlie Chaplin|Christopher Nolan
 Qui joue Harry Potter au cinéma ?|Daniel Radcliffe|Rowan Atkinson|Gérard Depardieu|Emma Watson|Christian Clavier|Harrison Ford
-Qui joue Hermione Granger ?|Emma Watson|Christian Clavier|Harrison Ford|Sylvester Stallone|Rowan Atkinson|Arnold Schwarzenegger
+Qui joue Hermione Granger au cinéma ?|Emma Watson|Christian Clavier|Harrison Ford|Sylvester Stallone|Rowan Atkinson|Arnold Schwarzenegger
 Qui joue Terminator ?|Arnold Schwarzenegger|Gérard Depardieu|Christian Clavier|Jean Dujardin|Daniel Radcliffe|Rowan Atkinson
 Qui joue Rocky Balboa ?|Sylvester Stallone|Gérard Depardieu|Rowan Atkinson|Christian Clavier|Jean Dujardin|Harrison Ford
 Qui joue Astérix dans Mission Cléopâtre ?|Christian Clavier|Emma Watson|Daniel Radcliffe|Sylvester Stallone|Gérard Depardieu|Harrison Ford
@@ -1063,7 +1063,7 @@ Quel acteur joue Forrest Gump ?|Tom Hanks|Robin Williams|Kevin Costner|Bill Murr
 Dans Le Seigneur des anneaux, qui porte l'anneau jusqu'au Mordor ?|Frodon|Aragorn|Legolas|Gimli|Boromir|Pippin
 Comment s'appelle la ville des Simpson ?|Springfield|Quahog|South Park|Riverdale|Langley Falls|Hawkins
 Quel groupe anglais a sorti l'album Abbey Road ?|The Beatles|The Rolling Stones|Pink Floyd|The Who|Queen|The Kinks
-Quel duo français casqué a chanté Get Lucky ?|Daft Punk|Justice|Air|Cassius|Modjo|Les Rita Mitsouko
+Quel duo français casqué a sorti Get Lucky ?|Daft Punk|Justice|Air|Cassius|Modjo|Les Rita Mitsouko
 Quelle série met en scène un professeur de chimie devenu trafiquant ?|Breaking Bad|Dexter|Narcos|Ozark|The Wire|Better Call Saul
 Dans quelle ville se passe Ratatouille ?|Paris|Lyon|Nice|Rome|Bruxelles|Marseille
 Qui est l'ennemi juré de Batman au sourire figé ?|Le Joker|Lex Luthor|Thanos|Magneto|Loki|Double-Face
@@ -1155,7 +1155,7 @@ Qui a réalisé Playtime ?|Jacques Tati|George Miller|Akira Kurosawa|Stanley Kub
 Qui a réalisé La Règle du jeu ?|Jean Renoir|Jacques Tati|Federico Fellini|Denis Villeneuve|Stanley Kubrick|Jean-Luc Godard
 Qui a réalisé The Grand Budapest Hotel ?|Wes Anderson|George Miller|Federico Fellini|Akira Kurosawa|Jean Renoir|Stanley Kubrick
 Qui joue Gandalf dans Le Seigneur des anneaux ?|Ian McKellen|Sigourney Weaver|Robert De Niro|Benedict Cumberbatch|Marlon Brando|Anthony Hopkins
-Qui joue Vito Corleone dans Le Parrain ?|Marlon Brando|Benedict Cumberbatch|Sigourney Weaver|Robert De Niro|Anthony Hopkins|James Gandolfini
+Qui joue Vito Corleone dans Le Parrain ?|Marlon Brando|Benedict Cumberbatch|Sigourney Weaver|Al Pacino|Anthony Hopkins|James Gandolfini
 Qui joue Hannibal Lecter dans Le Silence des agneaux ?|Anthony Hopkins|Marlon Brando|James Gandolfini|Sigourney Weaver|Benedict Cumberbatch|Robert De Niro
 Qui joue Ripley dans Alien ?|Sigourney Weaver|Ian McKellen|James Gandolfini|Anthony Hopkins|Benedict Cumberbatch|Robert De Niro
 Qui joue Sherlock dans la série de la BBC ?|Benedict Cumberbatch|Sigourney Weaver|Marlon Brando|Robert De Niro|Anthony Hopkins|James Gandolfini
@@ -1202,7 +1202,7 @@ Avec quoi fait-on le beurre ?|De la crème|De la farine|De l'huile|Des œufs|Du 
 Quelle sauce verte italienne contient du basilic ?|Le pesto|L'aïoli|La bolognaise|La carbonara|Le ketchup|Le tzatziki
 Quel plat alsacien associe chou fermenté et saucisses ?|La choucroute|Le cassoulet|La potée|Le pot-au-feu|Le baeckeoffe|La tartiflette
 Quelle boisson chaude prépare-t-on avec des feuilles de camellia infusées ?|Le thé|Le café|Le chocolat|Le vin chaud|Le lait|Le cidre
-De quel pays vient le tzatziki ?|Grèce|Italie|Royaume-Uni|Japon|Turquie|Vietnam
+De quel pays vient le tzatziki ?|Grèce|Italie|Royaume-Uni|Japon|Suisse|Vietnam
 De quel pays viennent les tapas ?|Espagne|Grèce|Suisse|Turquie|Vietnam|Italie
 De quel pays viennent les lasagnes ?|Italie|Espagne|Suisse|Turquie|Vietnam|Grèce
 De quel pays vient le fish and chips ?|Royaume-Uni|Suisse|Turquie|Vietnam|Espagne|Grèce
@@ -1318,7 +1318,7 @@ Quel cépage rouge domine en Bourgogne ?|Pinot noir|Merlot|Syrah|Cabernet franc|
 Quelle réaction chimique fait dorer et parfume la viande grillée ?|La réaction de Maillard|La caramélisation|La fermentation|L'émulsion|La gélification|La réaction de Haber
 Quelle racine sert à fabriquer le tapioca ?|Le manioc|L'igname|Le taro|La patate douce|Le gingembre|Le konjac
 De quel pays vient le nasi goreng ?|Indonésie|Mexique|Philippines|Éthiopie|Géorgie|Suède
-De quel pays vient le gravlax ?|Suède|Éthiopie|Mexique|Géorgie|Danemark|Bosnie-Herzégovine
+De quel pays vient le gravlax ?|Suède|Éthiopie|Mexique|Géorgie|Indonésie|Bosnie-Herzégovine
 De quel pays vient l'injera ?|Éthiopie|Géorgie|Mexique|Indonésie|Suède|Danemark
 De quel pays vient le khatchapouri ?|Géorgie|Danemark|Suède|Éthiopie|Mexique|Indonésie
 De quel pays vient le mole poblano ?|Mexique|Bosnie-Herzégovine|Géorgie|Philippines|Suède|Éthiopie
@@ -1393,7 +1393,7 @@ Dans quelle ville se trouve la Maison carrée ?|Nîmes|Angoulême|Lyon|Strasbour
 Dans quelle ville se trouve la place Bellecour ?|Lyon|Bayeux|Strasbourg|Nantes|Belfort|Nîmes
 Dans quelle ville se trouve le quartier de la Petite France ?|Strasbourg|Nîmes|Bayeux|Belfort|Angoulême|Nantes
 Dans quelle ville se trouve le château des ducs de Bretagne ?|Nantes|Bayeux|Nîmes|Lyon|Angoulême|Belfort
-Dans quelle ville se trouve la tapisserie de la reine Mathilde ?|Bayeux|Angoulême|Belfort|Strasbourg|Lyon|Nîmes
+Quelle ville a donné son autre nom à la tapisserie de la reine Mathilde ?|Bayeux|Angoulême|Belfort|Strasbourg|Lyon|Nîmes
 Dans quelle ville se trouve le célèbre Lion de Bartholdi ?|Belfort|Bayeux|Nîmes|Angoulême|Nantes|Lyon
 Dans quelle ville se trouve la Cité internationale de la bande dessinée ?|Angoulême|Bayeux|Nantes|Nîmes|Belfort|Lyon
 `,`
@@ -1494,7 +1494,7 @@ Quelle est la monnaie du Pérou ?|Le sol|Le quetzal|Le ringgit|Le lari|Le dong|L
 Quelle est la monnaie du Guatemala ?|Le quetzal|La hryvnia|Le dong|Le ringgit|Le naira|Le rand
 Quelle est la monnaie du Nigeria ?|Le naira|Le sol|Le quetzal|La hryvnia|Le forint|Le rand
 Quelle est la monnaie de la Roumanie ?|Le leu|Le lari|Le forint|Le sol|La hryvnia|Le rand
-Quelle langue parle-t-on surtout en Éthiopie, dans l'administration ?|L'amharique|Le lao|Le tagalog|Le khmer|Le persan|Le finnois
+Quelle langue a longtemps été la seule langue de travail de l'État en Éthiopie ?|L'amharique|Le lao|Le tagalog|Le khmer|Le persan|Le finnois
 Quelle langue parle-t-on surtout au Cambodge ?|Le khmer|Le tagalog|L'amharique|Le lao|Le persan|Le finnois
 Quelle langue parle-t-on surtout à Manille, aux Philippines ?|Le tagalog|L'amharique|Le lao|Le khmer|Le persan|Le finnois
 Quelle langue parle-t-on surtout au Laos ?|Le lao|Le khmer|L'amharique|Le tagalog|Le persan|Le finnois
@@ -1584,13 +1584,13 @@ Quelle constellation porte le nom latin Monoceros ?|La Licorne|Le Triangle|La Co
 Quelle constellation porte le nom latin Camelopardalis ?|La Girafe|Le Lièvre|Le Petit Renard|La Licorne|La Coupe|Le Triangle
 Quelle constellation porte le nom latin Triangulum ?|Le Triangle|La Licorne|La Coupe|Le Lièvre|La Girafe|Le Petit Renard
 Quelle constellation porte le nom latin Crater ?|La Coupe|Le Triangle|Le Petit Renard|Le Lièvre|La Licorne|La Girafe
-Quel engin spatial ou quelle mission a fait voler un hélicoptère sur Mars ?|Ingenuity|Cassini|Columbia|Giotto|Spoutnik 2|Parker Solar Probe
+Quel engin spatial ou quelle mission est un petit hélicoptère qui a volé sur Mars ?|Ingenuity|Cassini|Columbia|Giotto|Spoutnik 2|Parker Solar Probe
 Quel engin spatial ou quelle mission a emporté la chienne Laïka ?|Spoutnik 2|Ingenuity|Giotto|Columbia|Cassini|Parker Solar Probe
 Quel engin spatial ou quelle mission frôle le Soleil depuis 2018 ?|Parker Solar Probe|Columbia|Giotto|Cassini|Gaia|Ingenuity
 Quel engin spatial ou quelle mission a étudié Saturne de 2004 à 2017 ?|Cassini|Giotto|Spoutnik 2|Columbia|Gaia|Ingenuity
 Quel engin spatial ou quelle mission a survolé la comète de Halley en 1986 ?|Giotto|Parker Solar Probe|Columbia|Gaia|Spoutnik 2|Cassini
 Quel engin spatial ou quelle mission est une navette détruite à son retour en 2003 ?|Columbia|Ingenuity|Gaia|Cassini|Giotto|Parker Solar Probe
-Quel engin spatial ou quelle mission cartographie les étoiles de la Voie lactée ?|Gaia|Spoutnik 2|Ingenuity|Columbia|Parker Solar Probe|Cassini
+Quel engin spatial ou quelle mission a cartographié les étoiles de la Voie lactée ?|Gaia|Spoutnik 2|Ingenuity|Columbia|Parker Solar Probe|Cassini
 Quelle est l'étoile la plus brillante du ciel nocturne ?|Sirius|Véga|Polaris|Bételgeuse|Arcturus|Canopus
 Quelle galaxie géante est la plus proche de la nôtre ?|Andromède|Le Triangle|Le Sombrero|Le Cigare|Le Tourbillon|Centaurus A
 Quel est l'âge approximatif de l'Univers ?|13,8 milliards d'années|4,5 milliards d'années|1 milliard d'années|25 milliards d'années|100 milliards d'années|7 milliards d'années
@@ -1633,7 +1633,7 @@ Quel organe conduit l'air vers les bronches ?|La trachée|La vésicule biliaire|
 Quel organe est le principal muscle de la respiration ?|Le diaphragme|Le foie|La vésicule biliaire|L'intestin grêle|La trachée|L'œsophage
 Où se trouve le radius ?|Dans l'avant-bras|En bas du dos|Dans la mâchoire|Dans le crâne|Dans le talon|Dans la jambe
 Où se trouve le sacrum ?|En bas du dos|Dans le talon|Dans le crâne|Dans l'avant-bras|Dans la mâchoire|Dans la jambe
-Où se trouve la mandibule ?|Dans la mâchoire|Dans l'avant-bras|Dans le talon|En bas du dos|Dans le crâne|Dans la jambe
+Où se trouve la mandibule ?|Dans la mâchoire|Dans l'avant-bras|Dans le talon|En bas du dos|Dans le bassin|Dans la jambe
 Où se trouve l'os pariétal ?|Dans le crâne|Dans le talon|En bas du dos|Dans la mâchoire|Dans l'avant-bras|Dans la jambe
 Où se trouve le calcanéus ?|Dans le talon|Dans le crâne|Dans la mâchoire|En bas du dos|Dans l'avant-bras|Dans la jambe
 Dans quelle partie du corps se trouve le muscle deltoïde ?|L'épaule|Le mollet|La cuisse|Le bras|La poitrine|Le dos
@@ -1744,7 +1744,7 @@ De quelle langue vient le mot « algèbre » ?|L'arabe|Le norvégien|Le turc|Le 
 De quelle langue vient le mot « yaourt » ?|Le turc|Le norvégien|L'arabe|L'allemand|Le finnois|Le swahili
 De quelle langue vient le mot « hamster » ?|L'allemand|Le norvégien|Le swahili|Le finnois|Le turc|L'arabe
 De quelle langue vient le mot « sauna » ?|Le finnois|L'allemand|Le turc|L'arabe|Le norvégien|Le swahili
-De quelle langue vient le mot « safari » ?|Le swahili|Le turc|Le norvégien|Le finnois|L'arabe|L'allemand
+De quelle langue vient le mot « safari » ?|Le swahili|Le turc|Le norvégien|Le finnois|Le zoulou|L'allemand
 De quelle langue vient le mot « ski » ?|Le norvégien|Le finnois|L'allemand|L'arabe|Le turc|Le swahili
 Quelle figure de style exagère, comme « mourir de rire » ?|L'hyperbole|L'euphémisme|L'oxymore|Le pléonasme|La comparaison|La métaphore
 Quelle figure de style associe deux mots contraires, comme « obscure clarté » ?|L'oxymore|Le pléonasme|L'hyperbole|L'euphémisme|La comparaison|La métaphore
