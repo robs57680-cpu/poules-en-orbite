@@ -1,4 +1,4 @@
-# L'appli Poules en orbite (iPhone et Android)
+# L'appli Quiz ma poule (iPhone et Android)
 
 Branche `appli` du dépôt. Le site reste sur `main` et n'est pas touché.
 

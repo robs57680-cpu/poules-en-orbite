@@ -31,7 +31,7 @@
   catch(e){return gagne?'ok':'rien'}finally{L.forEach(x=>x&&x.remove&&x.remove());offre=false}};
 
  /* Derrière un écran de chargement de 4 secondes au plus, sauf si les questions de consentement restent à poser */
- const ouverture=async()=>{const p=P[cfg.me];if(!p||niveau(p.px)<NIV||!ligne())return;const e=document.createElement('div');e.id='charge';e.innerHTML='<b class="f">Poules en orbite</b><span>Chargement…</span>';document.body.append(e);
+ const ouverture=async()=>{const p=P[cfg.me];if(!p||niveau(p.px)<NIV||!ligne())return;const e=document.createElement('div');e.id='charge';e.innerHTML='<b class="f">Quiz ma poule</b><span>Chargement…</span>';document.body.append(e);
   try{const t0=Date.now(),vu=!!cfg.pubvu;if(!await Promise.race([demarre(),non(vu?4000:180000)]))return;
    if(await Promise.race([M.loadAppOpen({adId:ID.ouvre}).then(()=>true,()=>false),non(vu?4000-(Date.now()-t0):4000)]))await montre(()=>M.showAppOpen(),['appOpenAdClosed','appOpenAdFailedToShow'])}
   finally{e.remove()}};

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Poules en orbite pour iPhone et Android",
+  "description": "Quiz ma poule pour iPhone et Android",
   "scripts": {
     "www": "node outils/www.mjs",
     "sync": "npm run www && cap sync"
