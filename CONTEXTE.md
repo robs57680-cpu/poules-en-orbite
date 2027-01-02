@@ -1,6 +1,6 @@
 # Poules en orbite : contexte du projet
 
-À lire en premier dans une nouvelle discussion. État au 1er janvier 2027, version 20.
+À lire en premier dans une nouvelle discussion. État au 2 janvier 2027, version 22.
 
 ## Le projet
 Quiz de culture générale loufoque, de 2 à 6 joueurs ou contre des bots. Robin y joue surtout avec sa copine, chacun sur son téléphone. Le jeu est en français, et les réponses à Robin aussi, courtes (il lit sur téléphone).
@@ -65,7 +65,7 @@ Réseau : un téléphone, l'hôte, calcule la partie et publie `G` ; les autres 
 - **Niveaux (v15)**, étalés à la demande de Robin : 125 à 200 XP par niveau jusqu'au 5, puis 150 de plus à chaque niveau (`xpNiv`). L'XP du profil est dans `px` ; `xp` garde l'équivalent à l'ancienne échelle pour les téléphones pas à jour, et un profil sans `px` est converti (`propre`, `avecXp`). Personne n'a perdu de niveau. Ne jamais modifier `px` sans passer par `avecXp`
 - Succès : 24, en bronze, argent et or, jamais débloqués en une seule partie
 
-## Œuf surprise (branche `oeuf-surprise`)
+## Œuf surprise et salle d'attente (en ligne depuis la v21, objets à 5 fragments et enclos depuis la v22)
 - Demandé par Robin : 6 œufs par jour, une pub récompensée par œuf ; un œuf ouvert quitte la boîte ; boîte vide = « les poules pondent, reviens demain ». 5 fragments normaux = 1 objet décoratif (3 jusqu'à la v21 ; les anciens achats restent comptés 3, ceux à 5 ont une marque `x-…` dans `su.o`), 3 légendaires = 1 objet qui ouvre un mini-jeu
 - Taux d'obtention : réglages `OEUF` en haut de `progres.js` (60 % fragment, 35 % de 10 XP, 5 % légendaire, légendaire garanti au 25e œuf ; validés par Robin le 01/01/2027). Choix de Claude, à confirmer avec Robin : un mini-jeu débloqué est joué par toute la partie ; carte au menu après la première partie finie
 - Demandé par Robin : un mini-jeu légendaire pas encore débloqué s'essaie une fois gratuitement, puis contre une pub récompensée par essai (`APPLI.cadeau()`, hors des 6 œufs). À l'entraînement, jamais en partie : une pub courte à l'ouverture d'un mini-jeu, puis toutes les 5 tentatives, avec 3 minutes au moins entre deux (`APPLI.pause()`, promesse qui se termine quand le jeu peut reprendre et rend `'rien'` si aucune pub n'est passée ; absente, ou sans pub, l'entraînement continue)

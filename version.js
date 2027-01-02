@@ -1,5 +1,5 @@
 /* Version du jeu : même numéro ici, dans version.txt et dans les « ?v= » d'index.html */
-const VERSION=21,VDATE='2 janvier 2027';
+const VERSION=22,VDATE='2 janvier 2027';
 /* Sur le site, compare avec version.txt, lu sans passer par la mémoire du navigateur */
 const MAJ={dispo:0,etat:'',occ:false,
  async voir(main){if(!window.PONT||MAJ.occ)return;MAJ.occ=true;if(main){MAJ.etat='Vérification…';render()}
