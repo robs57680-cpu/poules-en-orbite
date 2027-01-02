@@ -35,6 +35,9 @@ const T={
  ancienne(){const m=(f)=>{const G=neuf(3);G.v=7;G.lun=[];G.built=true;G.p.forEach(p=>delete p.at);f(G);const H=R.monter(JSON.parse(JSON.stringify(G)));A.equal(H.v,16);A.equal(H.p[0].at,'cocotte');A(!('lun' in H));return H};
   let H=m(()=>{});A.equal(H.scr.t,'hub');A.equal(H.built,1);H=m(G=>{G.q={mode:'concours',ph:'ask'};G.scr={t:'q'}});A.equal(H.scr.t,'turn');H=m(G=>{G.lun=[0];G.scr={t:'msg',next:'fin'}});A.equal(H.scr.t,'turn');H=m(G=>{G.fd=true;G.d={j:[0,1]};G.scr={t:'duel',ph:'intro'}});A.equal(H.scr.t,'turn');A(R.act(H,H.cur,'ok'))}};
 Object.assign(T,{
+ // v21 : boulon à 80 graines en Blitz, 50 ailleurs ; victoire plus chère
+ boulon(){for(const [len,x] of[[0,50],[3,80]]){const G=neuf(2,'net',{},len),i=G.cur,o=G.p[1-i];G.ev=null;G.qLeft=0;o.parts=3;o.neuf=0;o.dog=0;o.hens=[];G.p[i].g=x-1;A.equal(R.crCost(G,'cle'),x);A(!R.act(G,i,'cr',{k:'cle',c:1-i}));G.p[i].g=x;A(R.act(G,i,'cr',{k:'cle',c:1-i}));A(o.dent);A.equal(G.p[i].g,0)}},
+ prixVictoire(){A.deepEqual([0,1,2].map(len=>R.prixV({p:[0,0],len})),[310,380,480])},
  formats(){for(const len of[0,1,2,3])for(const N of[2,3,4]){const G=neuf(N,'net',{},len),F=R.FORMATS[len],i=G.cur,c=(i+1)%N,p=G.p[i];p.g=99999;
    A.equal(G.qLeft,F.q||(N>3?1:2));A.equal(p.parts,F.parts?F.parts[N]:0);
    for(const k in R.POULES){const n=JSON.stringify(G);p.hens=['rousse'];if(!F.hens.includes(k))A(!R.act(G,i,'hen',k))}

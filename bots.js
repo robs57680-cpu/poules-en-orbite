@@ -23,6 +23,8 @@ const botQuestion=(G,p)=>{const t=[...G.themes].sort((a,b)=>gainFor(G,b,1,p)-gai
    s'il ne manque qu'une pièce, ou à la dernière manche du Blitz. INSISTE : part de ses graines que le bot accepte d'y mettre. */
 const INSISTE=[.35,.6,.8];
 const insiste=(G,p,i,c)=>c<=p.g*INSISTE[p.bot-1]||p.bot>1&&(p.parts==4||manches(G)&&G.round>=manches(G)||actifs(G).some(x=>x!=i&&(G.p[x].parts>=4||complet(G,G.p[x]))));
+/* Blitz : à quel point chaque niveau de bot pense à dévisser un boulon quand il peut se le payer */
+const BOULON=[0,.2,.3];
 /* Choix pendant son tour : une action à la fois */
 function botTour(G,i){const p=G.p[i],N=p.bot-1,B=BOTS[N],h=G.p.length,tot=G.round;
   if(G.qLeft){if(N&&!p.cafe&&p.g>70&&Math.random()<.25*N)return['bonus','cafe'];
@@ -35,6 +37,9 @@ function botTour(G,i){const p=G.p[i],N=p.bot-1,B=BOTS[N],h=G.p.length,tot=G.roun
  // La pie vise celui qui économise pour acheter sa victoire ; sinon, le bot ne connaît que ce qui est affiché
  if(N&&G.ev!='gentil'){const vaut=x=>G.p[x].dog&&!p.gv?0:.25*(complet(G,G.p[x])?G.p[x].g:Math.min(G.p[x].g,SECRET+20)),c=actifs(G).filter(x=>x!=i&&!crBloc(G,'pie',x)).sort((a,b)=>vaut(b)-vaut(a))[0];
   if(c!=null&&p.g>=crCost(G,'pie')&&vaut(c)>crCost(G,'pie')*(complet(G,G.p[c])?.7:1.1)&&Math.random()<[0,.5,.8][N])return['cr',{k:'pie',c}]}
+ // Blitz : dévisser le boulon d'un rival avant de monter sa propre pièce, sauf si l'on peut décoller
+ if(G.len==BLITZ&&G.ev!='gentil'&&p.parts<5&&p.g>=crCost(G,'cle')&&Math.random()<BOULON[N]/(h-1)){const c=actifs(G).filter(x=>x!=i&&!crNon(G,'cle',x)).sort((a,b)=>Math.min(SECRET,G.p[b].g)-Math.min(SECRET,G.p[a].g))[0];
+  if(c!=null)return['cr',{k:'cle',c}]}
  if(p.voie=='filou'&&p.parts<5){const x=botFilou(G,p,i);if(x)return x}else if(p.voie=='poules'&&p.parts<5){const x=botPoules(G,p);if(x)return x}else if(!p.dent){if(p.parts==5){if(!G.pose&&p.g>=decCost(G)&&(!G.lt||N||Math.random()<.5))return['launch']}else if(p.g>=partCost(G)&&(!G.built||p.bm||insiste(G,p,i,partCost(G))))return['build']}
  const reste=p.g-(N?0:10);
  if(p.voie!='poules'&&tot<=(h>3?3:4)+G.len%BLITZ&&(G.ach||0)<2&&p.hens.length<[4,5,6][N]&&Math.random()<[.6,.75,.9][N]){const L=N==2?['doree','disco','savante','rousse']:N?['disco','banquiere','savante','ninja','rousse']:['disco','ninja','rousse'],k=L.find(k=>format(G).hens.includes(k)&&reste>=henCost(G,k));if(k)return['hen',k]}

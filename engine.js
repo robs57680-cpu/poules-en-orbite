@@ -12,7 +12,7 @@ const PIECES=[
  {n:'Ailerons en planche à repasser',c:95,t:'Aérodynamiques et sans faux plis.'},
  {n:'Cockpit en boîte à œufs',c:125,t:'Six places, dont une fêlée.'},
  {n:'Klaxon intergalactique',c:160,t:'Fait « pouet » jusqu\'à Saturne.'}];
-const DUREE={2:[20,30,40,13],3:[22,30,40,14],4:[22,30,40,17],5:[27,30,40],6:[30,30,40]}; // minutes estimées selon le nombre de joueurs
+const DUREE={2:[20,30,40,15],3:[22,30,40,15],4:[22,30,40,18],5:[27,30,40],6:[30,30,40]}; // minutes estimées selon le nombre de joueurs
 /* Dans tous les tableaux par durée : 0 Express, 1 Normale, 2 Longue, 3 Blitz (ajouté après coup, et réservé à 4 joueurs au plus). Voir FORMATS plus bas. */
 const BLITZ=3,BLITZMAX=4;
 /* Prix des pièces de fusée, selon le nombre de joueurs et la durée. Autant de tentatives qu'on veut par tour :
@@ -55,7 +55,7 @@ const TOUT={vic:['fusee','poules','filou'],hens:Object.keys(POULES),cr:Object.ke
 const FORMATS=[
  {...TOUT,n:'Express',vic:['fusee','poules'],hens:['rousse','savante','ninja','disco','doree'],cr:['renard','pie','dindon','envers','coq','blaireau','cle']},
  {...TOUT,n:'Normale'},{...TOUT,n:'Longue'},
- {n:'Blitz',vic:['fusee'],hens:['rousse','savante','disco'],cr:['pie','dindon','envers','coq'],q:2,parts:{2:2,3:3,4:3},max:{2:6,3:5,4:5},tour:40,duel:()=>false,mini:r=>r==3}];
+ {n:'Blitz',vic:['fusee'],hens:['rousse','savante','disco'],cr:['pie','dindon','envers','coq','cle'],crc:{cle:80},q:2,parts:{2:2,3:3,4:3},max:{2:6,3:5,4:5},tour:40,duel:()=>false,mini:r=>r==3}];
 const posees0=(F,n)=>F.parts?F.parts[n]||0:0;
 /* anc : partie Express commencée avant la version 12, terminée avec toutes les règles */
 const format=G=>G.anc?TOUT:FORMATS[G.len],gagnable=(G,w)=>format(G).vic.includes(w),manches=G=>format(G).max?format(G).max[G.p.length]:0;
@@ -79,7 +79,7 @@ const BONUS={
  loto:{n:'Loto de la basse-cour',c:15,t:'Une fois par tour. Le règlement tient sur une plume.'}};
 /* Deuxième façon de gagner : un poulailler plein, avec au moins une poule de chaque espèce, puis acheter sa victoire.
    PRIXV : prix de la victoire par place du poulailler, selon le nombre de joueurs. Il dépasse toujours celui d'une dernière poule aux œufs d'or. */
-const PRIXV={2:30,3:25,4:20,5:18,6:18};
+const PRIXV={2:30,3:25,4:20,5:18,6:18},CHERV={2:1.15,3:1.1,4:1.1,5:1.1,6:1.1}; // CHERV : hausse demandée par Robin (v21), un peu moindre à plusieurs pour que les victoires restent équilibrées
 const SECRET=100; // au-delà, les autres ne voient plus combien de graines on a
 const PLACES={2:[9,11,13,9],3:[8,10,12,8],4:[8,9,10,8],5:[8,8,9],6:[8,8,9]};
 const HAUSSE={2:[.12,.165,.2,.12],3:[.15,.17,.19,.15],4:[.11,.1,.12,.11],5:[.1,.1,.1],6:[.1,.09,.08]};
@@ -87,7 +87,7 @@ const HAUSSE={2:[.12,.165,.2,.12],3:[.15,.17,.19,.15],4:[.11,.1,.12,.11],5:[.1,.
 const COUT={2:[.43,.74,.91,.43],3:[.27,.47,.5,.3],4:[.25,.51,.73,.26],5:[.3,.44,.65],6:[.26,.31,.52]};
 const SURCOTE=1; // au-delà des achats prévus dans un tour (ACHATS), la poule suivante coûte le double, puis le triple : on remplit le poulailler au fil des tours
 const places=G=>PLACES[G.p.length][G.len];
-const prixV=G=>{const N=G.p.length,or=POULES.doree.c*COUT[N][G.len]*(1+HAUSSE[N][G.len]*(places(G)-1));return 10*Math.max(Math.round(places(G)*PRIXV[N]/10),Math.floor(Math.round(or)/10)+1)};
+const prixV=G=>{const N=G.p.length,or=POULES.doree.c*COUT[N][G.len]*(1+HAUSSE[N][G.len]*(places(G)-1));return 10*Math.round(CHERV[N]*Math.max(Math.round(places(G)*PRIXV[N]/10),Math.floor(Math.round(or)/10)+1))};
 const especes=p=>new Set(p.hens).size,complet=(G,p)=>gagnable(G,'poules')&&p.hens.length>=places(G)&&format(G).hens.every(h=>p.hens.includes(h));
 /* Poulailler plein mais une espèce manque : la nouvelle poule prend la place de la moins chère de celles en double */
 const double=p=>p.hens.filter((h,i)=>p.hens.indexOf(h)!=i).sort((a,b)=>POULES[a].c-POULES[b].c)[0];
@@ -220,7 +220,9 @@ const partCost=G=>{const p=G.p[G.cur];return p.parts<5?Math.round(PIECES[p.parts
 const decCost=G=>G.lt?RELANCE[G.p.length][G.len]*DOUBLE**(G.lt-1):0;
 const repCost=G=>REPARE*hausseT(G);
 const henCost=(G,k)=>Math.round(POULES[k].c*taxe(G.p[G.cur])*(1-fx(G.p[G.cur],'h'))*COUT[G.p.length][G.len]*(1+HAUSSE[G.p.length][G.len]*G.p[G.cur].hens.length)*(1+SURCOTE*Math.max(0,(G.ach||0)+1-ACHATS[G.p.length][G.len]))*(G.ev=='foire'?.7:1)*(G.p[G.cur].bp?.5:1)*(G.p[G.cur].fp?.7:1));
-const crCost=(G,k)=>{const o=CRASSES[k],p=G.p[G.cur],c=o.z=='t'?CRASSES[o.s].c*COLLECTIF*(actifs(G).length-1):o.c;return Math.max(0,Math.round(c*taxe(p)*(1-fx(p,'c'))*(1+RAFALE*(G.cn||0))*(neuve(G,p,k)?1+MEFIANCE[G.p.length][G.len]*p.pl.length:1)*(G.ev=='carnaval'?.5:1)*(p.cp?.5:1))-(p.bc?CADEAUCR:0))};
+/* Prix de base d'une crasse : `crc` d'un format en remplace certains */
+const crBase=(G,k)=>(format(G).crc||{})[k]||CRASSES[k].c;
+const crCost=(G,k)=>{const o=CRASSES[k],p=G.p[G.cur],c=o.z=='t'?crBase(G,o.s)*COLLECTIF*(actifs(G).length-1):crBase(G,k);return Math.max(0,Math.round(c*taxe(p)*(1-fx(p,'c'))*(1+RAFALE*(G.cn||0))*(neuve(G,p,k)?1+MEFIANCE[G.p.length][G.len]*p.pl.length:1)*(G.ev=='carnaval'?.5:1)*(p.cp?.5:1))-(p.bc?CADEAUCR:0))};
 /* Cette crasse peut-elle rapporter une plume ? */
 const neuve=(G,p,k)=>gagnable(G,'filou')&&!casse(G,p)&&!p.pl.includes(k);
 const bonCost=(p,k)=>Math.round(BONUS[k].c*taxe(p)*(k=='chien'?2**p.dog:1));

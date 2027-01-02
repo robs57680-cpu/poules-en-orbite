@@ -1,8 +1,8 @@
 /* Règle une partie type : cherche PRIXF, COUT et MEFIANCE pour que les victoires du format se valent et que la partie dure DUREE minutes.
    En Blitz, une seule victoire : on règle seulement PRIXF, sur la durée.
-   node outils/regler.js joueurs durée [étapes] [parties par étape] ; PL et PLA essaient d'autres valeurs de PLUMES et PLACES, MN une autre durée visée, FX un PRIXF imposé (on ne règle alors que l'équilibre, et on lit la durée) */
+   node outils/regler.js joueurs durée [étapes] [parties par étape] ; PL et PLA essaient d'autres valeurs de PLUMES et PLACES, PV un CHERV, MN une autre durée visée, FX un PRIXF imposé (on ne règle alors que l'équilibre, et on lit la durée) */
 const {partie,R}=require('./coop.js');const [N,len,E=60,K=150]=process.argv.slice(2).map(Number),W=R.FORMATS[len].vic,V=W.length,e=process.env;
-if(e.PL)R.PLUMES[N][len]=+e.PL;if(e.PLA)R.PLACES[N][len]=+e.PLA;// Les bots difficiles vont plus vite que des humains qui hésitent entre les voies : on vise 10 % de moins que la durée affichée
+if(e.PV)R.CHERV[N]=+e.PV;if(e.PL)R.PLUMES[N][len]=+e.PL;if(e.PLA)R.PLACES[N][len]=+e.PLA;// Les bots difficiles vont plus vite que des humains qui hésitent entre les voies : on vise 10 % de moins que la durée affichée
 const but=+(e.MN||R.DUREE[N][len]*.9);
 function lot(K){const g=Array(V).fill(0),n=Array(V).fill(0);let m=0,r=0;for(let i=0;i<K;i++){let b;do b=Array.from({length:N},()=>W[Math.random()*V|0]);while(V>1&&new Set(b).size<2);
  const G=partie(Array(N).fill(1+i%2),len,b);b.forEach(w=>n[W.indexOf(w)]++);g[W.indexOf(b[G.winner])]++;m+=G.min;r+=G.round}
