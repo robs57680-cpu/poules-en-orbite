@@ -19,7 +19,7 @@ Puis lancer depuis Xcode (`npx cap open ios`) ou Android Studio (`npx cap open a
 
 ## Récupérer une correction du site
     git fetch origin main && git merge origin/main
-- Nom sous l'icône : « Poules », car « Poules en orbite » est coupé sur iPhone. Le nom complet ira sur la fiche des stores.
+- Nom sous l'icône et dans le jeu : « Quiz ma poule ». L'identifiant technique et les clés d'enregistrement gardent « poulesenorbite », pour ne perdre aucune progression.
 
 ## Fichiers gardés hors du dépôt
 Le dépôt est public. Ces fichiers restent sur le Mac :

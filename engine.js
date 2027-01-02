@@ -1,4 +1,4 @@
-/* Moteur de Poules en orbite : les règles, sans aucun affichage.
+/* Moteur de Quiz ma poule : les règles, sans aucun affichage.
    L'état complet de la partie tient dans un objet G. act(G, joueur, action, valeur) le fait avancer.
    Sur deux téléphones, un seul appareil exécute ce fichier ; l'autre lui envoie ses actions. */
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
