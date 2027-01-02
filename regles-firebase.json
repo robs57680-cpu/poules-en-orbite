@@ -2,13 +2,115 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "comptes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['j', 't'])",
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 30000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
     "poulaillers": {
       "$code": {
         ".read": "$code.length >= 10",
         ".write": "$code.length >= 10",
-        "presence": { "$p": { ".validate": "newData.hasChildren(['j']) && newData.child('j').isString() && newData.child('j').val().length < 20000" } },
-        "profils": { "$p": { ".validate": "newData.hasChildren(['j']) && newData.child('j').isString() && newData.child('j').val().length < 20000" } },
-        "$autre": { ".validate": "$autre == 'presence' || $autre == 'profils'" }
+        "presence": {
+          "$p": {
+            ".validate": "newData.hasChildren(['j']) && newData.child('j').isString() && newData.child('j').val().length < 20000"
+          }
+        },
+        "profils": {
+          "$p": {
+            ".validate": "newData.hasChildren(['j']) && newData.child('j').isString() && newData.child('j').val().length < 20000"
+          }
+        },
+        "$autre": {
+          ".validate": "$autre == 'presence' || $autre == 'profils'"
+        }
+      }
+    },
+    "liste": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$chef": {
+        ".write": "auth != null && auth.uid === $chef && (!newData.exists() || !root.child('bannis/' + auth.uid).exists())",
+        ".validate": "newData.hasChildren(['j', 't'])",
+        "j": {
+          ".validate": "newData.isString() && newData.val().length < 1000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
+    "publics": {
+      "$chef": {
+        "presence": {
+          ".read": "auth != null",
+          "$joueur": {
+            ".write": "auth != null && auth.uid === $joueur && (!newData.exists() || !root.child('bannis/' + auth.uid).exists())",
+            ".validate": "newData.hasChildren(['j', 't'])",
+            "j": {
+              ".validate": "newData.isString() && newData.val().length < 20000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$autre": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "signalements": {
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && root.child('admins/' + auth.uid).val() === true))",
+        ".validate": "newData.hasChildren(['de', 'contre', 'nom', 'motif', 't'])",
+        "de": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "contre": {
+          ".validate": "newData.isString() && newData.val().length < 129 && newData.val() !== auth.uid"
+        },
+        "nom": {
+          ".validate": "newData.isString() && newData.val().length < 41"
+        },
+        "motif": {
+          ".validate": "newData.val() === 'nom' || newData.val() === 'triche' || newData.val() === 'autre'"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      },
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true"
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "bannis": {
+      "$uid": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".validate": "newData.val() === true"
       }
     }
   }
